@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: catalog
+    description: Creative archive catalog
 paths:
   /healthz:
     get:
@@ -24,6 +26,141 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /catalog/items:
+    get:
+      operationId: getCatalogItems
+      tags: [catalog]
+      summary: Browse catalog items
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+      responses:
+        "200":
+          description: Catalog items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CatalogItem"
+    post:
+      operationId: createCatalogItem
+      tags: [catalog]
+      summary: Contribute a catalog item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatalogItemInput"
+      responses:
+        "201":
+          description: Catalog item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogItem"
+  /catalog/items/{id}:
+    get:
+      operationId: getCatalogItem
+      tags: [catalog]
+      summary: Get a catalog item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Catalog item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogItem"
+        "404":
+          description: Item not found
+    patch:
+      operationId: updateCatalogItem
+      tags: [catalog]
+      summary: Update a catalog item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatalogItemUpdate"
+      responses:
+        "200":
+          description: Updated catalog item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogItem"
+        "404":
+          description: Item not found
+    delete:
+      operationId: deleteCatalogItem
+      tags: [catalog]
+      summary: Delete a catalog item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Catalog item deleted
+        "404":
+          description: Item not found
+  /catalog/categories:
+    get:
+      operationId: getCatalogCategories
+      tags: [catalog]
+      summary: List categories with item counts
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CatalogCategory"
+  /catalog/summary:
+    get:
+      operationId: getCatalogSummary
+      tags: [catalog]
+      summary: Get catalog overview
+      responses:
+        "200":
+          description: Catalog overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogSummary"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +170,94 @@ components:
           type: string
       required:
         - status
+    CatalogItem:
+      type: object
+      required: [id, title, sourceUrl, category, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        sourceUrl:
+          type: string
+          format: uri
+        category:
+          type: string
+        imageUrl:
+          type: [string, "null"]
+          format: uri
+        description:
+          type: [string, "null"]
+        contributor:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+    CatalogItemInput:
+      type: object
+      required: [title, sourceUrl, category]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        sourceUrl:
+          type: string
+          format: uri
+        category:
+          type: string
+          minLength: 1
+          maxLength: 80
+        imageUrl:
+          type: [string, "null"]
+          format: uri
+        description:
+          type: [string, "null"]
+          maxLength: 1000
+        contributor:
+          type: [string, "null"]
+          maxLength: 100
+    CatalogItemUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        sourceUrl:
+          type: string
+          format: uri
+        category:
+          type: string
+          minLength: 1
+          maxLength: 80
+        imageUrl:
+          type: [string, "null"]
+          format: uri
+        description:
+          type: [string, "null"]
+          maxLength: 1000
+        contributor:
+          type: [string, "null"]
+          maxLength: 100
+    CatalogCategory:
+      type: object
+      required: [name, count]
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+    CatalogSummary:
+      type: object
+      required: [totalItems, categoryCount, recentItems]
+      properties:
+        totalItems:
+          type: integer
+        categoryCount:
+          type: integer
+        recentItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/CatalogItem"
 

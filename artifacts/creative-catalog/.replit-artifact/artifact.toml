@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Creative Catalog"
+description = "A living visual library of creative archives, vintage ephemera, printed matter, and collected inspiration. Browse source links by category, view thumbnails, and contribute new materials that extend the archive."
+version = "1.0.0"
+id = "artifacts/creative-catalog"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22664
+
+[services.development]
+run = "pnpm --filter @workspace/creative-catalog run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/creative-catalog", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/creative-catalog/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22664"
+BASE_PATH = "/"

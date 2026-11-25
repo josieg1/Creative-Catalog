@@ -30,4 +30,11 @@ export interface CatalogItemUpdate {
      * @nullable
      */
   contributor?: string | null;
+  /**
+     * @maxItems 12
+     * @items.minLength 3
+     * @items.maxLength 60
+     * @items.pattern ^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  tags?: string[];
 }

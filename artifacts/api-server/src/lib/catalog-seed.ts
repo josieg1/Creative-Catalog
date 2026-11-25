@@ -1,6 +1,7 @@
 import { count, eq } from "drizzle-orm";
 import { catalogItemsTable, catalogStateTable, db } from "@workspace/db";
 import seedItems from "../data/catalog-seed.json";
+import { defaultCatalogTags } from "./catalog-tags";
 
 export async function bootstrapCatalogSeed(): Promise<void> {
   await db.transaction(async (tx) => {
@@ -28,6 +29,7 @@ export async function bootstrapCatalogSeed(): Promise<void> {
           imageUrl: item.imageUrl ?? null,
           description: item.description ?? null,
           contributor: item.contributor ?? null,
+          tags: defaultCatalogTags(item.category, item.sourceUrl),
         })),
       );
     }

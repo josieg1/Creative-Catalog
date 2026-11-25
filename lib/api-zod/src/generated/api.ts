@@ -20,6 +20,13 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary Browse catalog items
  */
+export const getCatalogItemsQueryTagsItemMin = 3;
+export const getCatalogItemsQueryTagsItemMax = 60;
+
+
+export const getCatalogItemsQueryTagsItemRegExp = new RegExp('^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const getCatalogItemsQueryTagsMax = 12;
+
 export const getCatalogItemsQueryLimitMax = 500;
 
 
@@ -27,6 +34,7 @@ export const getCatalogItemsQueryLimitMax = 500;
 export const GetCatalogItemsQueryParams = zod.object({
   "category": zod.coerce.string().optional(),
   "search": zod.coerce.string().optional(),
+  "tags": zod.array(zod.coerce.string().min(getCatalogItemsQueryTagsItemMin).max(getCatalogItemsQueryTagsItemMax).regex(getCatalogItemsQueryTagsItemRegExp)).max(getCatalogItemsQueryTagsMax).optional(),
   "limit": zod.coerce.number().int().min(1).max(getCatalogItemsQueryLimitMax).optional()
 })
 
@@ -35,6 +43,7 @@ export const GetCatalogItemsResponseItem = zod.object({
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
+  "tags": zod.array(zod.string()),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),
@@ -54,6 +63,13 @@ export const createCatalogItemBodyDescriptionMax = 1000;
 
 export const createCatalogItemBodyContributorMax = 100;
 
+export const createCatalogItemBodyTagsItemMin = 3;
+export const createCatalogItemBodyTagsItemMax = 60;
+
+
+export const createCatalogItemBodyTagsItemRegExp = new RegExp('^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const createCatalogItemBodyTagsMax = 12;
+
 
 
 export const CreateCatalogItemBody = zod.object({
@@ -62,7 +78,8 @@ export const CreateCatalogItemBody = zod.object({
   "category": zod.string().min(1).max(createCatalogItemBodyCategoryMax),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().max(createCatalogItemBodyDescriptionMax).nullish(),
-  "contributor": zod.string().max(createCatalogItemBodyContributorMax).nullish()
+  "contributor": zod.string().max(createCatalogItemBodyContributorMax).nullish(),
+  "tags": zod.array(zod.string().min(createCatalogItemBodyTagsItemMin).max(createCatalogItemBodyTagsItemMax).regex(createCatalogItemBodyTagsItemRegExp)).max(createCatalogItemBodyTagsMax).optional()
 })
 
 export const CreateCatalogItemResponse = zod.object({
@@ -70,10 +87,47 @@ export const CreateCatalogItemResponse = zod.object({
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
+  "tags": zod.array(zod.string()),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),
   "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Preview a public link for catalog entry suggestions
+ */
+export const inspectCatalogLinkBodyUrlMax = 2048;
+
+
+
+export const InspectCatalogLinkBody = zod.object({
+  "url": zod.string().url().max(inspectCatalogLinkBodyUrlMax)
+})
+
+export const inspectCatalogLinkResponseTitleMax = 180;
+
+export const inspectCatalogLinkResponseDescriptionMax = 1000;
+
+export const inspectCatalogLinkResponseCategoryMax = 80;
+
+export const inspectCatalogLinkResponseTagsItemMin = 3;
+export const inspectCatalogLinkResponseTagsItemMax = 60;
+
+
+export const inspectCatalogLinkResponseTagsItemRegExp = new RegExp('^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const inspectCatalogLinkResponseTagsMax = 12;
+
+
+
+export const InspectCatalogLinkResponse = zod.object({
+  "sourceUrl": zod.string().url(),
+  "title": zod.string().min(1).max(inspectCatalogLinkResponseTitleMax),
+  "description": zod.string().max(inspectCatalogLinkResponseDescriptionMax).nullable(),
+  "imageUrl": zod.string().url().nullable(),
+  "category": zod.string().min(1).max(inspectCatalogLinkResponseCategoryMax),
+  "tags": zod.array(zod.string().min(inspectCatalogLinkResponseTagsItemMin).max(inspectCatalogLinkResponseTagsItemMax).regex(inspectCatalogLinkResponseTagsItemRegExp)).max(inspectCatalogLinkResponseTagsMax)
 })
 
 
@@ -89,6 +143,7 @@ export const GetCatalogItemResponse = zod.object({
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
+  "tags": zod.array(zod.string()),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),
@@ -111,6 +166,13 @@ export const updateCatalogItemBodyDescriptionMax = 1000;
 
 export const updateCatalogItemBodyContributorMax = 100;
 
+export const updateCatalogItemBodyTagsItemMin = 3;
+export const updateCatalogItemBodyTagsItemMax = 60;
+
+
+export const updateCatalogItemBodyTagsItemRegExp = new RegExp('^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const updateCatalogItemBodyTagsMax = 12;
+
 
 
 export const UpdateCatalogItemBody = zod.object({
@@ -119,7 +181,8 @@ export const UpdateCatalogItemBody = zod.object({
   "category": zod.string().min(1).max(updateCatalogItemBodyCategoryMax).optional(),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().max(updateCatalogItemBodyDescriptionMax).nullish(),
-  "contributor": zod.string().max(updateCatalogItemBodyContributorMax).nullish()
+  "contributor": zod.string().max(updateCatalogItemBodyContributorMax).nullish(),
+  "tags": zod.array(zod.string().min(updateCatalogItemBodyTagsItemMin).max(updateCatalogItemBodyTagsItemMax).regex(updateCatalogItemBodyTagsItemRegExp)).max(updateCatalogItemBodyTagsMax).optional()
 })
 
 export const UpdateCatalogItemResponse = zod.object({
@@ -127,6 +190,7 @@ export const UpdateCatalogItemResponse = zod.object({
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
+  "tags": zod.array(zod.string()),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),
@@ -155,6 +219,16 @@ export const GetCatalogCategoriesResponse = zod.array(GetCatalogCategoriesRespon
 
 
 /**
+ * @summary List tags with item counts
+ */
+export const GetCatalogTagsResponseItem = zod.object({
+  "tag": zod.string(),
+  "count": zod.number().int()
+})
+export const GetCatalogTagsResponse = zod.array(GetCatalogTagsResponseItem)
+
+
+/**
  * @summary Get catalog overview
  */
 export const GetCatalogSummaryResponse = zod.object({
@@ -165,6 +239,7 @@ export const GetCatalogSummaryResponse = zod.object({
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
+  "tags": zod.array(zod.string()),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),

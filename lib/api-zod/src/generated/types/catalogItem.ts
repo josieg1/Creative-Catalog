@@ -11,6 +11,7 @@ export interface CatalogItem {
   title: string;
   sourceUrl: string;
   category: string;
+  tags: string[];
   /** @nullable */
   imageUrl?: string | null;
   /** @nullable */

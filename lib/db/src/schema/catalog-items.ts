@@ -12,6 +12,7 @@ export const catalogItemsTable = pgTable(
     imageUrl: text("image_url"),
     description: text("description"),
     contributor: text("contributor"),
+    tags: text("tags").array().notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

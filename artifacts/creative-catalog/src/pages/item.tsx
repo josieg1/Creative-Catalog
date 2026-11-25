@@ -7,11 +7,14 @@ import {
   getGetCatalogItemQueryKey,
   getGetCatalogItemsQueryKey,
   getGetCatalogSummaryQueryKey,
+  getGetCatalogTagsQueryKey,
   useDeleteCatalogItem,
   useGetCatalogItem,
+  useGetCatalogTags,
   useUpdateCatalogItem,
 } from '@workspace/api-client-react';
 import type { CatalogItemUpdate } from '@workspace/api-client-react';
+import { TagList, TagPicker } from '@/components/catalog-tags';
 
 type EditValues = {
   title: string;
@@ -30,14 +33,17 @@ export default function ItemPage() {
   const itemQuery = useGetCatalogItem(id, { query: { queryKey: getGetCatalogItemQueryKey(id), enabled: Number.isFinite(id) && id > 0 } });
   const updateMutation = useUpdateCatalogItem();
   const deleteMutation = useDeleteCatalogItem();
+  const tagsQuery = useGetCatalogTags();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
   const [values, setValues] = useState<EditValues>({ title: '', sourceUrl: '', category: '', imageUrl: '', description: '', contributor: '' });
 
   useEffect(() => {
     if (itemQuery.data) {
       const item = itemQuery.data;
       setValues({ title: item.title, sourceUrl: item.sourceUrl, category: item.category, imageUrl: item.imageUrl ?? '', description: item.description ?? '', contributor: item.contributor ?? '' });
+      setTags(item.tags ?? []);
     }
   }, [itemQuery.data]);
 
@@ -48,6 +54,7 @@ export default function ItemPage() {
       queryClient.invalidateQueries({ queryKey: getGetCatalogItemsQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getGetCatalogCategoriesQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getGetCatalogSummaryQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getGetCatalogTagsQueryKey() }),
     ]);
   };
 
@@ -62,6 +69,7 @@ export default function ItemPage() {
       title: values.title.trim(),
       sourceUrl: values.sourceUrl.trim(),
       category: values.category.trim(),
+      tags,
       imageUrl: values.imageUrl.trim() || null,
       description: values.description.trim() || null,
       contributor: values.contributor.trim() || null,
@@ -83,6 +91,7 @@ export default function ItemPage() {
           queryClient.invalidateQueries({ queryKey: getGetCatalogItemsQueryKey() }),
           queryClient.invalidateQueries({ queryKey: getGetCatalogCategoriesQueryKey() }),
           queryClient.invalidateQueries({ queryKey: getGetCatalogSummaryQueryKey() }),
+          queryClient.invalidateQueries({ queryKey: getGetCatalogTagsQueryKey() }),
         ]);
         setLocation('/');
       },
@@ -109,6 +118,7 @@ export default function ItemPage() {
           <div className="eyebrow">{item.category} / Catalog entry {String(item.id).padStart(3, '0')}</div>
           <h1 className="detail-title" data-testid="text-item-title">{item.title}</h1>
           {item.description ? <p className="detail-description">{item.description}</p> : <p className="detail-description" style={{ fontSize: 16 }}>A link worth keeping in circulation.</p>}
+          <div className="detail-tags" data-testid="detail-tags"><div className="eyebrow">Filed under</div><TagList tags={item.tags ?? []} testId="item-tags" /></div>
           <div className="detail-actions">
             <a href={item.sourceUrl} className="button" target="_blank" rel="noreferrer" data-testid="link-visit-archive">Visit the archive <ExternalLink size={14} /></a>
             <button className="button secondary" onClick={() => { setEditing((value) => !value); setError(''); }} data-testid="button-edit-item">{editing ? <X size={14} /> : <Pencil size={14} />}{editing ? 'Close edit' : 'Edit entry'}</button>
@@ -126,6 +136,11 @@ export default function ItemPage() {
               <div className="form-field"><label htmlFor="edit-title">Title</label><input id="edit-title" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} maxLength={180} required data-testid="input-edit-title" /></div>
               <div className="form-field"><label htmlFor="edit-url">Archive link</label><input id="edit-url" type="url" value={values.sourceUrl} onChange={(e) => setValues({ ...values, sourceUrl: e.target.value })} required data-testid="input-edit-url" /></div>
               <div className="form-field"><label htmlFor="edit-category">Category</label><input id="edit-category" value={values.category} onChange={(e) => setValues({ ...values, category: e.target.value })} maxLength={80} required data-testid="input-edit-category" /></div>
+              <div className="form-field">
+                <label>Tags</label>
+                <TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="edit" />
+                {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-edit-tag-suggestions">Existing tag suggestions are unavailable; you can still add your own.</span>}
+              </div>
               <div className="form-field"><label htmlFor="edit-image">Thumbnail URL</label><input id="edit-image" type="url" value={values.imageUrl} onChange={(e) => setValues({ ...values, imageUrl: e.target.value })} data-testid="input-edit-image" /></div>
               <div className="form-field"><label htmlFor="edit-description">Description</label><textarea id="edit-description" value={values.description} onChange={(e) => setValues({ ...values, description: e.target.value })} maxLength={1000} data-testid="input-edit-description" /></div>
               <div className="form-field"><label htmlFor="edit-contributor">Contributor</label><input id="edit-contributor" value={values.contributor} onChange={(e) => setValues({ ...values, contributor: e.target.value })} maxLength={100} data-testid="input-edit-contributor" /></div>

@@ -7,10 +7,13 @@ import {
   getGetCatalogItemQueryKey,
   getGetCatalogItemsQueryKey,
   getGetCatalogSummaryQueryKey,
+  getGetCatalogTagsQueryKey,
   useCreateCatalogItem,
   useGetCatalogCategories,
+  useGetCatalogTags,
 } from '@workspace/api-client-react';
 import type { CatalogItemInput } from '@workspace/api-client-react';
+import { TagPicker } from '@/components/catalog-tags';
 
 type FormValues = {
   title: string;
@@ -28,7 +31,9 @@ export default function ContributePage() {
   const queryClient = useQueryClient();
   const createMutation = useCreateCatalogItem();
   const categoriesQuery = useGetCatalogCategories();
+  const tagsQuery = useGetCatalogTags();
   const [values, setValues] = useState<FormValues>(blankValues);
+  const [tags, setTags] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -44,6 +49,7 @@ export default function ContributePage() {
       title: values.title.trim(),
       sourceUrl: values.sourceUrl.trim(),
       category: values.category.trim(),
+      ...(tags.length ? { tags } : {}),
       imageUrl: values.imageUrl.trim() || null,
       description: values.description.trim() || null,
       contributor: values.contributor.trim() || null,
@@ -55,6 +61,7 @@ export default function ContributePage() {
           queryClient.invalidateQueries({ queryKey: getGetCatalogItemsQueryKey() }),
           queryClient.invalidateQueries({ queryKey: getGetCatalogCategoriesQueryKey() }),
           queryClient.invalidateQueries({ queryKey: getGetCatalogSummaryQueryKey() }),
+          queryClient.invalidateQueries({ queryKey: getGetCatalogTagsQueryKey() }),
         ]);
         setSubmitted(true);
         setLocation(`/items/${item.id}`);
@@ -88,6 +95,11 @@ export default function ContributePage() {
             <input id="category" list="category-options" value={values.category} onChange={(e) => updateField('category', e.target.value)} required maxLength={80} placeholder="Choose a shelf or name a new one" data-testid="input-category" />
             <datalist id="category-options">{(categoriesQuery.data ?? []).map((category) => <option value={category.name} key={category.name} />)}</datalist>
             <span className="field-hint">For paper fragments and small printed artifacts, use “Ephemera”.</span>
+          </div>
+          <div className="form-field tag-form-field">
+            <label>Tags <span className="label-optional">Optional</span></label>
+            <TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="contribute" />
+            {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-tag-suggestions">Existing tag suggestions are unavailable; you can still add your own.</span>}
           </div>
           <div className="form-field">
             <label htmlFor="image-url">Thumbnail image URL</label>

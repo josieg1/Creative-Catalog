@@ -42,6 +42,20 @@ paths:
           required: false
           schema:
             type: string
+        - name: tags
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            uniqueItems: true
+            maxItems: 12
+            items:
+              type: string
+              minLength: 3
+              maxLength: 60
+              pattern: "^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$"
         - name: limit
           in: query
           required: false
@@ -75,6 +89,32 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CatalogItem"
+  /catalog/inspect:
+    post:
+      operationId: inspectCatalogLink
+      tags: [catalog]
+      summary: Preview a public link for catalog entry suggestions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatalogLinkInput"
+      responses:
+        "200":
+          description: Extracted page details and suggested catalog organization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogLinkPreview"
+        "400":
+          description: Invalid or unsafe URL
+        "422":
+          description: Page could not be read as HTML
+        "429":
+          description: Link inspection rate limit reached
+        "502":
+          description: Page inspection or suggestion service failed
   /catalog/items/{id}:
     get:
       operationId: getCatalogItem
@@ -149,6 +189,20 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/CatalogCategory"
+  /catalog/tags:
+    get:
+      operationId: getCatalogTags
+      tags: [catalog]
+      summary: List tags with item counts
+      responses:
+        "200":
+          description: Tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CatalogTag"
   /catalog/summary:
     get:
       operationId: getCatalogSummary
@@ -172,7 +226,7 @@ components:
         - status
     CatalogItem:
       type: object
-      required: [id, title, sourceUrl, category, createdAt]
+      required: [id, title, sourceUrl, category, tags, createdAt]
       properties:
         id:
           type: integer
@@ -183,6 +237,10 @@ components:
           format: uri
         category:
           type: string
+        tags:
+          type: array
+          items:
+            type: string
         imageUrl:
           type: [string, "null"]
           format: uri
@@ -217,6 +275,53 @@ components:
         contributor:
           type: [string, "null"]
           maxLength: 100
+        tags:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items:
+            type: string
+            minLength: 3
+            maxLength: 60
+            pattern: "^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$"
+    CatalogLinkInput:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+          maxLength: 2048
+    CatalogLinkPreview:
+      type: object
+      required: [sourceUrl, title, description, imageUrl, category, tags]
+      properties:
+        sourceUrl:
+          type: string
+          format: uri
+        title:
+          type: string
+          minLength: 1
+          maxLength: 180
+        description:
+          type: [string, "null"]
+          maxLength: 1000
+        imageUrl:
+          type: [string, "null"]
+          format: uri
+        category:
+          type: string
+          minLength: 1
+          maxLength: 80
+        tags:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items:
+            type: string
+            minLength: 3
+            maxLength: 60
+            pattern: "^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$"
     CatalogItemUpdate:
       type: object
       properties:
@@ -240,11 +345,28 @@ components:
         contributor:
           type: [string, "null"]
           maxLength: 100
+        tags:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items:
+            type: string
+            minLength: 3
+            maxLength: 60
+            pattern: "^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$"
     CatalogCategory:
       type: object
       required: [name, count]
       properties:
         name:
+          type: string
+        count:
+          type: integer
+    CatalogTag:
+      type: object
+      required: [tag, count]
+      properties:
+        tag:
           type: string
         count:
           type: integer

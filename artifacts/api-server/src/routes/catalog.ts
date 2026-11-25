@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, arrayContains, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreateCatalogItemBody,
@@ -9,14 +9,69 @@ import {
   GetCatalogItemResponse,
   GetCatalogItemsQueryParams,
   GetCatalogItemsResponse,
+  GetCatalogTagsResponse,
   GetCatalogSummaryResponse,
+  InspectCatalogLinkBody,
+  InspectCatalogLinkResponse,
   UpdateCatalogItemBody,
   UpdateCatalogItemParams,
   UpdateCatalogItemResponse,
 } from "@workspace/api-zod";
 import { catalogItemsTable, db } from "@workspace/db";
+import { defaultCatalogTags } from "../lib/catalog-tags";
+import { CatalogInspectError, inspectCatalogLink } from "../lib/catalog-inspector";
 
 const router: IRouter = Router();
+const inspectionRateWindowMs = 60_000;
+const inspectionRateLimit = 8;
+const inspectionRateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function allowLinkInspection(clientIp: string): boolean {
+  const now = Date.now();
+  for (const [key, bucket] of inspectionRateBuckets) {
+    if (bucket.resetAt <= now) inspectionRateBuckets.delete(key);
+  }
+
+  const bucket = inspectionRateBuckets.get(clientIp);
+  if (!bucket || bucket.resetAt <= now) {
+    inspectionRateBuckets.set(clientIp, { count: 1, resetAt: now + inspectionRateWindowMs });
+    return true;
+  }
+  if (bucket.count >= inspectionRateLimit) return false;
+  bucket.count += 1;
+  return true;
+}
+
+router.post("/catalog/inspect", async (req, res): Promise<void> => {
+  const parsed = InspectCatalogLinkBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Paste a valid public website link." });
+    return;
+  }
+
+  if (!allowLinkInspection(req.ip || req.socket.remoteAddress || "unknown")) {
+    res.status(429).json({ error: "Please wait a moment before inspecting another link." });
+    return;
+  }
+
+  try {
+    const categories = await db
+      .selectDistinct({ name: catalogItemsTable.category })
+      .from(catalogItemsTable);
+    const preview = await inspectCatalogLink(parsed.data.url, categories.map(({ name }) => name));
+    res.json(InspectCatalogLinkResponse.parse(preview));
+  } catch (error) {
+    if (error instanceof CatalogInspectError) {
+      res.status(error.statusCode).json({ error: error.message });
+      return;
+    }
+    req.log.error(
+      { errorName: error instanceof Error ? error.name : "UnknownError" },
+      "Catalog link inspection failed",
+    );
+    res.status(502).json({ error: "The link could not be inspected right now. You can still add it manually." });
+  }
+});
 
 router.get("/catalog/items", async (req, res): Promise<void> => {
   const parsed = GetCatalogItemsQueryParams.safeParse(req.query);
@@ -29,6 +84,9 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
   if (parsed.data.category) {
     conditions.push(eq(catalogItemsTable.category, parsed.data.category));
   }
+  if (parsed.data.tags?.length) {
+    conditions.push(arrayContains(catalogItemsTable.tags, parsed.data.tags));
+  }
   if (parsed.data.search?.trim()) {
     const pattern = `%${parsed.data.search.trim()}%`;
     conditions.push(
@@ -37,6 +95,7 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
         ilike(catalogItemsTable.category, pattern),
         ilike(catalogItemsTable.description, pattern),
         ilike(catalogItemsTable.contributor, pattern),
+        sql`array_to_string(${catalogItemsTable.tags}, ' ') ilike ${pattern}`,
       ),
     );
   }
@@ -65,6 +124,7 @@ router.post("/catalog/items", async (req, res): Promise<void> => {
       imageUrl: parsed.data.imageUrl ?? null,
       description: parsed.data.description ?? null,
       contributor: parsed.data.contributor ?? null,
+      tags: parsed.data.tags?.length ? parsed.data.tags : defaultCatalogTags(parsed.data.category, parsed.data.sourceUrl),
     })
     .returning();
   res.status(201).json(CreateCatalogItemResponse.parse(item));
@@ -103,9 +163,29 @@ router.patch("/catalog/items/:id", async (req, res): Promise<void> => {
     return;
   }
 
+  const [currentItem] = await db
+    .select()
+    .from(catalogItemsTable)
+    .where(eq(catalogItemsTable.id, params.data.id));
+  if (!currentItem) {
+    res.status(404).json({ error: "Catalog item not found" });
+    return;
+  }
+
+  const update = {
+    ...parsed.data,
+    ...(parsed.data.tags
+      ? {
+          tags: parsed.data.tags.length
+            ? parsed.data.tags
+            : defaultCatalogTags(parsed.data.category ?? currentItem.category, parsed.data.sourceUrl ?? currentItem.sourceUrl),
+        }
+      : {}),
+  };
+
   const [item] = await db
     .update(catalogItemsTable)
-    .set(parsed.data)
+    .set(update)
     .where(eq(catalogItemsTable.id, params.data.id))
     .returning();
   if (!item) {
@@ -142,6 +222,20 @@ router.get("/catalog/categories", async (_req, res): Promise<void> => {
     .groupBy(catalogItemsTable.category)
     .orderBy(asc(catalogItemsTable.category));
   res.json(GetCatalogCategoriesResponse.parse(categories));
+});
+
+router.get("/catalog/tags", async (_req, res): Promise<void> => {
+  const rows = await db.select({ tags: catalogItemsTable.tags }).from(catalogItemsTable);
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    for (const tag of new Set(row.tags)) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  const tags = [...counts.entries()]
+    .map(([tag, tagCount]) => ({ tag, count: tagCount }))
+    .sort((a, b) => a.tag.localeCompare(b.tag));
+  res.json(GetCatalogTagsResponse.parse(tags));
 });
 
 router.get("/catalog/summary", async (_req, res): Promise<void> => {

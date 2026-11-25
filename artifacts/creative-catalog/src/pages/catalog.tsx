@@ -6,8 +6,10 @@ import {
   useGetCatalogCategories,
   useGetCatalogItems,
   useGetCatalogSummary,
+  useGetCatalogTags,
 } from '@workspace/api-client-react';
 import type { CatalogItem } from '@workspace/api-client-react';
+import { TagList, TagPicker } from '@/components/catalog-tags';
 
 const coverTones = [
   ['#d9c6a9', '#3d5144'], ['#c9d4c8', '#344a43'], ['#e1b8a5', '#713e36'],
@@ -43,14 +45,17 @@ function LoadingGrid() {
 export default function CatalogPage() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const params = useMemo(() => ({
     ...(selectedCategory ? { category: selectedCategory } : {}),
     ...(search.trim() ? { search: search.trim() } : {}),
+    ...(selectedTags.length ? { tags: selectedTags } : {}),
     limit: 500,
-  }), [search, selectedCategory]);
+  }), [search, selectedCategory, selectedTags]);
   const itemsQuery = useGetCatalogItems(params, { query: { queryKey: getGetCatalogItemsQueryKey(params) } });
   const categoriesQuery = useGetCatalogCategories();
   const summaryQuery = useGetCatalogSummary();
+  const tagsQuery = useGetCatalogTags();
   const items = itemsQuery.data ?? [];
   const categories = categoriesQuery.data ?? [];
   const totalCount = summaryQuery.data?.totalItems ?? items.length;
@@ -72,19 +77,29 @@ export default function CatalogPage() {
         </aside>
       </section>
       <section className="catalog-layout">
-        <aside className="category-rail" aria-label="Filter by category">
+        <aside className="category-rail" aria-label="Filter collection">
           <h2 className="rail-heading">Browse by kind</h2>
-          <button className={`category-button ${!selectedCategory ? 'active' : ''}`} onClick={() => setSelectedCategory('')} data-testid="filter-category-all">
-            <span>All shelves</span><span className="category-count">{totalCount}</span>
-          </button>
-          {categoriesQuery.isLoading && <div className="skeleton" style={{ height: 110, marginTop: 10 }} />}
-          {categories.map((category) => (
-            <button key={category.name} className={`category-button ${selectedCategory === category.name ? 'active' : ''}`}
-              onClick={() => setSelectedCategory(category.name)} data-testid={`filter-category-${category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
-              <span>{category.name}</span><span className="category-count">{category.count}</span>
+          <div className="category-shelf-strip" data-testid="category-shelf-strip">
+            <button className={`category-button ${!selectedCategory ? 'active' : ''}`} onClick={() => setSelectedCategory('')} data-testid="filter-category-all">
+              <span>All shelves</span><span className="category-count">{totalCount}</span>
             </button>
-          ))}
-          <p style={{ fontSize: 11, lineHeight: 1.7, color: '#8b9087', marginTop: 24 }}>From deep archives to small printed things, each shelf is shaped by what people find.</p>
+            {categoriesQuery.isLoading && <div className="skeleton" style={{ height: 110, marginTop: 10 }} data-testid="skeleton-categories" />}
+            {categories.map((category) => (
+              <button key={category.name} className={`category-button ${selectedCategory === category.name ? 'active' : ''}`}
+                onClick={() => setSelectedCategory(category.name)} data-testid={`filter-category-${category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
+                <span>{category.name}</span><span className="category-count">{category.count}</span>
+              </button>
+            ))}
+          </div>
+          <p style={{ fontSize: 11, lineHeight: 1.7, color: '#8b9087', marginTop: 24 }}>Category is the primary shelf. Tags help you look across shelves.</p>
+          <div className="tag-filter-section">
+            <h2 className="rail-heading">Refine by tag</h2>
+            {tagsQuery.isLoading ? <div className="skeleton" style={{ height: 120 }} data-testid="skeleton-tag-filters" /> : tagsQuery.isError ? (
+              <div className="tag-filter-error" role="status" data-testid="error-tag-filters">
+                Tag filters are unavailable. <button type="button" onClick={() => tagsQuery.refetch()} data-testid="button-retry-tags">Retry</button>
+              </div>
+            ) : <TagPicker selected={selectedTags} suggestions={tagsQuery.data ?? []} onChange={setSelectedTags} idPrefix="filter" mode="filter" />}
+          </div>
         </aside>
         <div className="catalog-main">
           <div className="catalog-tools">
@@ -92,7 +107,7 @@ export default function CatalogPage() {
               <Search size={17} />
               <input type="search" placeholder="Find an archive, object, or idea…" value={search} onChange={(event) => setSearch(event.target.value)} data-testid="input-search" aria-label="Search catalog" />
             </label>
-            <div className="result-count" data-testid="text-result-count">{itemsQuery.isLoading ? 'Gathering the shelves' : `${items.length} ${items.length === 1 ? 'entry' : 'entries'}${selectedCategory ? ` / ${selectedCategory}` : ''}`}</div>
+            <div className="result-count" data-testid="text-result-count">{itemsQuery.isLoading ? 'Gathering the shelves' : `${items.length} ${items.length === 1 ? 'entry' : 'entries'}${selectedCategory ? ` / ${selectedCategory}` : ''}${selectedTags.length ? ` · ${selectedTags.length} tag${selectedTags.length === 1 ? '' : 's'}` : ''}`}</div>
           </div>
           {itemsQuery.isLoading ? <LoadingGrid /> : itemsQuery.isError ? (
             <div className="error-panel" role="alert">
@@ -103,10 +118,10 @@ export default function CatalogPage() {
           ) : items.length === 0 ? (
             <div className="empty-state">
               <Layers3 size={24} color="#c45c3f" />
-              <h2>{search || selectedCategory ? 'Nothing on this shelf yet.' : 'A fresh shelf, waiting.'}</h2>
-              <p>{search || selectedCategory ? 'Try a different search or browse another category.' : 'Be the first to add a good find to the collection.'}</p>
-              {(search || selectedCategory) && <button className="button secondary" onClick={() => { setSearch(''); setSelectedCategory(''); }} data-testid="button-clear-filters">Clear filters</button>}
-              {!search && !selectedCategory && <Link className="button" href="/contribute" data-testid="link-first-contribution">Contribute an archive <ArrowUpRight size={14} /></Link>}
+              <h2>{search || selectedCategory || selectedTags.length ? 'Nothing on this shelf yet.' : 'A fresh shelf, waiting.'}</h2>
+              <p>{search || selectedCategory || selectedTags.length ? 'Try a different search, shelf, or tag combination.' : 'Be the first to add a good find to the collection.'}</p>
+              {(search || selectedCategory || selectedTags.length > 0) && <button className="button secondary" onClick={() => { setSearch(''); setSelectedCategory(''); setSelectedTags([]); }} data-testid="button-clear-filters">Clear filters</button>}
+              {!search && !selectedCategory && !selectedTags.length && <Link className="button" href="/contribute" data-testid="link-first-contribution">Contribute an archive <ArrowUpRight size={14} /></Link>}
             </div>
           ) : (
             <div className="item-grid">
@@ -118,6 +133,7 @@ export default function CatalogPage() {
                   <div className="item-meta">
                     <h2 className="item-title"><Link href={`/items/${item.id}`} data-testid={`link-item-title-${item.id}`}>{item.title}</Link></h2>
                     {item.description && <p className="item-description">{item.description}</p>}
+                    <TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} />
                     <div className="item-byline"><span>{item.contributor ? `Found by ${item.contributor}` : 'From the open shelves'}</span><span>{item.category}</span></div>
                     <a href={item.sourceUrl} className="link-out" target="_blank" rel="noreferrer" data-testid={`link-source-${item.id}`}>Visit archive <ArrowUpRight size={13} /></a>
                   </div>

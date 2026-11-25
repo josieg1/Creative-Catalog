@@ -14,6 +14,7 @@ export interface CatalogItem {
   title: string;
   sourceUrl: string;
   category: string;
+  tags: string[];
   /** @nullable */
   imageUrl?: string | null;
   /** @nullable */
@@ -47,6 +48,46 @@ export interface CatalogItemInput {
      * @nullable
      */
   contributor?: string | null;
+  /**
+     * @maxItems 12
+     * @items.minLength 3
+     * @items.maxLength 60
+     * @items.pattern ^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  tags?: string[];
+}
+
+export interface CatalogLinkInput {
+  /** @maxLength 2048 */
+  url: string;
+}
+
+export interface CatalogLinkPreview {
+  sourceUrl: string;
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  title: string;
+  /**
+     * @maxLength 1000
+     * @nullable
+     */
+  description: string | null;
+  /** @nullable */
+  imageUrl: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  category: string;
+  /**
+     * @maxItems 12
+     * @items.minLength 3
+     * @items.maxLength 60
+     * @items.pattern ^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  tags: string[];
 }
 
 export interface CatalogItemUpdate {
@@ -73,10 +114,22 @@ export interface CatalogItemUpdate {
      * @nullable
      */
   contributor?: string | null;
+  /**
+     * @maxItems 12
+     * @items.minLength 3
+     * @items.maxLength 60
+     * @items.pattern ^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  tags?: string[];
 }
 
 export interface CatalogCategory {
   name: string;
+  count: number;
+}
+
+export interface CatalogTag {
+  tag: string;
   count: number;
 }
 
@@ -89,6 +142,13 @@ export interface CatalogSummary {
 export type GetCatalogItemsParams = {
 category?: string;
 search?: string;
+/**
+ * @maxItems 12
+ * @items.minLength 3
+ * @items.maxLength 60
+ * @items.pattern ^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$
+ */
+tags?: string[];
 /**
  * @minimum 1
  * @maximum 500

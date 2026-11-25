@@ -38,12 +38,30 @@ export const GetCatalogItemsQueryParams = zod.object({
   "limit": zod.coerce.number().int().min(1).max(getCatalogItemsQueryLimitMax).optional()
 })
 
+export const getCatalogItemsResponseDateStartMin = 1000;
+export const getCatalogItemsResponseDateStartMax = 2100;
+
+export const getCatalogItemsResponseDateEndMin = 1000;
+export const getCatalogItemsResponseDateEndMax = 2100;
+
+
+
 export const GetCatalogItemsResponseItem = zod.object({
   "id": zod.number().int(),
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
   "tags": zod.array(zod.string()),
+  "topics": zod.array(zod.string()),
+  "mediums": zod.array(zod.string()),
+  "formats": zod.array(zod.string()),
+  "periods": zod.array(zod.string()),
+  "dateStart": zod.number().int().min(getCatalogItemsResponseDateStartMin).max(getCatalogItemsResponseDateStartMax).nullable(),
+  "dateEnd": zod.number().int().min(getCatalogItemsResponseDateEndMin).max(getCatalogItemsResponseDateEndMax).nullable(),
+  "places": zod.array(zod.string()),
+  "creators": zod.array(zod.string()),
+  "sourceType": zod.string().nullable(),
+  "collectionType": zod.string().nullable(),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),
@@ -67,8 +85,42 @@ export const createCatalogItemBodyTagsItemMin = 3;
 export const createCatalogItemBodyTagsItemMax = 60;
 
 
-export const createCatalogItemBodyTagsItemRegExp = new RegExp('^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const createCatalogItemBodyTagsItemRegExp = new RegExp('^(topic|medium|format|era|place|creator|source|source-type|collection-type):[a-z0-9]+(?:-[a-z0-9]+)*$');
 export const createCatalogItemBodyTagsMax = 12;
+
+export const createCatalogItemBodyTopicsItemMax = 80;
+
+export const createCatalogItemBodyTopicsMax = 12;
+
+export const createCatalogItemBodyMediumsItemMax = 80;
+
+export const createCatalogItemBodyMediumsMax = 12;
+
+export const createCatalogItemBodyFormatsItemMax = 80;
+
+export const createCatalogItemBodyFormatsMax = 12;
+
+export const createCatalogItemBodyPeriodsItemMax = 80;
+
+export const createCatalogItemBodyPeriodsMax = 12;
+
+export const createCatalogItemBodyDateStartMin = 1000;
+export const createCatalogItemBodyDateStartMax = 2100;
+
+export const createCatalogItemBodyDateEndMin = 1000;
+export const createCatalogItemBodyDateEndMax = 2100;
+
+export const createCatalogItemBodyPlacesItemMax = 80;
+
+export const createCatalogItemBodyPlacesMax = 12;
+
+export const createCatalogItemBodyCreatorsItemMax = 100;
+
+export const createCatalogItemBodyCreatorsMax = 12;
+
+export const createCatalogItemBodySourceTypeMax = 80;
+
+export const createCatalogItemBodyCollectionTypeMax = 80;
 
 
 
@@ -79,8 +131,26 @@ export const CreateCatalogItemBody = zod.object({
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().max(createCatalogItemBodyDescriptionMax).nullish(),
   "contributor": zod.string().max(createCatalogItemBodyContributorMax).nullish(),
-  "tags": zod.array(zod.string().min(createCatalogItemBodyTagsItemMin).max(createCatalogItemBodyTagsItemMax).regex(createCatalogItemBodyTagsItemRegExp)).max(createCatalogItemBodyTagsMax).optional()
+  "tags": zod.array(zod.string().min(createCatalogItemBodyTagsItemMin).max(createCatalogItemBodyTagsItemMax).regex(createCatalogItemBodyTagsItemRegExp)).max(createCatalogItemBodyTagsMax).optional(),
+  "topics": zod.array(zod.string().min(1).max(createCatalogItemBodyTopicsItemMax)).max(createCatalogItemBodyTopicsMax).optional(),
+  "mediums": zod.array(zod.string().min(1).max(createCatalogItemBodyMediumsItemMax)).max(createCatalogItemBodyMediumsMax).optional(),
+  "formats": zod.array(zod.string().min(1).max(createCatalogItemBodyFormatsItemMax)).max(createCatalogItemBodyFormatsMax).optional(),
+  "periods": zod.array(zod.string().min(1).max(createCatalogItemBodyPeriodsItemMax)).max(createCatalogItemBodyPeriodsMax).optional(),
+  "dateStart": zod.number().int().min(createCatalogItemBodyDateStartMin).max(createCatalogItemBodyDateStartMax).nullish(),
+  "dateEnd": zod.number().int().min(createCatalogItemBodyDateEndMin).max(createCatalogItemBodyDateEndMax).nullish(),
+  "places": zod.array(zod.string().min(1).max(createCatalogItemBodyPlacesItemMax)).max(createCatalogItemBodyPlacesMax).optional(),
+  "creators": zod.array(zod.string().min(1).max(createCatalogItemBodyCreatorsItemMax)).max(createCatalogItemBodyCreatorsMax).optional(),
+  "sourceType": zod.string().max(createCatalogItemBodySourceTypeMax).nullish(),
+  "collectionType": zod.string().max(createCatalogItemBodyCollectionTypeMax).nullish()
 })
+
+export const createCatalogItemResponseDateStartMin = 1000;
+export const createCatalogItemResponseDateStartMax = 2100;
+
+export const createCatalogItemResponseDateEndMin = 1000;
+export const createCatalogItemResponseDateEndMax = 2100;
+
+
 
 export const CreateCatalogItemResponse = zod.object({
   "id": zod.number().int(),
@@ -88,6 +158,16 @@ export const CreateCatalogItemResponse = zod.object({
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
   "tags": zod.array(zod.string()),
+  "topics": zod.array(zod.string()),
+  "mediums": zod.array(zod.string()),
+  "formats": zod.array(zod.string()),
+  "periods": zod.array(zod.string()),
+  "dateStart": zod.number().int().min(createCatalogItemResponseDateStartMin).max(createCatalogItemResponseDateStartMax).nullable(),
+  "dateEnd": zod.number().int().min(createCatalogItemResponseDateEndMin).max(createCatalogItemResponseDateEndMax).nullable(),
+  "places": zod.array(zod.string()),
+  "creators": zod.array(zod.string()),
+  "sourceType": zod.string().nullable(),
+  "collectionType": zod.string().nullable(),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),
@@ -116,8 +196,42 @@ export const inspectCatalogLinkResponseTagsItemMin = 3;
 export const inspectCatalogLinkResponseTagsItemMax = 60;
 
 
-export const inspectCatalogLinkResponseTagsItemRegExp = new RegExp('^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const inspectCatalogLinkResponseTagsItemRegExp = new RegExp('^(topic|medium|format|era|place|creator|source|source-type|collection-type):[a-z0-9]+(?:-[a-z0-9]+)*$');
 export const inspectCatalogLinkResponseTagsMax = 12;
+
+export const inspectCatalogLinkResponseTopicsItemMax = 80;
+
+export const inspectCatalogLinkResponseTopicsMax = 12;
+
+export const inspectCatalogLinkResponseMediumsItemMax = 80;
+
+export const inspectCatalogLinkResponseMediumsMax = 12;
+
+export const inspectCatalogLinkResponseFormatsItemMax = 80;
+
+export const inspectCatalogLinkResponseFormatsMax = 12;
+
+export const inspectCatalogLinkResponsePeriodsItemMax = 80;
+
+export const inspectCatalogLinkResponsePeriodsMax = 12;
+
+export const inspectCatalogLinkResponseDateStartMin = 1000;
+export const inspectCatalogLinkResponseDateStartMax = 2100;
+
+export const inspectCatalogLinkResponseDateEndMin = 1000;
+export const inspectCatalogLinkResponseDateEndMax = 2100;
+
+export const inspectCatalogLinkResponsePlacesItemMax = 80;
+
+export const inspectCatalogLinkResponsePlacesMax = 12;
+
+export const inspectCatalogLinkResponseCreatorsItemMax = 100;
+
+export const inspectCatalogLinkResponseCreatorsMax = 12;
+
+export const inspectCatalogLinkResponseSourceTypeMax = 80;
+
+export const inspectCatalogLinkResponseCollectionTypeMax = 80;
 
 
 
@@ -127,7 +241,17 @@ export const InspectCatalogLinkResponse = zod.object({
   "description": zod.string().max(inspectCatalogLinkResponseDescriptionMax).nullable(),
   "imageUrl": zod.string().url().nullable(),
   "category": zod.string().min(1).max(inspectCatalogLinkResponseCategoryMax),
-  "tags": zod.array(zod.string().min(inspectCatalogLinkResponseTagsItemMin).max(inspectCatalogLinkResponseTagsItemMax).regex(inspectCatalogLinkResponseTagsItemRegExp)).max(inspectCatalogLinkResponseTagsMax)
+  "tags": zod.array(zod.string().min(inspectCatalogLinkResponseTagsItemMin).max(inspectCatalogLinkResponseTagsItemMax).regex(inspectCatalogLinkResponseTagsItemRegExp)).max(inspectCatalogLinkResponseTagsMax),
+  "topics": zod.array(zod.string().min(1).max(inspectCatalogLinkResponseTopicsItemMax)).max(inspectCatalogLinkResponseTopicsMax),
+  "mediums": zod.array(zod.string().min(1).max(inspectCatalogLinkResponseMediumsItemMax)).max(inspectCatalogLinkResponseMediumsMax),
+  "formats": zod.array(zod.string().min(1).max(inspectCatalogLinkResponseFormatsItemMax)).max(inspectCatalogLinkResponseFormatsMax),
+  "periods": zod.array(zod.string().min(1).max(inspectCatalogLinkResponsePeriodsItemMax)).max(inspectCatalogLinkResponsePeriodsMax),
+  "dateStart": zod.number().int().min(inspectCatalogLinkResponseDateStartMin).max(inspectCatalogLinkResponseDateStartMax).nullable(),
+  "dateEnd": zod.number().int().min(inspectCatalogLinkResponseDateEndMin).max(inspectCatalogLinkResponseDateEndMax).nullable(),
+  "places": zod.array(zod.string().min(1).max(inspectCatalogLinkResponsePlacesItemMax)).max(inspectCatalogLinkResponsePlacesMax),
+  "creators": zod.array(zod.string().min(1).max(inspectCatalogLinkResponseCreatorsItemMax)).max(inspectCatalogLinkResponseCreatorsMax),
+  "sourceType": zod.string().max(inspectCatalogLinkResponseSourceTypeMax).nullable(),
+  "collectionType": zod.string().max(inspectCatalogLinkResponseCollectionTypeMax).nullable()
 })
 
 
@@ -138,12 +262,30 @@ export const GetCatalogItemParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const getCatalogItemResponseDateStartMin = 1000;
+export const getCatalogItemResponseDateStartMax = 2100;
+
+export const getCatalogItemResponseDateEndMin = 1000;
+export const getCatalogItemResponseDateEndMax = 2100;
+
+
+
 export const GetCatalogItemResponse = zod.object({
   "id": zod.number().int(),
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
   "tags": zod.array(zod.string()),
+  "topics": zod.array(zod.string()),
+  "mediums": zod.array(zod.string()),
+  "formats": zod.array(zod.string()),
+  "periods": zod.array(zod.string()),
+  "dateStart": zod.number().int().min(getCatalogItemResponseDateStartMin).max(getCatalogItemResponseDateStartMax).nullable(),
+  "dateEnd": zod.number().int().min(getCatalogItemResponseDateEndMin).max(getCatalogItemResponseDateEndMax).nullable(),
+  "places": zod.array(zod.string()),
+  "creators": zod.array(zod.string()),
+  "sourceType": zod.string().nullable(),
+  "collectionType": zod.string().nullable(),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),
@@ -170,8 +312,42 @@ export const updateCatalogItemBodyTagsItemMin = 3;
 export const updateCatalogItemBodyTagsItemMax = 60;
 
 
-export const updateCatalogItemBodyTagsItemRegExp = new RegExp('^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const updateCatalogItemBodyTagsItemRegExp = new RegExp('^(topic|medium|format|era|place|creator|source|source-type|collection-type):[a-z0-9]+(?:-[a-z0-9]+)*$');
 export const updateCatalogItemBodyTagsMax = 12;
+
+export const updateCatalogItemBodyTopicsItemMax = 80;
+
+export const updateCatalogItemBodyTopicsMax = 12;
+
+export const updateCatalogItemBodyMediumsItemMax = 80;
+
+export const updateCatalogItemBodyMediumsMax = 12;
+
+export const updateCatalogItemBodyFormatsItemMax = 80;
+
+export const updateCatalogItemBodyFormatsMax = 12;
+
+export const updateCatalogItemBodyPeriodsItemMax = 80;
+
+export const updateCatalogItemBodyPeriodsMax = 12;
+
+export const updateCatalogItemBodyDateStartMin = 1000;
+export const updateCatalogItemBodyDateStartMax = 2100;
+
+export const updateCatalogItemBodyDateEndMin = 1000;
+export const updateCatalogItemBodyDateEndMax = 2100;
+
+export const updateCatalogItemBodyPlacesItemMax = 80;
+
+export const updateCatalogItemBodyPlacesMax = 12;
+
+export const updateCatalogItemBodyCreatorsItemMax = 100;
+
+export const updateCatalogItemBodyCreatorsMax = 12;
+
+export const updateCatalogItemBodySourceTypeMax = 80;
+
+export const updateCatalogItemBodyCollectionTypeMax = 80;
 
 
 
@@ -182,8 +358,26 @@ export const UpdateCatalogItemBody = zod.object({
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().max(updateCatalogItemBodyDescriptionMax).nullish(),
   "contributor": zod.string().max(updateCatalogItemBodyContributorMax).nullish(),
-  "tags": zod.array(zod.string().min(updateCatalogItemBodyTagsItemMin).max(updateCatalogItemBodyTagsItemMax).regex(updateCatalogItemBodyTagsItemRegExp)).max(updateCatalogItemBodyTagsMax).optional()
+  "tags": zod.array(zod.string().min(updateCatalogItemBodyTagsItemMin).max(updateCatalogItemBodyTagsItemMax).regex(updateCatalogItemBodyTagsItemRegExp)).max(updateCatalogItemBodyTagsMax).optional(),
+  "topics": zod.array(zod.string().min(1).max(updateCatalogItemBodyTopicsItemMax)).max(updateCatalogItemBodyTopicsMax).optional(),
+  "mediums": zod.array(zod.string().min(1).max(updateCatalogItemBodyMediumsItemMax)).max(updateCatalogItemBodyMediumsMax).optional(),
+  "formats": zod.array(zod.string().min(1).max(updateCatalogItemBodyFormatsItemMax)).max(updateCatalogItemBodyFormatsMax).optional(),
+  "periods": zod.array(zod.string().min(1).max(updateCatalogItemBodyPeriodsItemMax)).max(updateCatalogItemBodyPeriodsMax).optional(),
+  "dateStart": zod.number().int().min(updateCatalogItemBodyDateStartMin).max(updateCatalogItemBodyDateStartMax).nullish(),
+  "dateEnd": zod.number().int().min(updateCatalogItemBodyDateEndMin).max(updateCatalogItemBodyDateEndMax).nullish(),
+  "places": zod.array(zod.string().min(1).max(updateCatalogItemBodyPlacesItemMax)).max(updateCatalogItemBodyPlacesMax).optional(),
+  "creators": zod.array(zod.string().min(1).max(updateCatalogItemBodyCreatorsItemMax)).max(updateCatalogItemBodyCreatorsMax).optional(),
+  "sourceType": zod.string().max(updateCatalogItemBodySourceTypeMax).nullish(),
+  "collectionType": zod.string().max(updateCatalogItemBodyCollectionTypeMax).nullish()
 })
+
+export const updateCatalogItemResponseDateStartMin = 1000;
+export const updateCatalogItemResponseDateStartMax = 2100;
+
+export const updateCatalogItemResponseDateEndMin = 1000;
+export const updateCatalogItemResponseDateEndMax = 2100;
+
+
 
 export const UpdateCatalogItemResponse = zod.object({
   "id": zod.number().int(),
@@ -191,6 +385,16 @@ export const UpdateCatalogItemResponse = zod.object({
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
   "tags": zod.array(zod.string()),
+  "topics": zod.array(zod.string()),
+  "mediums": zod.array(zod.string()),
+  "formats": zod.array(zod.string()),
+  "periods": zod.array(zod.string()),
+  "dateStart": zod.number().int().min(updateCatalogItemResponseDateStartMin).max(updateCatalogItemResponseDateStartMax).nullable(),
+  "dateEnd": zod.number().int().min(updateCatalogItemResponseDateEndMin).max(updateCatalogItemResponseDateEndMax).nullable(),
+  "places": zod.array(zod.string()),
+  "creators": zod.array(zod.string()),
+  "sourceType": zod.string().nullable(),
+  "collectionType": zod.string().nullable(),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),
@@ -231,6 +435,14 @@ export const GetCatalogTagsResponse = zod.array(GetCatalogTagsResponseItem)
 /**
  * @summary Get catalog overview
  */
+export const getCatalogSummaryResponseRecentItemsItemDateStartMin = 1000;
+export const getCatalogSummaryResponseRecentItemsItemDateStartMax = 2100;
+
+export const getCatalogSummaryResponseRecentItemsItemDateEndMin = 1000;
+export const getCatalogSummaryResponseRecentItemsItemDateEndMax = 2100;
+
+
+
 export const GetCatalogSummaryResponse = zod.object({
   "totalItems": zod.number().int(),
   "categoryCount": zod.number().int(),
@@ -240,6 +452,16 @@ export const GetCatalogSummaryResponse = zod.object({
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
   "tags": zod.array(zod.string()),
+  "topics": zod.array(zod.string()),
+  "mediums": zod.array(zod.string()),
+  "formats": zod.array(zod.string()),
+  "periods": zod.array(zod.string()),
+  "dateStart": zod.number().int().min(getCatalogSummaryResponseRecentItemsItemDateStartMin).max(getCatalogSummaryResponseRecentItemsItemDateStartMax).nullable(),
+  "dateEnd": zod.number().int().min(getCatalogSummaryResponseRecentItemsItemDateEndMin).max(getCatalogSummaryResponseRecentItemsItemDateEndMax).nullable(),
+  "places": zod.array(zod.string()),
+  "creators": zod.array(zod.string()),
+  "sourceType": zod.string().nullable(),
+  "collectionType": zod.string().nullable(),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),

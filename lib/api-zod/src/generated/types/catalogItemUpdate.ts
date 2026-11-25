@@ -34,7 +34,65 @@ export interface CatalogItemUpdate {
      * @maxItems 12
      * @items.minLength 3
      * @items.maxLength 60
-     * @items.pattern ^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$
+     * @items.pattern ^(topic|medium|format|era|place|creator|source|source-type|collection-type):[a-z0-9]+(?:-[a-z0-9]+)*$
      */
   tags?: string[];
+  /**
+     * @maxItems 12
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  topics?: string[];
+  /**
+     * @maxItems 12
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  mediums?: string[];
+  /**
+     * @maxItems 12
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  formats?: string[];
+  /**
+     * @maxItems 12
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  periods?: string[];
+  /**
+     * @minimum 1000
+     * @maximum 2100
+     * @nullable
+     */
+  dateStart?: number | null;
+  /**
+     * @minimum 1000
+     * @maximum 2100
+     * @nullable
+     */
+  dateEnd?: number | null;
+  /**
+     * @maxItems 12
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  places?: string[];
+  /**
+     * @maxItems 12
+     * @items.minLength 1
+     * @items.maxLength 100
+     */
+  creators?: string[];
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  sourceType?: string | null;
+  /**
+     * @maxLength 80
+     * @nullable
+     */
+  collectionType?: string | null;
 }

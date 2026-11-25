@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import { Check, Plus, X } from 'lucide-react';
 
-export const tagGroups = ['topic', 'format', 'era', 'source'] as const;
+export const tagGroups = ['topic', 'medium', 'format', 'era', 'place', 'creator', 'source', 'source-type', 'collection-type'] as const;
 export type TagGroup = (typeof tagGroups)[number];
+
+function emptyGroupValues<T>(value: T): Record<TagGroup, T> {
+  return Object.fromEntries(tagGroups.map((group) => [group, value])) as Record<TagGroup, T>;
+}
 
 export function splitTag(tag: string) {
   const [group, ...parts] = tag.split(':');
@@ -32,10 +36,10 @@ type TagPickerProps = {
 };
 
 export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'edit' }: TagPickerProps) {
-  const [newValues, setNewValues] = useState<Record<TagGroup, string>>({ topic: '', format: '', era: '', source: '' });
+  const [newValues, setNewValues] = useState<Record<TagGroup, string>>(() => emptyGroupValues(''));
   const [search, setSearch] = useState('');
-  const [openGroups, setOpenGroups] = useState<Record<TagGroup, boolean>>({ topic: false, format: false, era: false, source: false });
-  const [showAll, setShowAll] = useState<Record<TagGroup, boolean>>({ topic: false, format: false, era: false, source: false });
+  const [openGroups, setOpenGroups] = useState<Record<TagGroup, boolean>>(() => emptyGroupValues(false));
+  const [showAll, setShowAll] = useState<Record<TagGroup, boolean>>(() => emptyGroupValues(false));
   const filtered = suggestions.filter(({ tag }) => {
     const { group, value } = splitTag(tag);
     return (tagGroups as readonly string[]).includes(group) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
@@ -62,9 +66,9 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
           <input id={`${idPrefix}-search-input`} type="search" value={search} onChange={(event) => {
             const value = event.target.value;
             setSearch(value);
-            setOpenGroups(value.trim() ? { topic: true, format: true, era: true, source: true } : { topic: false, format: false, era: false, source: false });
+            setOpenGroups(emptyGroupValues(Boolean(value.trim())));
           }} placeholder="Search all tag values…" aria-label="Search tags" data-testid={`${idPrefix}-search-tags`} />
-          {search && <button type="button" onClick={() => { setSearch(''); setOpenGroups({ topic: false, format: false, era: false, source: false }); }} aria-label="Clear tag search" data-testid={`${idPrefix}-clear-tag-search`}><X size={13} /></button>}
+          {search && <button type="button" onClick={() => { setSearch(''); setOpenGroups(emptyGroupValues(false)); }} aria-label="Clear tag search" data-testid={`${idPrefix}-clear-tag-search`}><X size={13} /></button>}
         </div>
       </div>
       {selected.length > 0 && (
@@ -87,7 +91,7 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
         return (
           <section className="tag-group" key={group} data-testid={`${idPrefix}-group-${group}`}>
             <button type="button" className="tag-group-heading tag-group-toggle" aria-expanded={isOpen} onClick={() => setOpenGroups((current) => ({ ...current, [group]: !current[group] }))} data-testid={`${idPrefix}-toggle-${group}`}>
-              <span>{group}</span><span className="tag-group-count">{groupTags.length}{isOpen ? ' · Hide' : ' · Open'}</span>
+              <span>{group.replaceAll('-', ' ')}</span><span className="tag-group-count">{groupTags.length}{isOpen ? ' · Hide' : ' · Open'}</span>
             </button>
             {isOpen && (
               <div className="tag-group-body">

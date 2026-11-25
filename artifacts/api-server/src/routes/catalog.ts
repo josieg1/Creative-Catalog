@@ -18,7 +18,7 @@ import {
   UpdateCatalogItemResponse,
 } from "@workspace/api-zod";
 import { catalogItemsTable, db } from "@workspace/db";
-import { defaultCatalogTags } from "../lib/catalog-tags";
+import { mergeCatalogFacets, tagsFromCatalogFacets } from "../lib/catalog-facets";
 import { CatalogInspectError, inspectCatalogLink } from "../lib/catalog-inspector";
 
 const router: IRouter = Router();
@@ -96,6 +96,7 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
         ilike(catalogItemsTable.description, pattern),
         ilike(catalogItemsTable.contributor, pattern),
         sql`array_to_string(${catalogItemsTable.tags}, ' ') ilike ${pattern}`,
+        sql`concat_ws(' ', ${catalogItemsTable.sourceType}, ${catalogItemsTable.collectionType}, array_to_string(${catalogItemsTable.topics}, ' '), array_to_string(${catalogItemsTable.mediums}, ' '), array_to_string(${catalogItemsTable.formats}, ' '), array_to_string(${catalogItemsTable.periods}, ' '), array_to_string(${catalogItemsTable.places}, ' '), array_to_string(${catalogItemsTable.creators}, ' ')) ilike ${pattern}`,
       ),
     );
   }
@@ -117,14 +118,48 @@ router.post("/catalog/items", async (req, res): Promise<void> => {
     return;
   }
 
+  if (parsed.data.dateStart != null && parsed.data.dateEnd != null && parsed.data.dateStart > parsed.data.dateEnd) {
+    res.status(400).json({ error: "The start year must be earlier than or equal to the end year." });
+    return;
+  }
+
+  const signals = {
+    sourceUrl: parsed.data.sourceUrl,
+    title: parsed.data.title,
+    description: parsed.data.description,
+  };
+  const facets = mergeCatalogFacets(
+    {
+      topics: parsed.data.topics,
+      mediums: parsed.data.mediums,
+      formats: parsed.data.formats,
+      periods: parsed.data.periods,
+      dateStart: parsed.data.dateStart,
+      dateEnd: parsed.data.dateEnd,
+      places: parsed.data.places,
+      creators: parsed.data.creators,
+      sourceType: parsed.data.sourceType,
+      collectionType: parsed.data.collectionType,
+    },
+    signals,
+    parsed.data.category,
+    parsed.data.tags ?? [],
+  );
+  const tags = parsed.data.tags === undefined
+    ? tagsFromCatalogFacets(facets, parsed.data.category, parsed.data.sourceUrl)
+    : parsed.data.tags;
+
   const [item] = await db
     .insert(catalogItemsTable)
     .values({
-      ...parsed.data,
+      title: parsed.data.title,
+      sourceUrl: parsed.data.sourceUrl,
+      category: parsed.data.category,
       imageUrl: parsed.data.imageUrl ?? null,
       description: parsed.data.description ?? null,
       contributor: parsed.data.contributor ?? null,
-      tags: parsed.data.tags?.length ? parsed.data.tags : defaultCatalogTags(parsed.data.category, parsed.data.sourceUrl),
+      tags,
+      ...facets,
     })
     .returning();
   res.status(201).json(CreateCatalogItemResponse.parse(item));
@@ -172,16 +207,14 @@ router.patch("/catalog/items/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  const update = {
-    ...parsed.data,
-    ...(parsed.data.tags
-      ? {
-          tags: parsed.data.tags.length
-            ? parsed.data.tags
-            : defaultCatalogTags(parsed.data.category ?? currentItem.category, parsed.data.sourceUrl ?? currentItem.sourceUrl),
-        }
-      : {}),
-  };
+  const nextDateStart = parsed.data.dateStart === undefined ? currentItem.dateStart : parsed.data.dateStart;
+  const nextDateEnd = parsed.data.dateEnd === undefined ? currentItem.dateEnd : parsed.data.dateEnd;
+  if (nextDateStart != null && nextDateEnd != null && nextDateStart > nextDateEnd) {
+    res.status(400).json({ error: "The start year must be earlier than or equal to the end year." });
+    return;
+  }
+
+  const update = { ...parsed.data };
 
   const [item] = await db
     .update(catalogItemsTable)

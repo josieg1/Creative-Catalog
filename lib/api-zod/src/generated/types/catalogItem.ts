@@ -12,6 +12,28 @@ export interface CatalogItem {
   sourceUrl: string;
   category: string;
   tags: string[];
+  topics: string[];
+  mediums: string[];
+  formats: string[];
+  periods: string[];
+  /**
+     * @minimum 1000
+     * @maximum 2100
+     * @nullable
+     */
+  dateStart: number | null;
+  /**
+     * @minimum 1000
+     * @maximum 2100
+     * @nullable
+     */
+  dateEnd: number | null;
+  places: string[];
+  creators: string[];
+  /** @nullable */
+  sourceType: string | null;
+  /** @nullable */
+  collectionType: string | null;
   /** @nullable */
   imageUrl?: string | null;
   /** @nullable */

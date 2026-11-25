@@ -15,6 +15,7 @@ import {
 } from '@workspace/api-client-react';
 import type { CatalogItemInput, CatalogLinkPreview } from '@workspace/api-client-react';
 import { TagPicker } from '@/components/catalog-tags';
+import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import {
   Dialog,
   DialogContent,
@@ -39,6 +40,19 @@ const emptyValues: CaptureValues = {
   imageUrl: '',
 };
 
+const emptyFacets: CatalogFacetFormValues = {
+  topics: [],
+  mediums: [],
+  formats: [],
+  periods: [],
+  dateStart: null,
+  dateEnd: null,
+  places: [],
+  creators: [],
+  sourceType: null,
+  collectionType: null,
+};
+
 type Props = { open: boolean; onOpenChange: (open: boolean) => void };
 
 export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
@@ -51,6 +65,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
   const [url, setUrl] = useState('');
   const [preview, setPreview] = useState<CatalogLinkPreview | null>(null);
   const [values, setValues] = useState<CaptureValues>(emptyValues);
+  const [facets, setFacets] = useState<CatalogFacetFormValues>(emptyFacets);
   const [tags, setTags] = useState<string[]>([]);
   const [urlError, setUrlError] = useState('');
   const [saveError, setSaveError] = useState('');
@@ -59,6 +74,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
     setUrl('');
     setPreview(null);
     setValues(emptyValues);
+    setFacets(emptyFacets);
     setTags([]);
     setUrlError('');
     setSaveError('');
@@ -89,6 +105,18 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
           description: result.description ?? '',
           imageUrl: result.imageUrl ?? '',
         });
+        setFacets({
+          topics: result.topics ?? [],
+          mediums: result.mediums ?? [],
+          formats: result.formats ?? [],
+          periods: result.periods ?? [],
+          dateStart: result.dateStart ?? null,
+          dateEnd: result.dateEnd ?? null,
+          places: result.places ?? [],
+          creators: result.creators ?? [],
+          sourceType: result.sourceType ?? null,
+          collectionType: result.collectionType ?? null,
+        });
         setTags(result.tags ?? []);
       },
     });
@@ -102,6 +130,10 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
       setSaveError('Check the title, category, and source link before adding this find.');
       return;
     }
+    if (facets.dateStart != null && facets.dateEnd != null && facets.dateStart > facets.dateEnd) {
+      setSaveError('The start year must be earlier than or equal to the end year.');
+      return;
+    }
     setSaveError('');
     const data: CatalogItemInput = {
       sourceUrl: values.sourceUrl.trim(),
@@ -110,6 +142,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
       description: values.description.trim() || null,
       imageUrl: values.imageUrl.trim() || null,
       tags,
+      ...facets,
     };
     createMutation.mutate({ data }, {
       onSuccess: async (item) => {
@@ -137,7 +170,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
             <DialogTitle className="capture-title">{preview ? 'Give it a closer look.' : 'What have you found?'}</DialogTitle>
             <DialogDescription className="capture-description">
               {preview
-                ? 'We gathered a few details from the source. Review every suggestion and make it yours before sharing.'
+                ? 'Suggestions use the page metadata and catalog rules, not generated text. Review every detail before sharing.'
                 : 'Start with a link to an archive, collection, or visual rabbit hole worth passing along.'}
             </DialogDescription>
           </DialogHeader>
@@ -221,6 +254,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                   <label htmlFor="review-image-url">Thumbnail URL</label>
                   <input id="review-image-url" type="url" value={values.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="Optional cover image" data-testid="input-review-image-url" />
                 </div>
+                <CatalogFacetEditor value={facets} onChange={setFacets} idPrefix="capture" defaultOpen />
                 <div className="form-field tag-form-field">
                   <label>Tags <span className="label-optional">Optional</span></label>
                   <TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="capture" />

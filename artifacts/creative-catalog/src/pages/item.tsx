@@ -15,6 +15,7 @@ import {
 } from '@workspace/api-client-react';
 import type { CatalogItemUpdate } from '@workspace/api-client-react';
 import { TagList, TagPicker } from '@/components/catalog-tags';
+import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 
 type EditValues = {
   title: string;
@@ -24,6 +25,41 @@ type EditValues = {
   description: string;
   contributor: string;
 };
+
+const emptyFacets: CatalogFacetFormValues = {
+  topics: [],
+  mediums: [],
+  formats: [],
+  periods: [],
+  dateStart: null,
+  dateEnd: null,
+  places: [],
+  creators: [],
+  sourceType: null,
+  collectionType: null,
+};
+
+function displayFacets(facets: CatalogFacetFormValues) {
+  const rows: Array<[string, string]> = [];
+  if (facets.topics.length) rows.push(['Topics', facets.topics.join(', ')]);
+  if (facets.mediums.length) rows.push(['Mediums', facets.mediums.join(', ')]);
+  if (facets.formats.length) rows.push(['Formats', facets.formats.join(', ')]);
+  if (facets.periods.length || facets.dateStart != null || facets.dateEnd != null) {
+    const dates = facets.dateStart != null && facets.dateEnd != null
+      ? `${facets.dateStart}–${facets.dateEnd}`
+      : facets.dateStart != null
+        ? `From ${facets.dateStart}`
+        : facets.dateEnd != null
+          ? `Through ${facets.dateEnd}`
+          : '';
+    rows.push(['Era / date', [facets.periods.join(', '), dates].filter(Boolean).join(' · ')]);
+  }
+  if (facets.places.length) rows.push(['Place', facets.places.join(', ')]);
+  if (facets.creators.length) rows.push(['Creator', facets.creators.join(', ')]);
+  if (facets.sourceType) rows.push(['Source type', facets.sourceType]);
+  if (facets.collectionType) rows.push(['Collection type', facets.collectionType]);
+  return rows;
+}
 
 export default function ItemPage() {
   const params = useParams<{ id: string }>();
@@ -37,6 +73,7 @@ export default function ItemPage() {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
   const [tags, setTags] = useState<string[]>([]);
+  const [facets, setFacets] = useState<CatalogFacetFormValues>(emptyFacets);
   const [values, setValues] = useState<EditValues>({ title: '', sourceUrl: '', category: '', imageUrl: '', description: '', contributor: '' });
 
   useEffect(() => {
@@ -44,10 +81,34 @@ export default function ItemPage() {
       const item = itemQuery.data;
       setValues({ title: item.title, sourceUrl: item.sourceUrl, category: item.category, imageUrl: item.imageUrl ?? '', description: item.description ?? '', contributor: item.contributor ?? '' });
       setTags(item.tags ?? []);
+      setFacets({
+        topics: item.topics ?? [],
+        mediums: item.mediums ?? [],
+        formats: item.formats ?? [],
+        periods: item.periods ?? [],
+        dateStart: item.dateStart ?? null,
+        dateEnd: item.dateEnd ?? null,
+        places: item.places ?? [],
+        creators: item.creators ?? [],
+        sourceType: item.sourceType ?? null,
+        collectionType: item.collectionType ?? null,
+      });
     }
   }, [itemQuery.data]);
 
   const item = itemQuery.data;
+  const facetRows = item ? displayFacets({
+    topics: item.topics ?? [],
+    mediums: item.mediums ?? [],
+    formats: item.formats ?? [],
+    periods: item.periods ?? [],
+    dateStart: item.dateStart ?? null,
+    dateEnd: item.dateEnd ?? null,
+    places: item.places ?? [],
+    creators: item.creators ?? [],
+    sourceType: item.sourceType ?? null,
+    collectionType: item.collectionType ?? null,
+  }) : [];
   const updateRelated = async (updated?: typeof item) => {
     if (updated) queryClient.setQueryData(getGetCatalogItemQueryKey(id), updated);
     await Promise.all([
@@ -64,6 +125,10 @@ export default function ItemPage() {
       setError('Add a title, category, and a valid http(s) archive link.');
       return;
     }
+    if (facets.dateStart != null && facets.dateEnd != null && facets.dateStart > facets.dateEnd) {
+      setError('The start year must be earlier than or equal to the end year.');
+      return;
+    }
     setError('');
     const data: CatalogItemUpdate = {
       title: values.title.trim(),
@@ -73,6 +138,7 @@ export default function ItemPage() {
       imageUrl: values.imageUrl.trim() || null,
       description: values.description.trim() || null,
       contributor: values.contributor.trim() || null,
+      ...facets,
     };
     updateMutation.mutate({ id, data }, {
       onSuccess: async (updated) => {
@@ -119,6 +185,12 @@ export default function ItemPage() {
           <h1 className="detail-title" data-testid="text-item-title">{item.title}</h1>
           {item.description ? <p className="detail-description">{item.description}</p> : <p className="detail-description" style={{ fontSize: 16 }}>A link worth keeping in circulation.</p>}
           <div className="detail-tags" data-testid="detail-tags"><div className="eyebrow">Filed under</div><TagList tags={item.tags ?? []} testId="item-tags" /></div>
+          {facetRows.length > 0 && (
+            <section className="detail-catalog-facets" aria-label="Structured catalog details" data-testid="detail-catalog-facets">
+              <div className="eyebrow">Catalog details</div>
+              <dl>{facetRows.map(([label, value]) => <div className="detail-facet-row" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            </section>
+          )}
           <div className="detail-actions">
             <a href={item.sourceUrl} className="button" target="_blank" rel="noreferrer" data-testid="link-visit-archive">Visit the archive <ExternalLink size={14} /></a>
             <button className="button secondary" onClick={() => { setEditing((value) => !value); setError(''); }} data-testid="button-edit-item">{editing ? <X size={14} /> : <Pencil size={14} />}{editing ? 'Close edit' : 'Edit entry'}</button>
@@ -141,6 +213,7 @@ export default function ItemPage() {
                 <TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="edit" />
                 {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-edit-tag-suggestions">Existing tag suggestions are unavailable; you can still add your own.</span>}
               </div>
+              <CatalogFacetEditor value={facets} onChange={setFacets} idPrefix="edit" />
               <div className="form-field"><label htmlFor="edit-image">Thumbnail URL</label><input id="edit-image" type="url" value={values.imageUrl} onChange={(e) => setValues({ ...values, imageUrl: e.target.value })} data-testid="input-edit-image" /></div>
               <div className="form-field"><label htmlFor="edit-description">Description</label><textarea id="edit-description" value={values.description} onChange={(e) => setValues({ ...values, description: e.target.value })} maxLength={1000} data-testid="input-edit-description" /></div>
               <div className="form-field"><label htmlFor="edit-contributor">Contributor</label><input id="edit-contributor" value={values.contributor} onChange={(e) => setValues({ ...values, contributor: e.target.value })} maxLength={100} data-testid="input-edit-contributor" /></div>

@@ -226,7 +226,7 @@ components:
         - status
     CatalogItem:
       type: object
-      required: [id, title, sourceUrl, category, tags, createdAt]
+      required: [id, title, sourceUrl, category, tags, topics, mediums, formats, periods, dateStart, dateEnd, places, creators, sourceType, collectionType, createdAt]
       properties:
         id:
           type: integer
@@ -241,6 +241,42 @@ components:
           type: array
           items:
             type: string
+        topics:
+          type: array
+          items:
+            type: string
+        mediums:
+          type: array
+          items:
+            type: string
+        formats:
+          type: array
+          items:
+            type: string
+        periods:
+          type: array
+          items:
+            type: string
+        dateStart:
+          type: [integer, "null"]
+          minimum: 1000
+          maximum: 2100
+        dateEnd:
+          type: [integer, "null"]
+          minimum: 1000
+          maximum: 2100
+        places:
+          type: array
+          items:
+            type: string
+        creators:
+          type: array
+          items:
+            type: string
+        sourceType:
+          type: [string, "null"]
+        collectionType:
+          type: [string, "null"]
         imageUrl:
           type: [string, "null"]
           format: uri
@@ -283,7 +319,51 @@ components:
             type: string
             minLength: 3
             maxLength: 60
-            pattern: "^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$"
+            pattern: "^(topic|medium|format|era|place|creator|source|source-type|collection-type):[a-z0-9]+(?:-[a-z0-9]+)*$"
+        topics:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        mediums:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        formats:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        periods:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        dateStart:
+          type: [integer, "null"]
+          minimum: 1000
+          maximum: 2100
+        dateEnd:
+          type: [integer, "null"]
+          minimum: 1000
+          maximum: 2100
+        places:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        creators:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 100 }
+        sourceType:
+          type: [string, "null"]
+          maxLength: 80
+        collectionType:
+          type: [string, "null"]
+          maxLength: 80
     CatalogLinkInput:
       type: object
       required: [url]
@@ -294,7 +374,7 @@ components:
           maxLength: 2048
     CatalogLinkPreview:
       type: object
-      required: [sourceUrl, title, description, imageUrl, category, tags]
+      required: [sourceUrl, title, description, imageUrl, category, tags, topics, mediums, formats, periods, dateStart, dateEnd, places, creators, sourceType, collectionType]
       properties:
         sourceUrl:
           type: string
@@ -321,7 +401,51 @@ components:
             type: string
             minLength: 3
             maxLength: 60
-            pattern: "^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$"
+            pattern: "^(topic|medium|format|era|place|creator|source|source-type|collection-type):[a-z0-9]+(?:-[a-z0-9]+)*$"
+        topics:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        mediums:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        formats:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        periods:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        dateStart:
+          type: [integer, "null"]
+          minimum: 1000
+          maximum: 2100
+        dateEnd:
+          type: [integer, "null"]
+          minimum: 1000
+          maximum: 2100
+        places:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        creators:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 100 }
+        sourceType:
+          type: [string, "null"]
+          maxLength: 80
+        collectionType:
+          type: [string, "null"]
+          maxLength: 80
     CatalogItemUpdate:
       type: object
       properties:
@@ -353,7 +477,51 @@ components:
             type: string
             minLength: 3
             maxLength: 60
-            pattern: "^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$"
+            pattern: "^(topic|medium|format|era|place|creator|source|source-type|collection-type):[a-z0-9]+(?:-[a-z0-9]+)*$"
+        topics:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        mediums:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        formats:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        periods:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        dateStart:
+          type: [integer, "null"]
+          minimum: 1000
+          maximum: 2100
+        dateEnd:
+          type: [integer, "null"]
+          minimum: 1000
+          maximum: 2100
+        places:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 80 }
+        creators:
+          type: array
+          uniqueItems: true
+          maxItems: 12
+          items: { type: string, minLength: 1, maxLength: 100 }
+        sourceType:
+          type: [string, "null"]
+          maxLength: 80
+        collectionType:
+          type: [string, "null"]
+          maxLength: 80
     CatalogCategory:
       type: object
       required: [name, count]

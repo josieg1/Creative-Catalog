@@ -1,5 +1,6 @@
 import { createInsertSchema } from "drizzle-zod";
-import { boolean, index, integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { z } from "zod/v4";
 
 export const catalogItemsTable = pgTable(
@@ -13,11 +14,24 @@ export const catalogItemsTable = pgTable(
     description: text("description"),
     contributor: text("contributor"),
     tags: text("tags").array().notNull().default([]),
+    topics: text("topics").array().notNull().default([]),
+    mediums: text("mediums").array().notNull().default([]),
+    formats: text("formats").array().notNull().default([]),
+    periods: text("periods").array().notNull().default([]),
+    dateStart: integer("date_start"),
+    dateEnd: integer("date_end"),
+    places: text("places").array().notNull().default([]),
+    creators: text("creators").array().notNull().default([]),
+    sourceType: text("source_type"),
+    collectionType: text("collection_type"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("catalog_items_category_idx").on(table.category),
     index("catalog_items_created_at_idx").on(table.createdAt),
+    index("catalog_items_source_type_idx").on(table.sourceType),
+    index("catalog_items_collection_type_idx").on(table.collectionType),
+    check("catalog_items_date_range_check", sql`${table.dateStart} is null or ${table.dateEnd} is null or ${table.dateStart} <= ${table.dateEnd}`),
   ],
 );
 

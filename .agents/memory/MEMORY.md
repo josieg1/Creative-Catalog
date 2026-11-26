@@ -1,0 +1,1 @@
+- [Catalog imports](catalog-imports.md) — validate Markdown-derived titles against public metadata and prefer specific shelves when channel content supports them.

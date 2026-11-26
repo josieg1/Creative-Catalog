@@ -73,6 +73,46 @@ router.post("/catalog/inspect", async (req, res): Promise<void> => {
   }
 });
 
+router.post("/catalog/items/:id/inspect", async (req, res): Promise<void> => {
+  const params = GetCatalogItemParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [item] = await db
+    .select()
+    .from(catalogItemsTable)
+    .where(eq(catalogItemsTable.id, params.data.id));
+  if (!item) {
+    res.status(404).json({ error: "Catalog item not found" });
+    return;
+  }
+
+  if (!allowLinkInspection(req.ip || req.socket.remoteAddress || "unknown")) {
+    res.status(429).json({ error: "Please wait a moment before inspecting another link." });
+    return;
+  }
+
+  try {
+    const categories = await db
+      .selectDistinct({ name: catalogItemsTable.category })
+      .from(catalogItemsTable);
+    const preview = await inspectCatalogLink(item.sourceUrl, categories.map(({ name }) => name));
+    res.json(InspectCatalogLinkResponse.parse(preview));
+  } catch (error) {
+    if (error instanceof CatalogInspectError) {
+      res.status(error.statusCode).json({ error: error.message });
+      return;
+    }
+    req.log.error(
+      { errorName: error instanceof Error ? error.name : "UnknownError" },
+      "Catalog metadata refresh failed",
+    );
+    res.status(502).json({ error: "The page metadata could not be refreshed right now." });
+  }
+});
+
 router.get("/catalog/items", async (req, res): Promise<void> => {
   const parsed = GetCatalogItemsQueryParams.safeParse(req.query);
   if (!parsed.success) {

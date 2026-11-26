@@ -175,6 +175,34 @@ paths:
           description: Catalog item deleted
         "404":
           description: Item not found
+  /catalog/items/{id}/inspect:
+    post:
+      operationId: inspectCatalogItem
+      tags: [catalog]
+      summary: Preview refreshed metadata for a catalog item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Extracted page details and suggested catalog organization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogLinkPreview"
+        "404":
+          description: Item not found
+        "400":
+          description: Invalid or unsafe URL
+        "422":
+          description: Page could not be read as HTML
+        "429":
+          description: Link inspection rate limit reached
+        "502":
+          description: Page inspection or suggestion service failed
   /catalog/categories:
     get:
       operationId: getCatalogCategories

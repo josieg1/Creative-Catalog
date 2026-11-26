@@ -588,6 +588,16 @@ a { color: inherit; text-decoration: none; }
 .catalog-facet-editor > summary::marker { color:#c45c3f; }
 .facet-editor-count { color:#8a8f85; font-size:9px; letter-spacing:0; text-transform:none; }
 .catalog-facet-editor > .field-hint { margin:0 0 13px; line-height:1.5; }
+.catalog-facet-editor > .button { margin:0 0 16px; }
+.capture-refreshing-icon { animation:capture-turn 1.2s linear infinite; }
+.metadata-review { grid-column:1 / -1; margin:16px 0 20px; padding:15px; border:1px solid #cfc6b6; background:#f7f3e9; }
+.metadata-review > .field-hint { margin:8px 0 14px; line-height:1.55; }
+.metadata-found { display:grid; gap:8px; margin:0 0 14px; padding:10px; background:#eee9df; }
+.metadata-found > div { display:grid; grid-template-columns:minmax(140px, .35fr) 1fr; gap:12px; font-size:11px; line-height:1.5; }
+.metadata-found dt { color:#858a80; font:9px var(--app-font-mono); letter-spacing:.05em; text-transform:uppercase; }
+.metadata-found dd { margin:0; color:#53635b; overflow-wrap:anywhere; }
+.metadata-review .form-field { margin-bottom:12px; }
+.metadata-review-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:15px; }
 .facet-editor-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
 .facet-editor-grid .form-field { min-width:0; margin-bottom:14px; }
 .facet-editor-grid .form-field input { padding:10px 11px; font-size:11px; }

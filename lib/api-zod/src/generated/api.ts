@@ -413,6 +413,82 @@ export const DeleteCatalogItemResponse = zod.void()
 
 
 /**
+ * @summary Preview refreshed metadata for a catalog item
+ */
+export const InspectCatalogItemParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const inspectCatalogItemResponseTitleMax = 180;
+
+export const inspectCatalogItemResponseDescriptionMax = 1000;
+
+export const inspectCatalogItemResponseCategoryMax = 80;
+
+export const inspectCatalogItemResponseTagsItemMin = 3;
+export const inspectCatalogItemResponseTagsItemMax = 60;
+
+
+export const inspectCatalogItemResponseTagsItemRegExp = new RegExp('^(topic|medium|format|era|place|creator|source|source-type|collection-type):[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const inspectCatalogItemResponseTagsMax = 12;
+
+export const inspectCatalogItemResponseTopicsItemMax = 80;
+
+export const inspectCatalogItemResponseTopicsMax = 12;
+
+export const inspectCatalogItemResponseMediumsItemMax = 80;
+
+export const inspectCatalogItemResponseMediumsMax = 12;
+
+export const inspectCatalogItemResponseFormatsItemMax = 80;
+
+export const inspectCatalogItemResponseFormatsMax = 12;
+
+export const inspectCatalogItemResponsePeriodsItemMax = 80;
+
+export const inspectCatalogItemResponsePeriodsMax = 12;
+
+export const inspectCatalogItemResponseDateStartMin = 1000;
+export const inspectCatalogItemResponseDateStartMax = 2100;
+
+export const inspectCatalogItemResponseDateEndMin = 1000;
+export const inspectCatalogItemResponseDateEndMax = 2100;
+
+export const inspectCatalogItemResponsePlacesItemMax = 80;
+
+export const inspectCatalogItemResponsePlacesMax = 12;
+
+export const inspectCatalogItemResponseCreatorsItemMax = 100;
+
+export const inspectCatalogItemResponseCreatorsMax = 12;
+
+export const inspectCatalogItemResponseSourceTypeMax = 80;
+
+export const inspectCatalogItemResponseCollectionTypeMax = 80;
+
+
+
+export const InspectCatalogItemResponse = zod.object({
+  "sourceUrl": zod.string().url(),
+  "title": zod.string().min(1).max(inspectCatalogItemResponseTitleMax),
+  "description": zod.string().max(inspectCatalogItemResponseDescriptionMax).nullable(),
+  "imageUrl": zod.string().url().nullable(),
+  "category": zod.string().min(1).max(inspectCatalogItemResponseCategoryMax),
+  "tags": zod.array(zod.string().min(inspectCatalogItemResponseTagsItemMin).max(inspectCatalogItemResponseTagsItemMax).regex(inspectCatalogItemResponseTagsItemRegExp)).max(inspectCatalogItemResponseTagsMax),
+  "topics": zod.array(zod.string().min(1).max(inspectCatalogItemResponseTopicsItemMax)).max(inspectCatalogItemResponseTopicsMax),
+  "mediums": zod.array(zod.string().min(1).max(inspectCatalogItemResponseMediumsItemMax)).max(inspectCatalogItemResponseMediumsMax),
+  "formats": zod.array(zod.string().min(1).max(inspectCatalogItemResponseFormatsItemMax)).max(inspectCatalogItemResponseFormatsMax),
+  "periods": zod.array(zod.string().min(1).max(inspectCatalogItemResponsePeriodsItemMax)).max(inspectCatalogItemResponsePeriodsMax),
+  "dateStart": zod.number().int().min(inspectCatalogItemResponseDateStartMin).max(inspectCatalogItemResponseDateStartMax).nullable(),
+  "dateEnd": zod.number().int().min(inspectCatalogItemResponseDateEndMin).max(inspectCatalogItemResponseDateEndMax).nullable(),
+  "places": zod.array(zod.string().min(1).max(inspectCatalogItemResponsePlacesItemMax)).max(inspectCatalogItemResponsePlacesMax),
+  "creators": zod.array(zod.string().min(1).max(inspectCatalogItemResponseCreatorsItemMax)).max(inspectCatalogItemResponseCreatorsMax),
+  "sourceType": zod.string().max(inspectCatalogItemResponseSourceTypeMax).nullable(),
+  "collectionType": zod.string().max(inspectCatalogItemResponseCollectionTypeMax).nullable()
+})
+
+
+/**
  * @summary List categories with item counts
  */
 export const GetCatalogCategoriesResponseItem = zod.object({

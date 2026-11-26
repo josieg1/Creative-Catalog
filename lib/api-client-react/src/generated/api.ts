@@ -645,6 +645,80 @@ export const useDeleteCatalogItem = <TError = ErrorType<void>,
       return useMutation(getDeleteCatalogItemMutationOptions(options));
     }
 
+export const getInspectCatalogItemUrl = (id: number,) => {
+
+
+
+
+  return `/api/catalog/items/${id}/inspect`
+}
+
+/**
+ * @summary Preview refreshed metadata for a catalog item
+ */
+export const inspectCatalogItem = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<CatalogLinkPreview> => {
+
+  return customFetch<CatalogLinkPreview>(getInspectCatalogItemUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getInspectCatalogItemMutationKey = () => ['inspectCatalogItem'] as const;
+
+export const getInspectCatalogItemMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inspectCatalogItem>>, TError,InspectCatalogItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof inspectCatalogItem>>, TError,InspectCatalogItemMutationVariables, TContext> => {
+
+const mutationKey = getInspectCatalogItemMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof inspectCatalogItem>>, InspectCatalogItemMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  inspectCatalogItem(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InspectCatalogItemMutationResult = NonNullable<Awaited<ReturnType<typeof inspectCatalogItem>>>
+
+    export type InspectCatalogItemMutationError = ErrorType<void>
+    export type InspectCatalogItemMutationVariables = {id: number}
+
+    /**
+ * @summary Preview refreshed metadata for a catalog item
+ */
+export const useInspectCatalogItem = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof inspectCatalogItem>>, TError,InspectCatalogItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof inspectCatalogItem>>,
+        TError,
+        InspectCatalogItemMutationVariables,
+        TContext
+      > => {
+      return useMutation(getInspectCatalogItemMutationOptions(options));
+    }
+
 export const getGetCatalogCategoriesUrl = () => {
 
 

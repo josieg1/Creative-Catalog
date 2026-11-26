@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RotateCw } from 'lucide-react';
 import type { CatalogItem } from '@workspace/api-client-react';
 
 export type CatalogFacetFormValues = Pick<
@@ -11,6 +12,8 @@ type Props = {
   onChange: (value: CatalogFacetFormValues) => void;
   idPrefix: string;
   defaultOpen?: boolean;
+  onRefreshMetadata?: () => void;
+  refreshingMetadata?: boolean;
 };
 
 function listText(values: string[] | null | undefined) {
@@ -21,7 +24,14 @@ function parseList(value: string) {
   return [...new Set(value.split(',').map((part) => part.trim().replace(/\s+/g, ' ')).filter(Boolean))].slice(0, 12);
 }
 
-export default function CatalogFacetEditor({ value, onChange, idPrefix, defaultOpen = false }: Props) {
+export default function CatalogFacetEditor({
+  value,
+  onChange,
+  idPrefix,
+  defaultOpen = false,
+  onRefreshMetadata,
+  refreshingMetadata = false,
+}: Props) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const filledCount = [
     value.topics.length,
@@ -61,6 +71,18 @@ export default function CatalogFacetEditor({ value, onChange, idPrefix, defaultO
         <span className="facet-editor-count">{filledCount} groups filled</span>
       </summary>
       <p className="field-hint">These fields help organize the collection beyond its main shelf. Suggestions can be edited.</p>
+      {onRefreshMetadata && (
+        <button
+          className="button secondary"
+          type="button"
+          onClick={onRefreshMetadata}
+          disabled={refreshingMetadata}
+          data-testid={`${idPrefix}-refresh-metadata`}
+        >
+          <RotateCw size={14} className={refreshingMetadata ? 'capture-refreshing-icon' : undefined} />
+          {refreshingMetadata ? 'Reading page…' : 'Refresh creator and place details'}
+        </button>
+      )}
       <div className="facet-editor-grid">
         {listField('topics', 'Topics')}
         {listField('mediums', 'Mediums')}

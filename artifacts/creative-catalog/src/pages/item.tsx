@@ -11,9 +11,10 @@ import {
   useDeleteCatalogItem,
   useGetCatalogItem,
   useGetCatalogTags,
+  useInspectCatalogItem,
   useUpdateCatalogItem,
 } from '@workspace/api-client-react';
-import type { CatalogItemUpdate } from '@workspace/api-client-react';
+import type { CatalogItemUpdate, CatalogLinkPreview } from '@workspace/api-client-react';
 import { TagList, TagPicker } from '@/components/catalog-tags';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 
@@ -61,6 +62,16 @@ function displayFacets(facets: CatalogFacetFormValues) {
   return rows;
 }
 
+function uniqueMetadataValues(current: string[], refreshed: string[]) {
+  return [...new Set([...current, ...refreshed].map((value) => value.trim().replace(/\s+/g, ' ')).filter(Boolean))].slice(0, 12);
+}
+
+function parseMetadataInput(value: string, maxLength: number) {
+  return [...new Set(value.split(',').map((part) => part.trim().replace(/\s+/g, ' ')).filter(Boolean))]
+    .map((part) => part.slice(0, maxLength))
+    .slice(0, 12);
+}
+
 export default function ItemPage() {
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
@@ -68,12 +79,20 @@ export default function ItemPage() {
   const queryClient = useQueryClient();
   const itemQuery = useGetCatalogItem(id, { query: { queryKey: getGetCatalogItemQueryKey(id), enabled: Number.isFinite(id) && id > 0 } });
   const updateMutation = useUpdateCatalogItem();
+  const inspectMutation = useInspectCatalogItem();
   const deleteMutation = useDeleteCatalogItem();
   const tagsQuery = useGetCatalogTags();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [facets, setFacets] = useState<CatalogFacetFormValues>(emptyFacets);
+  const [metadataPreview, setMetadataPreview] = useState<{
+    places: string;
+    creators: string;
+    foundPlaces: string[];
+    foundCreators: string[];
+  } | null>(null);
+  const [metadataError, setMetadataError] = useState('');
   const [values, setValues] = useState<EditValues>({ title: '', sourceUrl: '', category: '', imageUrl: '', description: '', contributor: '' });
 
   useEffect(() => {
@@ -149,6 +168,22 @@ export default function ItemPage() {
     });
   };
 
+  const refreshMetadata = () => {
+    setMetadataError('');
+    setMetadataPreview(null);
+    inspectMutation.mutate({ id }, {
+      onSuccess: (preview: CatalogLinkPreview) => {
+        setMetadataPreview({
+          places: uniqueMetadataValues(facets.places, preview.places).join(', '),
+          creators: uniqueMetadataValues(facets.creators, preview.creators).join(', '),
+          foundPlaces: preview.places,
+          foundCreators: preview.creators,
+        });
+      },
+      onError: () => setMetadataError('We could not read metadata from this page. Your saved details have not changed.'),
+    });
+  };
+
   const removeItem = () => {
     if (!item || !window.confirm(`Remove “${item.title}” from the collection?`)) return;
     deleteMutation.mutate({ id }, {
@@ -213,7 +248,65 @@ export default function ItemPage() {
                 <TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="edit" />
                 {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-edit-tag-suggestions">Existing tag suggestions are unavailable; you can still add your own.</span>}
               </div>
-              <CatalogFacetEditor value={facets} onChange={setFacets} idPrefix="edit" />
+              <CatalogFacetEditor
+                value={facets}
+                onChange={setFacets}
+                idPrefix="edit"
+                onRefreshMetadata={refreshMetadata}
+                refreshingMetadata={inspectMutation.isPending}
+              />
+              {metadataError && <p className="form-error" role="alert" data-testid="status-refresh-metadata-error">{metadataError}</p>}
+              {metadataPreview && (
+                <section className="metadata-review" aria-label="Review refreshed page metadata" data-testid="panel-refresh-metadata">
+                  <div className="eyebrow">Review page metadata</div>
+                  <p className="field-hint">Existing details are included. Edit the lists below, then apply them to the form. Nothing is saved until you choose Save changes.</p>
+                  <dl className="metadata-found">
+                    <div><dt>Creators found on page</dt><dd>{metadataPreview.foundCreators.join(', ') || 'None found'}</dd></div>
+                    <div><dt>Places found on page</dt><dd>{metadataPreview.foundPlaces.join(', ') || 'None found'}</dd></div>
+                  </dl>
+                  <div className="form-field">
+                    <label htmlFor="refresh-creators">Creators</label>
+                    <input
+                      id="refresh-creators"
+                      value={metadataPreview.creators}
+                      onChange={(event) => setMetadataPreview({ ...metadataPreview, creators: event.target.value })}
+                      maxLength={1200}
+                      data-testid="input-refresh-creators"
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="refresh-places">Places</label>
+                    <input
+                      id="refresh-places"
+                      value={metadataPreview.places}
+                      onChange={(event) => setMetadataPreview({ ...metadataPreview, places: event.target.value })}
+                      maxLength={960}
+                      data-testid="input-refresh-places"
+                    />
+                  </div>
+                  <div className="metadata-review-actions">
+                    <button
+                      className="button"
+                      type="button"
+                      onClick={() => {
+                        setFacets({
+                          ...facets,
+                          creators: parseMetadataInput(metadataPreview.creators, 100),
+                          places: parseMetadataInput(metadataPreview.places, 80),
+                        });
+                        setMetadataPreview(null);
+                        setMetadataError('');
+                      }}
+                      data-testid="button-apply-refreshed-metadata"
+                    >
+                      Apply to edit form
+                    </button>
+                    <button className="button secondary" type="button" onClick={() => setMetadataPreview(null)} data-testid="button-discard-refreshed-metadata">
+                      Discard preview
+                    </button>
+                  </div>
+                </section>
+              )}
               <div className="form-field"><label htmlFor="edit-image">Thumbnail URL</label><input id="edit-image" type="url" value={values.imageUrl} onChange={(e) => setValues({ ...values, imageUrl: e.target.value })} data-testid="input-edit-image" /></div>
               <div className="form-field"><label htmlFor="edit-description">Description</label><textarea id="edit-description" value={values.description} onChange={(e) => setValues({ ...values, description: e.target.value })} maxLength={1000} data-testid="input-edit-description" /></div>
               <div className="form-field"><label htmlFor="edit-contributor">Contributor</label><input id="edit-contributor" value={values.contributor} onChange={(e) => setValues({ ...values, contributor: e.target.value })} maxLength={100} data-testid="input-edit-contributor" /></div>

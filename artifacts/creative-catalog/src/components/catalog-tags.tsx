@@ -18,11 +18,55 @@ export function prettyTag(tag: string) {
   return `${group}: ${value.replaceAll('-', ' ')}`;
 }
 
-export function TagList({ tags, testId = 'tag' }: { tags: string[]; testId?: string }) {
+export function TagList({ tags, testId = 'tag', compact = false }: { tags: string[]; testId?: string; compact?: boolean }) {
   if (!tags?.length) return <span className="tag-empty" data-testid={`${testId}-empty`}>No tags yet</span>;
+  if (compact) return <CompactTagList tags={tags} testId={testId} />;
+
   return (
     <div className="tag-list" data-testid={`${testId}-list`}>
       {tags.map((tag) => <span className={`tag-pill tag-${splitTag(tag).group}`} key={tag} data-testid={`${testId}-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>{prettyTag(tag)}</span>)}
+    </div>
+  );
+}
+
+function CompactTagList({ tags, testId }: { tags: string[]; testId: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const featuredTags = [
+    tags.find((tag) => tag.startsWith('topic:')),
+    tags.find((tag) => tag.startsWith('medium:')),
+  ].filter((tag): tag is string => Boolean(tag));
+
+  for (const tag of tags) {
+    if (featuredTags.length >= 2) break;
+    if (!featuredTags.includes(tag)) featuredTags.push(tag);
+  }
+
+  const remainingTags = tags.filter((tag) => !featuredTags.includes(tag));
+  const secondaryId = `${testId}-additional-tags`;
+
+  return (
+    <div className="tag-list tag-list-compact" data-testid={`${testId}-list`} aria-label="Entry tags">
+      {featuredTags.map((tag) => <span className={`tag-pill tag-${splitTag(tag).group}`} key={tag} data-testid={`${testId}-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>{prettyTag(tag)}</span>)}
+      {remainingTags.length > 0 && (
+        <>
+          <button
+            className="tag-count"
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={secondaryId}
+            aria-label={expanded ? `Hide ${remainingTags.length} additional ${remainingTags.length === 1 ? 'tag' : 'tags'}` : `Show ${remainingTags.length} additional ${remainingTags.length === 1 ? 'tag' : 'tags'}`}
+            data-testid={`${testId}-toggle`}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {expanded ? `−${remainingTags.length}` : `+${remainingTags.length}`}
+          </button>
+          {expanded && (
+            <div className="tag-list-compact-secondary" id={secondaryId}>
+              {remainingTags.map((tag) => <span className={`tag-pill tag-${splitTag(tag).group}`} key={tag} data-testid={`${testId}-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>{prettyTag(tag)}</span>)}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

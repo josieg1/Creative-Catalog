@@ -172,7 +172,7 @@ export default function CatalogPage() {
                   <div className="item-meta">
                     <h2 className="item-title"><Link href={`/items/${item.id}`} onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-title-${item.id}`}>{item.title}</Link></h2>
                     {item.description && <p className="item-description">{item.description}</p>}
-                    <TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} />
+                    <TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} compact />
                     <div className="item-byline"><span>{item.contributor ? `Found by ${item.contributor}` : 'From the open shelves'}</span><span>{item.category}</span></div>
                     <a href={item.sourceUrl} className="link-out" target="_blank" rel="noreferrer" data-testid={`link-source-${item.id}`}>Visit archive <ArrowUpRight size={13} /></a>
                   </div>

@@ -1,0 +1,218 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --app-font-sans: 'DM Sans', sans-serif;
+  --app-font-serif: 'Fraunces', Georgia, serif;
+  --app-font-mono: 'IBM Plex Mono', monospace;
+  --catalog-paper: #f1eee5;
+  --catalog-ink: #243b34;
+  --catalog-border: #d7d0c2;
+  --catalog-muted: #6b756d;
+  --catalog-accent: #c45c3f;
+}
+
+.catalog-preview {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 12px;
+  background: var(--catalog-paper);
+  color: var(--catalog-ink);
+  font-family: var(--app-font-sans);
+}
+
+.catalog-preview *,
+.catalog-preview *::before,
+.catalog-preview *::after {
+  box-sizing: border-box;
+}
+
+.item-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.cover-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.item-cover {
+  position: relative;
+  display: grid;
+  height: 230px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #d3c9b8;
+  background: #ded5c5;
+}
+
+.cover-placeholder {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  overflow: hidden;
+  background: var(--cover-bg, #d5c8b3);
+  color: var(--cover-ink, #304b40);
+}
+
+.cover-placeholder::before,
+.cover-placeholder::after {
+  position: absolute;
+  border: 1px solid currentColor;
+  opacity: .34;
+  content: "";
+  transform: rotate(-9deg);
+}
+
+.cover-placeholder::before {
+  width: 68%;
+  height: 74%;
+}
+
+.cover-placeholder::after {
+  width: 54%;
+  height: 62%;
+  transform: rotate(8deg);
+}
+
+.cover-glyph {
+  z-index: 1;
+  font-family: var(--app-font-serif);
+  font-size: 74px;
+  line-height: 1;
+  opacity: .86;
+}
+
+.cover-index {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 13px;
+  font: 9px var(--app-font-mono);
+  letter-spacing: .08em;
+}
+
+.cover-category {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 8px;
+  background: rgba(246, 241, 229, .88);
+  font: 9px var(--app-font-mono);
+  text-transform: uppercase;
+}
+
+.item-meta {
+  padding: 14px 1px 0;
+}
+
+.item-title {
+  margin: 0;
+  font-family: var(--app-font-serif);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+
+.item-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.item-description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 9px 0 12px;
+  color: var(--catalog-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0 12px;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d0c8b9;
+  padding: 3px 5px;
+  background: #eee9de;
+  color: #53635b;
+  font: 8px var(--app-font-mono);
+  line-height: 1.3;
+  letter-spacing: .025em;
+}
+
+.tag-pill::before {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #a4775d;
+  content: "";
+}
+
+.tag-topic::before { background: #c45c3f; }
+.tag-medium::before { background: #3c8190; }
+.tag-format::before { background: #547a69; }
+.tag-era::before { background: #8b7796; }
+.tag-place::before { background: #bd794a; }
+.tag-creator::before { background: #677c9d; }
+.tag-source::before { background: #b08a39; }
+.tag-source-type::before { background: #71935e; }
+.tag-collection-type::before { background: #9b6b78; }
+
+.item-byline {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #d9d2c5;
+  padding-top: 9px;
+  color: #899087;
+  font: 9px var(--app-font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.link-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid #a7b0a6;
+  padding: 5px 0;
+  color: #24483e;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link-out:hover {
+  border-color: var(--catalog-accent);
+  color: var(--catalog-accent);
+}
+
+.tag-count {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #69766e;
+  font: 9px var(--app-font-mono);
+  cursor: pointer;
+}
+
+.tag-count:focus-visible {
+  outline: 2px solid var(--catalog-accent);
+  outline-offset: 3px;
+}

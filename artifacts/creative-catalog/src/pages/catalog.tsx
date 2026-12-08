@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'wouter';
 import { ArrowUpRight, Search, Layers3, RotateCw } from 'lucide-react';
 import {
@@ -10,6 +10,7 @@ import {
 } from '@workspace/api-client-react';
 import type { CatalogItem } from '@workspace/api-client-react';
 import { TagList, TagPicker } from '@/components/catalog-tags';
+import { getCatalogBrowseStateForReturn, rememberCatalogItemOrigin, saveCatalogBrowseState } from '@/lib/catalog-browse-history';
 
 const coverTones = [
   ['#d9c6a9', '#3d5144'], ['#c9d4c8', '#344a43'], ['#e1b8a5', '#713e36'],
@@ -43,9 +44,12 @@ function LoadingGrid() {
 }
 
 export default function CatalogPage() {
-  const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [initialBrowseState] = useState(() => getCatalogBrowseStateForReturn());
+  const [search, setSearch] = useState(initialBrowseState?.search ?? '');
+  const [selectedCategory, setSelectedCategory] = useState(initialBrowseState?.selectedCategory ?? '');
+  const [selectedTags, setSelectedTags] = useState<string[]>(initialBrowseState?.selectedTags ?? []);
+  const latestBrowseState = useRef({ search, selectedCategory, selectedTags });
+  const restoredScroll = useRef(false);
   const params = useMemo(() => ({
     ...(selectedCategory ? { category: selectedCategory } : {}),
     ...(search.trim() ? { search: search.trim() } : {}),
@@ -59,6 +63,41 @@ export default function CatalogPage() {
   const items = itemsQuery.data ?? [];
   const categories = categoriesQuery.data ?? [];
   const totalCount = summaryQuery.data?.totalItems ?? items.length;
+
+  useEffect(() => {
+    latestBrowseState.current = { search, selectedCategory, selectedTags };
+    saveCatalogBrowseState({ search, selectedCategory, selectedTags, scrollY: window.scrollY });
+  }, [search, selectedCategory, selectedTags]);
+
+  useEffect(() => {
+    let frame = 0;
+    const persistScroll = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        saveCatalogBrowseState({ ...latestBrowseState.current, scrollY: window.scrollY });
+      });
+    };
+    window.addEventListener('scroll', persistScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', persistScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+      saveCatalogBrowseState({ ...latestBrowseState.current, scrollY: window.scrollY });
+    };
+  }, []);
+
+  useEffect(() => {
+    if (itemsQuery.isLoading || restoredScroll.current) return;
+    restoredScroll.current = true;
+    const scrollY = initialBrowseState?.scrollY ?? 0;
+    if (scrollY > 0) window.requestAnimationFrame(() => window.scrollTo(0, scrollY));
+  }, [itemsQuery.isLoading, initialBrowseState?.scrollY]);
+
+  const rememberItemReturn = (itemId: number) => {
+    rememberCatalogItemOrigin(itemId, {
+      ...latestBrowseState.current,
+      scrollY: window.scrollY,
+    });
+  };
 
   return (
     <main className="page-wrap">
@@ -127,11 +166,11 @@ export default function CatalogPage() {
             <div className="item-grid">
               {items.map((item, index) => (
                 <article className="item-card" key={item.id} data-testid={`card-item-${item.id}`}>
-                  <Link href={`/items/${item.id}`} className="cover-link" data-testid={`link-item-cover-${item.id}`}>
+                  <Link href={`/items/${item.id}`} className="cover-link" onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-cover-${item.id}`}>
                     <div className="item-cover"><Cover item={item} index={index} /></div>
                   </Link>
                   <div className="item-meta">
-                    <h2 className="item-title"><Link href={`/items/${item.id}`} data-testid={`link-item-title-${item.id}`}>{item.title}</Link></h2>
+                    <h2 className="item-title"><Link href={`/items/${item.id}`} onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-title-${item.id}`}>{item.title}</Link></h2>
                     {item.description && <p className="item-description">{item.description}</p>}
                     <TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} />
                     <div className="item-byline"><span>{item.contributor ? `Found by ${item.contributor}` : 'From the open shelves'}</span><span>{item.category}</span></div>

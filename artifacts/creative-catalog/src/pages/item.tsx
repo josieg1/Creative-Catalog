@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
 import { ArrowLeft, ArrowUpRight, ExternalLink, Pencil, RotateCw, Save, Trash2, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -17,6 +17,7 @@ import {
 import type { CatalogItemUpdate, CatalogLinkPreview } from '@workspace/api-client-react';
 import { TagList, TagPicker } from '@/components/catalog-tags';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
+import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
 
 type EditValues = {
   title: string;
@@ -76,6 +77,11 @@ export default function ItemPage() {
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
   const [, setLocation] = useLocation();
+  const handleBackToCatalog = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!wasOpenedFromCatalog(id)) return;
+    event.preventDefault();
+    window.history.back();
+  };
   const queryClient = useQueryClient();
   const itemQuery = useGetCatalogItem(id, { query: { queryKey: getGetCatalogItemQueryKey(id), enabled: Number.isFinite(id) && id > 0 } });
   const updateMutation = useUpdateCatalogItem();
@@ -201,12 +207,12 @@ export default function ItemPage() {
   };
 
   if (!Number.isFinite(id) || id < 1) return <div className="page-wrap detail-wrap"><div className="error-panel">This shelf entry has an invalid address.</div></div>;
-  if (itemQuery.isLoading) return <main className="page-wrap detail-wrap"><div className="back-link"><ArrowLeft size={14} /> Back to the shelves</div><div className="detail-grid"><div className="skeleton skeleton-cover" style={{ height: 430 }} /><div><div className="skeleton skeleton-line" /><div className="skeleton skeleton-line" style={{ height: 45, width: '85%' }} /><div className="skeleton skeleton-line" style={{ height: 90, width: '90%' }} /></div></div></main>;
-  if (itemQuery.isError || !item) return <main className="page-wrap detail-wrap"><div className="back-link"><ArrowLeft size={14} /> <Link href="/">Back to the shelves</Link></div><div className="error-panel"><h2 style={{ fontFamily: 'var(--app-font-serif)', marginTop: 0 }}>We couldn't find that entry.</h2><p>It may have moved, or the link may be out of date.</p><button className="button" onClick={() => itemQuery.refetch()} data-testid="button-retry-item"><RotateCw size={14} /> Try again</button></div></main>;
+  if (itemQuery.isLoading) return <main className="page-wrap detail-wrap"><Link href="/" className="back-link" onClick={handleBackToCatalog} data-testid="link-back-catalog-loading"><ArrowLeft size={14} /> Back to the shelves</Link><div className="detail-grid"><div className="skeleton skeleton-cover" style={{ height: 430 }} /><div><div className="skeleton skeleton-line" /><div className="skeleton skeleton-line" style={{ height: 45, width: '85%' }} /><div className="skeleton skeleton-line" style={{ height: 90, width: '90%' }} /></div></div></main>;
+  if (itemQuery.isError || !item) return <main className="page-wrap detail-wrap"><Link href="/" className="back-link" onClick={handleBackToCatalog} data-testid="link-back-catalog-error"><ArrowLeft size={14} /> Back to the shelves</Link><div className="error-panel"><h2 style={{ fontFamily: 'var(--app-font-serif)', marginTop: 0 }}>We couldn't find that entry.</h2><p>It may have moved, or the link may be out of date.</p><button className="button" onClick={() => itemQuery.refetch()} data-testid="button-retry-item"><RotateCw size={14} /> Try again</button></div></main>;
 
   return (
     <main className="page-wrap detail-wrap">
-      <Link href="/" className="back-link" data-testid="link-back-catalog"><ArrowLeft size={14} /> All shelves</Link>
+      <Link href="/" className="back-link" onClick={handleBackToCatalog} data-testid="link-back-catalog"><ArrowLeft size={14} /> All shelves</Link>
       <div className="detail-grid">
         <div className="detail-art">
           {item.imageUrl ? <img src={item.imageUrl} alt={`Thumbnail for ${item.title}`} /> : (

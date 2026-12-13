@@ -11,19 +11,13 @@ import {
 import type { CatalogItem } from '@workspace/api-client-react';
 import { TagList, TagPicker } from '@/components/catalog-tags';
 import { getCatalogBrowseStateForReturn, rememberCatalogItemOrigin, saveCatalogBrowseState } from '@/lib/catalog-browse-history';
+import { getCatalogItemsQueryParams, getCatalogPageState, type CatalogUrlState } from '@/lib/catalog-pagination';
 
 const coverTones = [
   ['#d9c6a9', '#3d5144'], ['#c9d4c8', '#344a43'], ['#e1b8a5', '#713e36'],
   ['#d1c5d7', '#483f56'], ['#d9d5b4', '#56543a'], ['#c2d2d9', '#3b535d'],
 ];
 const pageSize = 48;
-
-type CatalogUrlState = {
-  search: string;
-  selectedCategory: string;
-  selectedTags: string[];
-  page: number;
-};
 
 const catalogUrlParamNames = ['search', 'category', 'tags', 'page'];
 
@@ -104,13 +98,10 @@ export default function CatalogPage() {
   const [page, setPage] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.page : initialBrowseState?.page ?? 0);
   const latestBrowseState = useRef({ search, selectedCategory, selectedTags, page });
   const restoredScroll = useRef(false);
-  const params = useMemo(() => ({
-    ...(selectedCategory ? { category: selectedCategory } : {}),
-    ...(search.trim() ? { search: search.trim() } : {}),
-    ...(selectedTags.length ? { tags: selectedTags } : {}),
-    limit: pageSize + 1,
-    offset: page * pageSize,
-  }), [search, selectedCategory, selectedTags, page]);
+  const params = useMemo(
+    () => getCatalogItemsQueryParams({ search, selectedCategory, selectedTags, page }, pageSize),
+    [search, selectedCategory, selectedTags, page],
+  );
   const itemsQuery = useGetCatalogItems(params, { query: { queryKey: getGetCatalogItemsQueryKey(params) } });
   const categoriesQuery = useGetCatalogCategories();
   const summaryQuery = useGetCatalogSummary();
@@ -258,11 +249,11 @@ export default function CatalogPage() {
           )}
           {!itemsQuery.isLoading && !itemsQuery.isError && visibleItems.length > 0 && (page > 0 || hasNextPage) && (
             <nav className="catalog-pagination" aria-label="Catalog pages">
-              <button className="button secondary" type="button" onClick={() => { const nextPage = Math.max(0, page - 1); updateFiltersInHistory({ search, selectedCategory, selectedTags, page: nextPage }); setPage(nextPage); }} disabled={page === 0} data-testid="button-previous-page">
+              <button className="button secondary" type="button" onClick={() => { const nextState = getCatalogPageState({ search, selectedCategory, selectedTags, page }, page - 1); updateFiltersInHistory(nextState); setPage(nextState.page); }} disabled={page === 0} data-testid="button-previous-page">
                 <ArrowLeft size={14} /> Previous
               </button>
               <span className="pagination-page" aria-live="polite">Page {page + 1}</span>
-              <button className="button secondary" type="button" onClick={() => { const nextPage = page + 1; updateFiltersInHistory({ search, selectedCategory, selectedTags, page: nextPage }); setPage(nextPage); }} disabled={!hasNextPage} data-testid="button-next-page">
+              <button className="button secondary" type="button" onClick={() => { const nextState = getCatalogPageState({ search, selectedCategory, selectedTags, page }, page + 1); updateFiltersInHistory(nextState); setPage(nextState.page); }} disabled={!hasNextPage} data-testid="button-next-page">
                 Next <ArrowRight size={14} />
               </button>
             </nav>

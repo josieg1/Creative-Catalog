@@ -9,9 +9,14 @@ import {
 describe("catalog shelf identifiers", () => {
   test("maps the current category names to stable IDs", () => {
     assert.equal(findCatalogShelfByLegacyName("Creative Tools")?.id, "creative-tools");
+    assert.equal(findCatalogShelfByLegacyName("Tools")?.id, "tools");
     assert.deepEqual(
       getCatalogShelfCategoryNames("creative-tools", ["Creative Tools"]),
       ["Creative Tools"],
+    );
+    assert.deepEqual(
+      getCatalogShelfCategoryNames("tools", ["Tools"]),
+      ["Tools"],
     );
   });
 

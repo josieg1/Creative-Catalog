@@ -34,6 +34,7 @@ export const catalogShelfDefinitions: CatalogShelfDefinition[] = [
   { id: "sports-movement", name: "Sports & Movement", legacyNames: [] },
   { id: "studios", name: "Studios", legacyNames: [] },
   { id: "travel-transit", name: "Travel & Transit", legacyNames: [] },
+  { id: "tools", name: "Tools", legacyNames: [] },
   { id: "typography", name: "Typography", legacyNames: [] },
   { id: "website-inspiration", name: "Website Inspiration", legacyNames: [] },
 ];

@@ -1,0 +1,161 @@
+# Creative Catalog Design System design system
+
+This package defines a reusable visual language for the Creative Catalog. Other
+artifacts can consume its tokens and components through the workspace package;
+the existing catalog has not been migrated.
+Its current visual direction uses a strict grayscale palette with white light-mode
+and black dark-mode canvases; the preview follows the device appearance by default
+and also offers explicit Light and Dark choices.
+
+## What's here
+
+- `tokens.json` — the single source of truth (DTCG format): colors (full light
+  and dark sets), typography, spacing, and radius.
+- `scripts/build-tokens.mjs` — generates the outputs below from `tokens.json`.
+- `src/index.css` — GENERATED token theme (web), exported as `./styles.css`.
+- `src/generated/tokens.tsx` — GENERATED hex token object, the package's `.` and
+  `./tokens` entry. Mobile (Expo) and other platforms import this.
+- `public/favicon.svg` — GENERATED app icon from `tokens.json` + the title.
+- `src/components/ui/` — the source-backed Creative Catalog components,
+  exported as `./components/*`.
+- `docs/references/component-inventory.md` and
+  `docs/references/components/*.md` — the source-backed Creative Catalog family
+  inventory, exact source references, current status, and chunk gates. Read the
+  inventory and the relevant family reference before changing a catalog component.
+- `src/preview/catalog.css` — authored editorial component/story styling that
+  consumes the generated semantic token variables.
+- `src/lib/` (`cn`) and `src/hooks/` — exported as `./lib/*` and `./hooks/*`.
+- `src/App.tsx` — the entry point for the living style guide.
+- `src/preview/DesignSystemBrowser.tsx` — the persistent grouped navigation,
+  branded header, search, deep links, and active page shell.
+- `src/preview/registry.tsx` — preview metadata (`DESIGN_SYSTEM` title,
+  description) and ordered navigation. Overview comes first;
+  Brand/Colors/Fonts/Layout precede Components; Content/Charts/Motion/Applied
+  examples follow when applicable. Each group is a nav section whose entries
+  are its nested pages. Empty optional groups stay hidden. Keep component pages
+  loaded with `lazy(() => import(...))` so opening the preview does not download
+  every story.
+- `src/preview/foundations.tsx` — token-driven Overview, Colors, Fonts, and Layout
+  pages.
+- `src/preview/parts.tsx` — shared page helpers, including `Guidelines` for design
+  and composition do's/don'ts (colour/component usage, hierarchy, voice and tone,
+  not technical implementation notes). Populate it only with guidance derived
+  from the source; omit it when the source documents no usage rules.
+- `src/preview/demos/<component>.tsx` — component stories. Keep these stories and
+  the registry aligned with the final web component inventory.
+- `docs/consuming-web.md`, `docs/consuming-expo.md`, and
+  `docs/consuming-slides.md` — platform-specific usage.
+- `docs/migrating-web.md` and `docs/migrating-expo.md` — replacing scaffolded or
+  existing local design-system implementations.
+
+This package is source-backed by the existing Creative Catalog workspace app.
+Its component library contains only the catalog families in the retained
+inventory; the unrelated stock shadcn families and demos have been removed.
+The first five families formed the reviewed pilot; all remaining inventory chunks
+were built after approval.
+
+The source uses a “Margin Notes” wordmark and BookOpen icon in the app header but
+has no standalone logo asset. The preview uses that existing treatment and does
+not treat the placeholder favicon as a logo.
+
+Every source file in this package is a `.tsx` file, including token, utility,
+and hook modules with no JSX, so every export below is a single `*.tsx` glob. Do
+not add `.ts` files here.
+
+## What this package exports
+
+```jsonc
+".":              "./src/generated/tokens.tsx",
+"./tokens":       "./src/generated/tokens.tsx",
+"./styles.css":   "./src/index.css",
+"./components/*": "./src/components/*.tsx",
+"./lib/*":        "./src/lib/*.tsx",
+"./hooks/*":      "./src/hooks/*.tsx"
+```
+
+Components import each other with relative paths internally, so they resolve
+correctly when another package imports them through
+`@workspace/creative-catalog-design-system/components/...`. Never use a `@/` alias inside
+this package. Components added through shadcn may use this package's
+`#components/*`, `#lib/*`, and `#hooks/*` imports from `package.json`; those are
+consumer-safe because they resolve against this package.
+
+## Editing and maintaining the design system
+
+Edit `tokens.json` only, then run `pnpm tokens`; the dev server also regenerates
+on change. Never hand-edit `src/index.css` or `src/generated/tokens.tsx`.
+
+Every implemented user-facing family under `src/components/ui/` must have exactly
+one family story in `src/preview/demos/` covering its variants, sizes, and
+important states. Register each implemented family once in
+`src/preview/registry.tsx`. A family marked pending in the inventory has no
+component module, story, or registry entry until its chunk is approved and built.
+Register component pages with dynamic imports; do not eagerly import stories.
+
+Native components live under `src/components/native/`. Match an existing web
+component family's public API wherever React Native supports it, and document
+platform-required differences in "What's here". Native components are not
+imported into the web-only Vite preview.
+
+Keep `DESIGN_SYSTEM.title` and `DESIGN_SYSTEM.description` accurate. Update
+`NAV_GROUPS` whenever the system gains or loses a foundation, content guideline,
+chart, motion rule, or applied example.
+
+## Keep it template-ready
+
+This design system is a prime candidate to be saved to the workspace as a
+reusable template, and a template is packaged as this one directory alone. Keep
+it self-contained as you maintain it so that save works: use concrete dependency
+versions (never `catalog:`), keep `tsconfig.json` standalone (never `extends` a
+workspace-relative base), and never import from a sibling artifact or a shared
+`@workspace/*` lib. A saved template is consumed as a read-only style donor
+(re-authored from, not rebuilt), so keep the generated `src/index.css` and
+`src/generated/tokens.tsx` committed so the template carries a readable theme
+snapshot. If maintenance ever introduces a cross-artifact or workspace-lib
+dependency, load the `prepare-artifact-template` skill and follow it to pull the
+dependency back in before the user saves the template.
+
+## Prototyping on the canvas
+
+Use the mockup-sandbox skill's "Design systems" flow. It creates a sandbox entry
+for `@workspace/creative-catalog-design-system` and renders mockups using this package's
+theme and components.
+
+## Consuming this package
+
+Never copy token values, component source, hooks, or these docs into a consuming
+artifact. Add `@workspace/creative-catalog-design-system` as a `workspace:*` dependency,
+run `pnpm install`, and import directly from this package. Slide decks are the
+one exception: SDM documents cannot import packages or CSS, so follow
+`docs/consuming-slides.md` to translate tokens into each slide document's
+`theme` instead.
+
+Read only the guides required by the current task:
+
+- Building or styling web UI: `artifacts/creative-catalog-design-system/docs/consuming-web.md`
+- Building or styling Expo UI: `artifacts/creative-catalog-design-system/docs/consuming-expo.md`
+- Building or styling a slide deck: `artifacts/creative-catalog-design-system/docs/consuming-slides.md`
+- Replacing an existing or scaffolded web theme/component library:
+  `artifacts/creative-catalog-design-system/docs/migrating-web.md`
+- Replacing existing or scaffolded Expo theme/hooks/components:
+  `artifacts/creative-catalog-design-system/docs/migrating-expo.md`
+
+A freshly scaffolded app counts as a migration when it still contains local
+theme, hook, or component copies that this package supersedes. Read the platform
+consumption guide first, then its migration guide before authoring UI.
+
+For web/static consumers, follow the workspace dependency placement rules from
+the pnpm-workspace skill. Expo is a runtime consumer, so the package belongs in
+`dependencies`.
+
+Before migrating an entire app, render one platform-appropriate primitive from
+the package and run the consumer's typecheck and dev server. Proceed only after
+the import resolves and the primitive uses this design system's theme.
+
+## Universal rules
+
+- Match exact token values. Do not invent colors, fonts, spacing, or radii in a
+  consuming app.
+- Keep product data, navigation, application state, and product-specific
+  compositions in the app. Product-agnostic visual primitives belong here.
+- Read these docs in place. Do not copy them into another artifact.

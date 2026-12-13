@@ -1,0 +1,205 @@
+import { lazy, type ComponentType } from 'react';
+import {
+  BrandPage,
+  ColorsPage,
+  FontsPage,
+  LayoutPage,
+  OverviewPage,
+} from './foundations';
+
+function lazyPage(load: () => Promise<ComponentType>) {
+  return lazy(async () => ({ default: await load() }));
+}
+
+const ButtonDemo = lazyPage(() => import('./demos/button').then(({ ButtonDemo }) => ButtonDemo));
+const TextFieldDemo = lazyPage(() => import('./demos/text-field').then(({ TextFieldDemo }) => TextFieldDemo));
+const TagsDemo = lazyPage(() => import('./demos/tags').then(({ TagsDemo }) => TagsDemo));
+const ResourceCardDemo = lazyPage(() => import('./demos/resource-card').then(({ ResourceCardDemo }) => ResourceCardDemo));
+const SearchFiltersDemo = lazyPage(() => import('./demos/search-filters').then(({ SearchFiltersDemo }) => SearchFiltersDemo));
+const ResourceDetailsDemo = lazyPage(() => import('./demos/resource-details').then(({ ResourceDetailsDemo }) => ResourceDetailsDemo));
+const ContributionFormDemo = lazyPage(() => import('./demos/contribution-form').then(({ ContributionFormDemo }) => ContributionFormDemo));
+const MetadataFacetsDemo = lazyPage(() => import('./demos/metadata-facets').then(({ MetadataFacetsDemo }) => MetadataFacetsDemo));
+const EditFormDemo = lazyPage(() => import('./demos/edit-form').then(({ EditFormDemo }) => EditFormDemo));
+const DialogDemo = lazyPage(() => import('./demos/dialog').then(({ DialogDemo }) => DialogDemo));
+const LinkCaptureDemo = lazyPage(() => import('./demos/link-capture').then(({ LinkCaptureDemo }) => LinkCaptureDemo));
+const FeedbackStatesDemo = lazyPage(() => import('./demos/feedback-states').then(({ FeedbackStatesDemo }) => FeedbackStatesDemo));
+const PaginationDemo = lazyPage(() => import('./demos/pagination').then(({ PaginationDemo }) => PaginationDemo));
+
+export type PreviewEntry = {
+  id: string;
+  name: string;
+  description: string;
+  Page: ComponentType;
+};
+
+export type NavGroup = {
+  name: string;
+  entries: PreviewEntry[];
+};
+
+export const DESIGN_SYSTEM = {
+  title: 'Creative Catalog Design System',
+  description: 'Minimal grayscale foundations and source-backed patterns for browsing and sharing visual archives.',
+} as const;
+
+export const OVERVIEW_ENTRY: PreviewEntry = {
+  id: 'overview',
+  name: 'Overview',
+  description: 'The visual foundations and catalog patterns that shape this system.',
+  Page: OverviewPage,
+};
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    name: 'Brand',
+    entries: [{
+      id: 'brand-wordmark',
+      name: 'Wordmark',
+      description: 'The existing Margin Notes header treatment; no standalone logo asset was supplied.',
+      Page: BrandPage,
+    }],
+  },
+  {
+    name: 'Colors',
+    entries: [{
+      id: 'color-roles',
+      name: 'Color roles',
+      description: 'White and black foundations with accessible grayscale semantic roles.',
+      Page: ColorsPage,
+    }],
+  },
+  {
+    name: 'Fonts',
+    entries: [{
+      id: 'type-scale',
+      name: 'Type system',
+      description: 'Editorial display, readable interface text, and precise metadata.',
+      Page: FontsPage,
+    }],
+  },
+  {
+    name: 'Layout',
+    entries: [{
+      id: 'spacing-shape',
+      name: 'Spacing and shape',
+      description: 'The compact spacing rhythm, fine rules, and near-square edges.',
+      Page: LayoutPage,
+    }],
+  },
+  {
+    name: 'Actions',
+    entries: [{
+      id: 'button',
+      name: 'Buttons',
+      description: 'Primary, quiet, destructive, and disabled action treatments.',
+      Page: ButtonDemo,
+    }],
+  },
+  {
+    name: 'Forms and inputs',
+    entries: [
+      {
+        id: 'text-field',
+        name: 'Text fields',
+        description: 'Labeled fields for search, URLs, names, and descriptions.',
+        Page: TextFieldDemo,
+      },
+      {
+        id: 'contribution-form',
+        name: 'Contribution form',
+        description: 'An open invitation to add a new visual resource.',
+        Page: ContributionFormDemo,
+      },
+      {
+        id: 'metadata-facets',
+        name: 'Structured metadata',
+        description: 'Progressive disclosure for detailed catalog facets.',
+        Page: MetadataFacetsDemo,
+      },
+      {
+        id: 'edit-form',
+        name: 'Edit resource',
+        description: 'Inline resource editing with a review-before-apply pattern.',
+        Page: EditFormDemo,
+      },
+    ],
+  },
+  {
+    name: 'Discovery',
+    entries: [
+      {
+        id: 'catalog-search-filters',
+        name: 'Search and filters',
+        description: 'Search, primary shelves, tag refinement, and result context.',
+        Page: SearchFiltersDemo,
+      },
+      {
+        id: 'pagination',
+        name: 'Pagination',
+        description: 'Previous and next actions with page context and boundaries.',
+        Page: PaginationDemo,
+      },
+    ],
+  },
+  {
+    name: 'Overlays',
+    entries: [
+      {
+        id: 'dialog',
+        name: 'Dialog',
+        description: 'Accessible modal content with a visible trigger and close path.',
+        Page: DialogDemo,
+      },
+      {
+        id: 'link-capture',
+        name: 'Link capture',
+        description: 'Inspect, review, and confirm a new archive link.',
+        Page: LinkCaptureDemo,
+      },
+    ],
+  },
+  {
+    name: 'Content display',
+    entries: [
+      {
+        id: 'tags',
+        name: 'Tags',
+        description: 'Grouped metadata tags in compact and selectable patterns.',
+        Page: TagsDemo,
+      },
+      {
+        id: 'resource-card',
+        name: 'Resource cards',
+        description: 'Image-first catalog results with metadata and a source link.',
+        Page: ResourceCardDemo,
+      },
+      {
+        id: 'resource-details',
+        name: 'Resource details',
+        description: 'Full image, descriptive metadata, facts, and actions.',
+        Page: ResourceDetailsDemo,
+      },
+    ],
+  },
+  {
+    name: 'Feedback',
+    entries: [{
+      id: 'feedback-states',
+      name: 'Feedback states',
+      description: 'Loading, empty, error, success, and pending states.',
+      Page: FeedbackStatesDemo,
+    }],
+  },
+];
+
+export const ALL_ENTRIES: PreviewEntry[] = [
+  OVERVIEW_ENTRY,
+  ...NAV_GROUPS.flatMap((group) => group.entries),
+];
+
+const duplicateIds = ALL_ENTRIES.map((entry) => entry.id).filter(
+  (id, index, ids) => ids.indexOf(id) !== index,
+);
+if (duplicateIds.length > 0) {
+  throw new Error(`Duplicate preview page id(s): ${[...new Set(duplicateIds)].join(', ')}`);
+}

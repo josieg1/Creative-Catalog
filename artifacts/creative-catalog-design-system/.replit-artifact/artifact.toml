@@ -1,0 +1,19 @@
+kind = "design-system"
+previewPath = "/creative-catalog-design-system/"
+title = "Creative Catalog Design System"
+description = "A reusable editorial design system for browsing and contributing visual archives, with complete light and dark design tokens and source-backed component patterns."
+version = "1.0.0"
+id = "artifacts/creative-catalog-design-system"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/creative-catalog-design-system/" ]
+localPort = 21818
+
+[services.development]
+run = "pnpm --filter @workspace/creative-catalog-design-system run dev"
+
+[services.env]
+PORT = "21818"
+BASE_PATH = "/creative-catalog-design-system/"

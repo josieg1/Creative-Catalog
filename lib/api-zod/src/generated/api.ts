@@ -29,13 +29,16 @@ export const getCatalogItemsQueryTagsMax = 12;
 
 export const getCatalogItemsQueryLimitMax = 500;
 
+export const getCatalogItemsQueryOffsetMin = 0;
+
 
 
 export const GetCatalogItemsQueryParams = zod.object({
   "category": zod.coerce.string().optional(),
   "search": zod.coerce.string().optional(),
   "tags": zod.array(zod.coerce.string().min(getCatalogItemsQueryTagsItemMin).max(getCatalogItemsQueryTagsItemMax).regex(getCatalogItemsQueryTagsItemRegExp)).max(getCatalogItemsQueryTagsMax).optional(),
-  "limit": zod.coerce.number().int().min(1).max(getCatalogItemsQueryLimitMax).optional()
+  "limit": zod.coerce.number().int().min(1).max(getCatalogItemsQueryLimitMax).optional(),
+  "offset": zod.coerce.number().int().min(getCatalogItemsQueryOffsetMin).optional()
 })
 
 export const getCatalogItemsResponseDateStartMin = 1000;

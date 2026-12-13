@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'wouter';
-import { ArrowUpRight, Search, Layers3, RotateCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Search, Layers3, RotateCw } from 'lucide-react';
 import {
   getGetCatalogItemsQueryKey,
   useGetCatalogCategories,
@@ -16,6 +16,7 @@ const coverTones = [
   ['#d9c6a9', '#3d5144'], ['#c9d4c8', '#344a43'], ['#e1b8a5', '#713e36'],
   ['#d1c5d7', '#483f56'], ['#d9d5b4', '#56543a'], ['#c2d2d9', '#3b535d'],
 ];
+const pageSize = 48;
 
 function Cover({ item, index }: { item: CatalogItem; index: number }) {
   const [bg, ink] = coverTones[(item.id + index) % coverTones.length];
@@ -48,26 +49,30 @@ export default function CatalogPage() {
   const [search, setSearch] = useState(initialBrowseState?.search ?? '');
   const [selectedCategory, setSelectedCategory] = useState(initialBrowseState?.selectedCategory ?? '');
   const [selectedTags, setSelectedTags] = useState<string[]>(initialBrowseState?.selectedTags ?? []);
-  const latestBrowseState = useRef({ search, selectedCategory, selectedTags });
+  const [page, setPage] = useState(initialBrowseState?.page ?? 0);
+  const latestBrowseState = useRef({ search, selectedCategory, selectedTags, page });
   const restoredScroll = useRef(false);
   const params = useMemo(() => ({
     ...(selectedCategory ? { category: selectedCategory } : {}),
     ...(search.trim() ? { search: search.trim() } : {}),
     ...(selectedTags.length ? { tags: selectedTags } : {}),
-    limit: 500,
-  }), [search, selectedCategory, selectedTags]);
+    limit: pageSize + 1,
+    offset: page * pageSize,
+  }), [search, selectedCategory, selectedTags, page]);
   const itemsQuery = useGetCatalogItems(params, { query: { queryKey: getGetCatalogItemsQueryKey(params) } });
   const categoriesQuery = useGetCatalogCategories();
   const summaryQuery = useGetCatalogSummary();
   const tagsQuery = useGetCatalogTags();
   const items = itemsQuery.data ?? [];
+  const visibleItems = items.slice(0, pageSize);
+  const hasNextPage = items.length > pageSize;
   const categories = categoriesQuery.data ?? [];
-  const totalCount = summaryQuery.data?.totalItems ?? items.length;
+  const totalCount = summaryQuery.data?.totalItems;
 
   useEffect(() => {
-    latestBrowseState.current = { search, selectedCategory, selectedTags };
-    saveCatalogBrowseState({ search, selectedCategory, selectedTags, scrollY: window.scrollY });
-  }, [search, selectedCategory, selectedTags]);
+    latestBrowseState.current = { search, selectedCategory, selectedTags, page };
+    saveCatalogBrowseState({ search, selectedCategory, selectedTags, page, scrollY: window.scrollY });
+  }, [search, selectedCategory, selectedTags, page]);
 
   useEffect(() => {
     let frame = 0;
@@ -119,13 +124,13 @@ export default function CatalogPage() {
         <aside className="category-rail" aria-label="Filter collection">
           <h2 className="rail-heading">Browse by kind</h2>
           <div className="category-shelf-strip" data-testid="category-shelf-strip">
-            <button className={`category-button ${!selectedCategory ? 'active' : ''}`} onClick={() => setSelectedCategory('')} data-testid="filter-category-all">
-              <span>All shelves</span><span className="category-count">{totalCount}</span>
+            <button className={`category-button ${!selectedCategory ? 'active' : ''}`} onClick={() => { setSelectedCategory(''); setPage(0); }} data-testid="filter-category-all">
+              <span>All shelves</span><span className="category-count">{totalCount ?? '—'}</span>
             </button>
             {categoriesQuery.isLoading && <div className="skeleton" style={{ height: 110, marginTop: 10 }} data-testid="skeleton-categories" />}
             {categories.map((category) => (
               <button key={category.name} className={`category-button ${selectedCategory === category.name ? 'active' : ''}`}
-                onClick={() => setSelectedCategory(category.name)} data-testid={`filter-category-${category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
+                onClick={() => { setSelectedCategory(category.name); setPage(0); }} data-testid={`filter-category-${category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
                 <span>{category.name}</span><span className="category-count">{category.count}</span>
               </button>
             ))}
@@ -137,16 +142,20 @@ export default function CatalogPage() {
               <div className="tag-filter-error" role="status" data-testid="error-tag-filters">
                 Tag filters are unavailable. <button type="button" onClick={() => tagsQuery.refetch()} data-testid="button-retry-tags">Retry</button>
               </div>
-            ) : <TagPicker selected={selectedTags} suggestions={tagsQuery.data ?? []} onChange={setSelectedTags} idPrefix="filter" mode="filter" />}
+            ) : <TagPicker selected={selectedTags} suggestions={tagsQuery.data ?? []} onChange={(tags) => { setSelectedTags(tags); setPage(0); }} idPrefix="filter" mode="filter" />}
           </div>
         </aside>
         <div className="catalog-main">
           <div className="catalog-tools">
             <label className="search-box">
               <Search size={17} />
-              <input type="search" placeholder="Find an archive, object, or idea…" value={search} onChange={(event) => setSearch(event.target.value)} data-testid="input-search" aria-label="Search catalog" />
+              <input type="search" placeholder="Find an archive, object, or idea…" value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} data-testid="input-search" aria-label="Search catalog" />
             </label>
-            <div className="result-count" data-testid="text-result-count">{itemsQuery.isLoading ? 'Gathering the shelves' : `${items.length} ${items.length === 1 ? 'entry' : 'entries'}${selectedCategory ? ` / ${selectedCategory}` : ''}${selectedTags.length ? ` · ${selectedTags.length} tag${selectedTags.length === 1 ? '' : 's'}` : ''}`}</div>
+            <div className="result-count" data-testid="text-result-count">
+              {itemsQuery.isLoading ? 'Gathering the shelves' : `${visibleItems.length} shown on page ${page + 1} · ${totalCount ?? '—'} total in collection`}
+              {selectedCategory ? ` / ${selectedCategory}` : ''}
+              {selectedTags.length ? ` · ${selectedTags.length} tag${selectedTags.length === 1 ? '' : 's'}` : ''}
+            </div>
           </div>
           {itemsQuery.isLoading ? <LoadingGrid /> : itemsQuery.isError ? (
             <div className="error-panel" role="alert">
@@ -159,12 +168,12 @@ export default function CatalogPage() {
               <Layers3 size={24} color="#c45c3f" />
               <h2>{search || selectedCategory || selectedTags.length ? 'Nothing on this shelf yet.' : 'A fresh shelf, waiting.'}</h2>
               <p>{search || selectedCategory || selectedTags.length ? 'Try a different search, shelf, or tag combination.' : 'Be the first to add a good find to the collection.'}</p>
-              {(search || selectedCategory || selectedTags.length > 0) && <button className="button secondary" onClick={() => { setSearch(''); setSelectedCategory(''); setSelectedTags([]); }} data-testid="button-clear-filters">Clear filters</button>}
+              {(search || selectedCategory || selectedTags.length > 0) && <button className="button secondary" onClick={() => { setSearch(''); setSelectedCategory(''); setSelectedTags([]); setPage(0); }} data-testid="button-clear-filters">Clear filters</button>}
               {!search && !selectedCategory && !selectedTags.length && <Link className="button" href="/contribute" data-testid="link-first-contribution">Contribute an archive <ArrowUpRight size={14} /></Link>}
             </div>
           ) : (
             <div className="item-grid">
-              {items.map((item, index) => (
+              {visibleItems.map((item, index) => (
                 <article className="item-card" key={item.id} data-testid={`card-item-${item.id}`}>
                   <Link href={`/items/${item.id}`} className="cover-link" onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-cover-${item.id}`}>
                     <div className="item-cover"><Cover item={item} index={index} /></div>
@@ -179,6 +188,17 @@ export default function CatalogPage() {
                 </article>
               ))}
             </div>
+          )}
+          {!itemsQuery.isLoading && !itemsQuery.isError && visibleItems.length > 0 && (page > 0 || hasNextPage) && (
+            <nav className="catalog-pagination" aria-label="Catalog pages">
+              <button className="button secondary" type="button" onClick={() => setPage((current) => Math.max(0, current - 1))} disabled={page === 0} data-testid="button-previous-page">
+                <ArrowLeft size={14} /> Previous
+              </button>
+              <span className="pagination-page" aria-live="polite">Page {page + 1}</span>
+              <button className="button secondary" type="button" onClick={() => setPage((current) => current + 1)} disabled={!hasNextPage} data-testid="button-next-page">
+                Next <ArrowRight size={14} />
+              </button>
+            </nav>
           )}
         </div>
       </section>

@@ -417,6 +417,10 @@ a { color: inherit; text-decoration: none; }
 .search-box input::placeholder { color:#8d9188; }
 .result-count { font-family:var(--app-font-mono); font-size:10px; color:#858a80; text-transform:uppercase; white-space:nowrap; }
 .item-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 22px; }
+.catalog-pagination { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:34px; }
+.catalog-pagination .button { min-width:112px; }
+.pagination-page { color:#778178; font:10px var(--app-font-mono); text-transform:uppercase; letter-spacing:.08em; }
+.catalog-pagination .button:focus-visible { outline:2px solid #c45c3f; outline-offset:2px; }
 .item-card { min-width:0; }
 .cover-link { display:block; }
 .item-cover { position:relative; height:230px; overflow:hidden; background:#ded5c5; display:grid; place-items:center; border:1px solid #d3c9b8; transition:transform .3s; }

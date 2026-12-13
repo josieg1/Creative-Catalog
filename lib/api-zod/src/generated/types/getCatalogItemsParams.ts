@@ -21,4 +21,8 @@ tags?: string[];
  * @maximum 500
  */
 limit?: number;
+/**
+ * @minimum 0
+ */
+offset?: number;
 };

@@ -2,6 +2,7 @@ export type CatalogBrowseSnapshot = {
   search: string;
   selectedCategory: string;
   selectedTags: string[];
+  page: number;
   scrollY: number;
 };
 
@@ -49,6 +50,7 @@ function normalizeSnapshot(value: unknown): CatalogBrowseSnapshot | null {
     search: snapshot.search,
     selectedCategory: snapshot.selectedCategory,
     selectedTags: snapshot.selectedTags.filter((tag): tag is string => typeof tag === 'string'),
+    page: Number.isInteger(snapshot.page) ? Math.max(0, Number(snapshot.page)) : 0,
     scrollY: Number.isFinite(snapshot.scrollY) ? Math.max(0, Number(snapshot.scrollY)) : 0,
   };
 }

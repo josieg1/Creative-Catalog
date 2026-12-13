@@ -114,7 +114,11 @@ router.post("/catalog/items/:id/inspect", async (req, res): Promise<void> => {
 });
 
 router.get("/catalog/items", async (req, res): Promise<void> => {
-  const parsed = GetCatalogItemsQueryParams.safeParse(req.query);
+  const query = {
+    ...req.query,
+    tags: typeof req.query.tags === "string" ? [req.query.tags] : req.query.tags,
+  };
+  const parsed = GetCatalogItemsQueryParams.safeParse(query);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
@@ -145,8 +149,9 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
     .select()
     .from(catalogItemsTable)
     .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(desc(catalogItemsTable.createdAt), asc(catalogItemsTable.title))
-    .limit(parsed.data.limit ?? 500);
+    .orderBy(desc(catalogItemsTable.createdAt), asc(catalogItemsTable.title), asc(catalogItemsTable.id))
+    .limit(parsed.data.limit ?? 500)
+    .offset(parsed.data.offset ?? 0);
 
   res.json(GetCatalogItemsResponse.parse(items));
 });

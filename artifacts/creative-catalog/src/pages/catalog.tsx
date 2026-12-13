@@ -18,14 +18,26 @@ const coverTones = [
 ];
 const pageSize = 48;
 
-function Cover({ item, index }: { item: CatalogItem; index: number }) {
-  const [bg, ink] = coverTones[(item.id + index) % coverTones.length];
+function getCoverTone(category: string) {
+  const categoryHash = [...category.toLowerCase()].reduce((hash, character) => (
+    (hash * 31 + character.charCodeAt(0)) >>> 0
+  ), 0);
+  return coverTones[categoryHash % coverTones.length];
+}
+
+function Cover({ item }: { item: CatalogItem }) {
+  const [bg, ink] = getCoverTone(item.category);
   return (
-    <div className="cover-placeholder" style={{ '--cover-bg': bg, '--cover-ink': ink } as CSSProperties}>
+    <div
+      className={`cover-placeholder${item.imageUrl ? '' : ' cover-placeholder--fallback'}`}
+      style={{ '--cover-bg': bg, '--cover-ink': ink } as CSSProperties}
+      role={item.imageUrl ? undefined : 'img'}
+      aria-label={item.imageUrl ? undefined : `${item.title}, ${item.category}`}
+    >
       {item.imageUrl ? <img src={item.imageUrl} alt={`Cover image for ${item.title}`} loading="lazy" /> : (
         <>
           <span className="cover-index">MN / {String(item.id).padStart(3, '0')}</span>
-          <span className="cover-glyph">{item.title.trim().charAt(0).toUpperCase() || 'M'}</span>
+          <span className="cover-title">{item.title.trim() || 'Untitled channel'}</span>
           <span className="cover-category">{item.category}</span>
         </>
       )}
@@ -173,10 +185,10 @@ export default function CatalogPage() {
             </div>
           ) : (
             <div className="item-grid">
-              {visibleItems.map((item, index) => (
+              {visibleItems.map((item) => (
                 <article className="item-card" key={item.id} data-testid={`card-item-${item.id}`}>
                   <Link href={`/items/${item.id}`} className="cover-link" onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-cover-${item.id}`}>
-                    <div className="item-cover"><Cover item={item} index={index} /></div>
+                    <div className="item-cover"><Cover item={item} /></div>
                   </Link>
                   <div className="item-meta">
                     <h2 className="item-title"><Link href={`/items/${item.id}`} onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-title-${item.id}`}>{item.title}</Link></h2>

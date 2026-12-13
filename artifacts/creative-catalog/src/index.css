@@ -431,6 +431,7 @@ a { color: inherit; text-decoration: none; }
 .cover-placeholder::before { width:68%; height:74%; }
 .cover-placeholder::after { width:54%; height:62%; transform:rotate(8deg); }
 .cover-glyph { font-family:var(--app-font-serif); font-size:74px; line-height:1; z-index:1; opacity:.86; }
+.cover-title { position:relative; z-index:1; display:-webkit-box; max-width:78%; overflow:hidden; color:inherit; font:500 clamp(24px,2.35vw,34px)/1 var(--app-font-serif); letter-spacing:-.045em; text-align:center; text-wrap:balance; overflow-wrap:anywhere; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
 .cover-index { position:absolute; z-index:2; left:13px; top:12px; font:9px var(--app-font-mono); letter-spacing:.08em; }
 .cover-category { position:absolute; z-index:2; right:10px; bottom:10px; padding:5px 8px; background:rgba(246,241,229,.88); font:9px var(--app-font-mono); text-transform:uppercase; }
 .item-meta { padding:14px 1px 0; }

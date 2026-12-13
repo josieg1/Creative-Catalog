@@ -20,6 +20,7 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary Browse catalog items
  */
+export const getCatalogItemsQueryShelfIdRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
 export const getCatalogItemsQueryTagsItemMin = 3;
 export const getCatalogItemsQueryTagsItemMax = 60;
 
@@ -34,7 +35,8 @@ export const getCatalogItemsQueryOffsetMin = 0;
 
 
 export const GetCatalogItemsQueryParams = zod.object({
-  "category": zod.coerce.string().optional(),
+  "shelfId": zod.coerce.string().regex(getCatalogItemsQueryShelfIdRegExp).optional().describe('Stable shelf identifier returned by GET /catalog/categories'),
+  "category": zod.coerce.string().optional().describe('Legacy category-name filter retained for existing saved links'),
   "search": zod.coerce.string().optional(),
   "tags": zod.array(zod.coerce.string().min(getCatalogItemsQueryTagsItemMin).max(getCatalogItemsQueryTagsItemMax).regex(getCatalogItemsQueryTagsItemRegExp)).max(getCatalogItemsQueryTagsMax).optional(),
   "limit": zod.coerce.number().int().min(1).max(getCatalogItemsQueryLimitMax).optional(),
@@ -494,9 +496,14 @@ export const InspectCatalogItemResponse = zod.object({
 /**
  * @summary List categories with item counts
  */
+export const getCatalogCategoriesResponseIdRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+
+
 export const GetCatalogCategoriesResponseItem = zod.object({
+  "id": zod.string().regex(getCatalogCategoriesResponseIdRegExp).describe('Stable identifier; keep this value unchanged when the shelf name changes'),
   "name": zod.string(),
-  "count": zod.number().int()
+  "count": zod.number().int(),
+  "legacyNames": zod.array(zod.string()).describe('Previous shelf labels accepted by legacy links')
 })
 export const GetCatalogCategoriesResponse = zod.array(GetCatalogCategoriesResponseItem)
 

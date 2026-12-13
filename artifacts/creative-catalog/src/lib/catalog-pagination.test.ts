@@ -1,12 +1,19 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getCatalogItemsQueryParams, getCatalogPageState } from './catalog-pagination';
+import {
+  getCatalogItemsQueryParams,
+  getCatalogPageState,
+  parseCatalogUrlState,
+  resolveLegacyCatalogShelf,
+  serializeCatalogUrlState,
+} from './catalog-pagination';
 
 describe('catalog page navigation', () => {
   test('keeps search, category, and tags when moving forward and back', () => {
     const initial = {
       search: '  print archive ',
-      selectedCategory: 'Libraries',
+      selectedShelfId: 'libraries',
+      legacyCategory: '',
       selectedTags: ['topic:books', 'format:images'],
       page: 0,
     };
@@ -14,7 +21,7 @@ describe('catalog page navigation', () => {
 
     assert.deepEqual(secondPage, { ...initial, page: 1 });
     assert.deepEqual(getCatalogItemsQueryParams(secondPage, 48), {
-      category: 'Libraries',
+      shelfId: 'libraries',
       search: 'print archive',
       tags: ['topic:books', 'format:images'],
       limit: 49,
@@ -24,7 +31,7 @@ describe('catalog page navigation', () => {
     const firstPageAgain = getCatalogPageState(secondPage, secondPage.page - 1);
     assert.deepEqual(firstPageAgain, initial);
     assert.deepEqual(getCatalogItemsQueryParams(firstPageAgain, 48), {
-      category: 'Libraries',
+      shelfId: 'libraries',
       search: 'print archive',
       tags: ['topic:books', 'format:images'],
       limit: 49,
@@ -35,9 +42,43 @@ describe('catalog page navigation', () => {
   test('does not allow previous-page navigation below the first page', () => {
     assert.equal(getCatalogPageState({
       search: '',
-      selectedCategory: '',
+      selectedShelfId: '',
+      legacyCategory: '',
       selectedTags: [],
       page: 0,
     }, -1).page, 0);
+  });
+
+  test('migrates a legacy shelf-name link to its stable ID after a rename', () => {
+    const legacyState = parseCatalogUrlState('?category=Creative+Tools&search=fonts&page=2');
+    assert.deepEqual(legacyState.state, {
+      search: 'fonts',
+      selectedShelfId: '',
+      legacyCategory: 'Creative Tools',
+      selectedTags: [],
+      page: 1,
+    });
+    assert.deepEqual(getCatalogItemsQueryParams(legacyState.state, 48), {
+      category: 'Creative Tools',
+      search: 'fonts',
+      limit: 49,
+      offset: 48,
+    });
+
+    const resolvedState = resolveLegacyCatalogShelf(legacyState.state, [{
+      id: 'creative-tools',
+      name: 'Creative & Digital Tools',
+      legacyNames: ['Creative Tools'],
+    }]);
+    assert.equal(resolvedState.selectedShelfId, 'creative-tools');
+    assert.equal(resolvedState.legacyCategory, '');
+    assert.equal(serializeCatalogUrlState(resolvedState), 'search=fonts&shelf=creative-tools&page=2');
+  });
+
+  test('prefers the stable shelf ID when a link contains both URL forms', () => {
+    const parsed = parseCatalogUrlState('?category=Old+Shelf&shelf=stable-shelf');
+    assert.equal(parsed.state.selectedShelfId, 'stable-shelf');
+    assert.equal(parsed.state.legacyCategory, '');
+    assert.equal(serializeCatalogUrlState(parsed.state), 'shelf=stable-shelf');
   });
 });

@@ -7,6 +7,14 @@
  */
 
 export type GetCatalogItemsParams = {
+/**
+ * Stable shelf identifier returned by GET /catalog/categories
+ * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+ */
+shelfId?: string;
+/**
+ * Legacy category-name filter retained for existing saved links
+ */
 category?: string;
 search?: string;
 /**

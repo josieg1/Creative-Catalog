@@ -42,12 +42,6 @@ describe('GET /api/catalog/items pagination', { skip: !canRunDatabaseTests }, ()
         category: pageCategory,
         tags: [`topic:${marker.slice(0, 48)}`],
       })),
-      {
-        title: `${marker}-stable-shelf`,
-        sourceUrl: `https://example.com/${marker}/stable-shelf`,
-        category: "Creative Tools",
-        tags: [`topic:${marker.slice(0, 48)}`],
-      },
       { title: `${marker}-tag-both`, sourceUrl: `https://example.com/${marker}/tag-both`, category: tagCategory, tags: [oneTag, otherTag] },
       { title: `${marker}-tag-one`, sourceUrl: `https://example.com/${marker}/tag-one`, category: tagCategory, tags: [oneTag] },
       { title: `${marker}-tag-two`, sourceUrl: `https://example.com/${marker}/tag-two`, category: tagCategory, tags: [otherTag] },
@@ -129,19 +123,5 @@ describe('GET /api/catalog/items pagination', { skip: !canRunDatabaseTests }, ()
     ]));
 
     assert.deepEqual(matching, [`${marker}-tag-both`]);
-  });
-
-  test('filters by stable shelf ID and continues accepting legacy category names', async () => {
-    const stableShelf = await getTitles(new URLSearchParams({
-      shelfId: "creative-tools",
-      search: marker,
-    }));
-    const legacyCategory = await getTitles(new URLSearchParams({
-      category: "Creative Tools",
-      search: marker,
-    }));
-
-    assert.deepEqual(stableShelf, [`${marker}-stable-shelf`]);
-    assert.deepEqual(legacyCategory, stableShelf);
   });
 });

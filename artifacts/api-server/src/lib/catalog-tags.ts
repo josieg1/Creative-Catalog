@@ -1,6 +1,5 @@
 const categoryTags: Record<string, { topic: string; format: string }> = {
   "Creative Tools": { topic: "creative-tools", format: "design-tool" },
-  Tools: { topic: "creative-tools", format: "creative-tool" },
   "Moving Image": { topic: "film-and-moving-image", format: "film-archive" },
   Ephemera: { topic: "print-culture", format: "print-ephemera" },
   Posters: { topic: "graphic-design", format: "poster" },

@@ -11,14 +11,7 @@ import {
 import type { CatalogItem } from '@workspace/api-client-react';
 import { TagList, TagPicker } from '@/components/catalog-tags';
 import { getCatalogBrowseStateForReturn, rememberCatalogItemOrigin, saveCatalogBrowseState } from '@/lib/catalog-browse-history';
-import {
-  getCatalogItemsQueryParams,
-  getCatalogPageState,
-  parseCatalogUrlState,
-  resolveLegacyCatalogShelf,
-  serializeCatalogUrlState,
-  type CatalogUrlState,
-} from '@/lib/catalog-pagination';
+import { getCatalogItemsQueryParams, getCatalogPageState, type CatalogUrlState } from '@/lib/catalog-pagination';
 
 const coverTones = [
   ['#d9c6a9', '#3d5144'], ['#c9d4c8', '#344a43'], ['#e1b8a5', '#713e36'],
@@ -26,12 +19,31 @@ const coverTones = [
 ];
 const pageSize = 48;
 
+const catalogUrlParamNames = ['search', 'category', 'tags', 'page'];
+
 function readCatalogUrlState(): { state: CatalogUrlState; hasCatalogParams: boolean } {
-  return parseCatalogUrlState(window.location.search);
+  const params = new URLSearchParams(window.location.search);
+  const hasCatalogParams = catalogUrlParamNames.some((name) => params.has(name));
+  const parsedPage = Number(params.get('page'));
+  return {
+    hasCatalogParams,
+    state: {
+      search: params.get('search') ?? '',
+      selectedCategory: params.get('category') ?? '',
+      selectedTags: [...new Set(params.getAll('tags').filter(Boolean))],
+      page: Number.isSafeInteger(parsedPage) && parsedPage > 1 ? parsedPage - 1 : 0,
+    },
+  };
 }
 
 function writeCatalogUrl(state: CatalogUrlState, mode: 'push' | 'replace') {
-  const query = serializeCatalogUrlState(state);
+  const params = new URLSearchParams();
+  if (state.search.trim()) params.set('search', state.search.trim());
+  if (state.selectedCategory) params.set('category', state.selectedCategory);
+  state.selectedTags.forEach((tag) => params.append('tags', tag));
+  if (state.page > 0) params.set('page', String(state.page + 1));
+
+  const query = params.toString();
   const nextUrl = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
   const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (nextUrl === currentUrl) return;
@@ -81,15 +93,14 @@ export default function CatalogPage() {
   const [initialUrlState] = useState(() => readCatalogUrlState());
   const [initialBrowseState] = useState(() => initialUrlState.hasCatalogParams ? null : getCatalogBrowseStateForReturn());
   const [search, setSearch] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.search : initialBrowseState?.search ?? '');
-  const [selectedShelfId, setSelectedShelfId] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.selectedShelfId : initialBrowseState?.selectedShelfId ?? '');
-  const [legacyCategory, setLegacyCategory] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.legacyCategory : initialBrowseState?.legacyCategory ?? '');
+  const [selectedCategory, setSelectedCategory] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.selectedCategory : initialBrowseState?.selectedCategory ?? '');
   const [selectedTags, setSelectedTags] = useState<string[]>(initialUrlState.hasCatalogParams ? initialUrlState.state.selectedTags : initialBrowseState?.selectedTags ?? []);
   const [page, setPage] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.page : initialBrowseState?.page ?? 0);
-  const latestBrowseState = useRef({ search, selectedShelfId, legacyCategory, selectedTags, page });
+  const latestBrowseState = useRef({ search, selectedCategory, selectedTags, page });
   const restoredScroll = useRef(false);
   const params = useMemo(
-    () => getCatalogItemsQueryParams({ search, selectedShelfId, legacyCategory, selectedTags, page }, pageSize),
-    [search, selectedShelfId, legacyCategory, selectedTags, page],
+    () => getCatalogItemsQueryParams({ search, selectedCategory, selectedTags, page }, pageSize),
+    [search, selectedCategory, selectedTags, page],
   );
   const itemsQuery = useGetCatalogItems(params, { query: { queryKey: getGetCatalogItemsQueryKey(params) } });
   const categoriesQuery = useGetCatalogCategories();
@@ -100,32 +111,18 @@ export default function CatalogPage() {
   const hasNextPage = items.length > pageSize;
   const categories = categoriesQuery.data ?? [];
   const totalCount = summaryQuery.data?.totalItems;
-  const selectedShelfName = categories.find((category) => category.id === selectedShelfId)?.name ?? legacyCategory;
 
   useEffect(() => {
-    if (categoriesQuery.isLoading || !legacyCategory) return;
-    const resolvedState = resolveLegacyCatalogShelf(
-      { search, selectedShelfId, legacyCategory, selectedTags, page },
-      categories,
-    );
-    if (resolvedState.selectedShelfId) {
-      setSelectedShelfId(resolvedState.selectedShelfId);
-      setLegacyCategory('');
-    }
-  }, [categoriesQuery.isLoading, categories, legacyCategory, search, selectedShelfId, selectedTags, page]);
-
-  useEffect(() => {
-    latestBrowseState.current = { search, selectedShelfId, legacyCategory, selectedTags, page };
-    saveCatalogBrowseState({ search, selectedShelfId, legacyCategory, selectedTags, page, scrollY: window.scrollY });
-    writeCatalogUrl({ search, selectedShelfId, legacyCategory, selectedTags, page }, 'replace');
-  }, [search, selectedShelfId, legacyCategory, selectedTags, page]);
+    latestBrowseState.current = { search, selectedCategory, selectedTags, page };
+    saveCatalogBrowseState({ search, selectedCategory, selectedTags, page, scrollY: window.scrollY });
+    writeCatalogUrl({ search, selectedCategory, selectedTags, page }, 'replace');
+  }, [search, selectedCategory, selectedTags, page]);
 
   useEffect(() => {
     const restoreFromUrl = () => {
       const { state } = readCatalogUrlState();
       setSearch(state.search);
-      setSelectedShelfId(state.selectedShelfId);
-      setLegacyCategory(state.legacyCategory);
+      setSelectedCategory(state.selectedCategory);
       setSelectedTags(state.selectedTags);
       setPage(state.page);
     };
@@ -185,13 +182,13 @@ export default function CatalogPage() {
         <aside className="category-rail" aria-label="Filter collection">
           <h2 className="rail-heading">Browse by kind</h2>
           <div className="category-shelf-strip" data-testid="category-shelf-strip">
-            <button className={`category-button ${!selectedShelfId && !legacyCategory ? 'active' : ''}`} onClick={() => { updateFiltersInHistory({ search, selectedShelfId: '', legacyCategory: '', selectedTags, page: 0 }); setSelectedShelfId(''); setLegacyCategory(''); setPage(0); }} data-testid="filter-category-all">
+            <button className={`category-button ${!selectedCategory ? 'active' : ''}`} onClick={() => { updateFiltersInHistory({ search, selectedCategory: '', selectedTags, page: 0 }); setSelectedCategory(''); setPage(0); }} data-testid="filter-category-all">
               <span>All shelves</span><span className="category-count">{totalCount ?? '—'}</span>
             </button>
             {categoriesQuery.isLoading && <div className="skeleton" style={{ height: 110, marginTop: 10 }} data-testid="skeleton-categories" />}
             {categories.map((category) => (
-              <button key={category.id} className={`category-button ${selectedShelfId === category.id || (!selectedShelfId && [category.name, ...category.legacyNames].includes(legacyCategory)) ? 'active' : ''}`}
-                onClick={() => { updateFiltersInHistory({ search, selectedShelfId: category.id, legacyCategory: '', selectedTags, page: 0 }); setSelectedShelfId(category.id); setLegacyCategory(''); setPage(0); }} data-testid={`filter-category-${category.id}`}>
+              <button key={category.name} className={`category-button ${selectedCategory === category.name ? 'active' : ''}`}
+                onClick={() => { updateFiltersInHistory({ search, selectedCategory: category.name, selectedTags, page: 0 }); setSelectedCategory(category.name); setPage(0); }} data-testid={`filter-category-${category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
                 <span>{category.name}</span><span className="category-count">{category.count}</span>
               </button>
             ))}
@@ -203,18 +200,18 @@ export default function CatalogPage() {
               <div className="tag-filter-error" role="status" data-testid="error-tag-filters">
                 Tag filters are unavailable. <button type="button" onClick={() => tagsQuery.refetch()} data-testid="button-retry-tags">Retry</button>
               </div>
-            ) : <TagPicker selected={selectedTags} suggestions={tagsQuery.data ?? []} onChange={(tags) => { updateFiltersInHistory({ search, selectedShelfId, legacyCategory, selectedTags: tags, page: 0 }); setSelectedTags(tags); setPage(0); }} idPrefix="filter" mode="filter" />}
+            ) : <TagPicker selected={selectedTags} suggestions={tagsQuery.data ?? []} onChange={(tags) => { updateFiltersInHistory({ search, selectedCategory, selectedTags: tags, page: 0 }); setSelectedTags(tags); setPage(0); }} idPrefix="filter" mode="filter" />}
           </div>
         </aside>
         <div className="catalog-main">
           <div className="catalog-tools">
             <label className="search-box">
               <Search size={17} />
-              <input type="search" placeholder="Find an archive, object, or idea…" value={search} onChange={(event) => { writeCatalogUrl({ search: event.target.value, selectedShelfId, legacyCategory, selectedTags, page: 0 }, 'replace'); setSearch(event.target.value); setPage(0); }} data-testid="input-search" aria-label="Search catalog" />
+              <input type="search" placeholder="Find an archive, object, or idea…" value={search} onChange={(event) => { writeCatalogUrl({ search: event.target.value, selectedCategory, selectedTags, page: 0 }, 'replace'); setSearch(event.target.value); setPage(0); }} data-testid="input-search" aria-label="Search catalog" />
             </label>
             <div className="result-count" data-testid="text-result-count">
               {itemsQuery.isLoading ? 'Gathering the shelves' : `${visibleItems.length} shown on page ${page + 1} · ${totalCount ?? '—'} total in collection`}
-              {selectedShelfName ? ` / ${selectedShelfName}` : ''}
+              {selectedCategory ? ` / ${selectedCategory}` : ''}
               {selectedTags.length ? ` · ${selectedTags.length} tag${selectedTags.length === 1 ? '' : 's'}` : ''}
             </div>
           </div>
@@ -227,10 +224,10 @@ export default function CatalogPage() {
           ) : items.length === 0 ? (
             <div className="empty-state">
               <Layers3 size={24} color="#c45c3f" />
-              <h2>{search || selectedShelfId || legacyCategory || selectedTags.length ? 'Nothing on this shelf yet.' : 'A fresh shelf, waiting.'}</h2>
-              <p>{search || selectedShelfId || legacyCategory || selectedTags.length ? 'Try a different search, shelf, or tag combination.' : 'Be the first to add a good find to the collection.'}</p>
-              {(search || selectedShelfId || legacyCategory || selectedTags.length > 0) && <button className="button secondary" onClick={() => { updateFiltersInHistory({ search: '', selectedShelfId: '', legacyCategory: '', selectedTags: [], page: 0 }); setSearch(''); setSelectedShelfId(''); setLegacyCategory(''); setSelectedTags([]); setPage(0); }} data-testid="button-clear-filters">Clear filters</button>}
-              {!search && !selectedShelfId && !legacyCategory && !selectedTags.length && <Link className="button" href="/contribute" data-testid="link-first-contribution">Contribute an archive <ArrowUpRight size={14} /></Link>}
+              <h2>{search || selectedCategory || selectedTags.length ? 'Nothing on this shelf yet.' : 'A fresh shelf, waiting.'}</h2>
+              <p>{search || selectedCategory || selectedTags.length ? 'Try a different search, shelf, or tag combination.' : 'Be the first to add a good find to the collection.'}</p>
+              {(search || selectedCategory || selectedTags.length > 0) && <button className="button secondary" onClick={() => { updateFiltersInHistory({ search: '', selectedCategory: '', selectedTags: [], page: 0 }); setSearch(''); setSelectedCategory(''); setSelectedTags([]); setPage(0); }} data-testid="button-clear-filters">Clear filters</button>}
+              {!search && !selectedCategory && !selectedTags.length && <Link className="button" href="/contribute" data-testid="link-first-contribution">Contribute an archive <ArrowUpRight size={14} /></Link>}
             </div>
           ) : (
             <div className="item-grid">
@@ -252,11 +249,11 @@ export default function CatalogPage() {
           )}
           {!itemsQuery.isLoading && !itemsQuery.isError && visibleItems.length > 0 && (page > 0 || hasNextPage) && (
             <nav className="catalog-pagination" aria-label="Catalog pages">
-              <button className="button secondary" type="button" onClick={() => { const nextState = getCatalogPageState({ search, selectedShelfId, legacyCategory, selectedTags, page }, page - 1); updateFiltersInHistory(nextState); setPage(nextState.page); }} disabled={page === 0} data-testid="button-previous-page">
+              <button className="button secondary" type="button" onClick={() => { const nextState = getCatalogPageState({ search, selectedCategory, selectedTags, page }, page - 1); updateFiltersInHistory(nextState); setPage(nextState.page); }} disabled={page === 0} data-testid="button-previous-page">
                 <ArrowLeft size={14} /> Previous
               </button>
               <span className="pagination-page" aria-live="polite">Page {page + 1}</span>
-              <button className="button secondary" type="button" onClick={() => { const nextState = getCatalogPageState({ search, selectedShelfId, legacyCategory, selectedTags, page }, page + 1); updateFiltersInHistory(nextState); setPage(nextState.page); }} disabled={!hasNextPage} data-testid="button-next-page">
+              <button className="button secondary" type="button" onClick={() => { const nextState = getCatalogPageState({ search, selectedCategory, selectedTags, page }, page + 1); updateFiltersInHistory(nextState); setPage(nextState.page); }} disabled={!hasNextPage} data-testid="button-next-page">
                 Next <ArrowRight size={14} />
               </button>
             </nav>

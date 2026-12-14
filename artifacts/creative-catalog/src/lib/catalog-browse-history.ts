@@ -1,7 +1,6 @@
 export type CatalogBrowseSnapshot = {
   search: string;
-  selectedShelfId: string;
-  legacyCategory: string;
+  selectedCategory: string;
   selectedTags: string[];
   page: number;
   scrollY: number;
@@ -40,19 +39,16 @@ function writeStoredJson(key: string, value: unknown) {
 
 function normalizeSnapshot(value: unknown): CatalogBrowseSnapshot | null {
   if (!value || typeof value !== 'object') return null;
-  const snapshot = value as Partial<CatalogBrowseSnapshot> & { selectedCategory?: unknown };
+  const snapshot = value as Partial<CatalogBrowseSnapshot>;
   if (
     typeof snapshot.search !== 'string' ||
+    typeof snapshot.selectedCategory !== 'string' ||
     !Array.isArray(snapshot.selectedTags)
   ) return null;
 
   return {
     search: snapshot.search,
-    selectedShelfId: typeof snapshot.selectedShelfId === 'string' ? snapshot.selectedShelfId : '',
-    // Older session snapshots stored the shelf's display name in selectedCategory.
-    legacyCategory: typeof snapshot.legacyCategory === 'string'
-      ? snapshot.legacyCategory
-      : typeof snapshot.selectedCategory === 'string' ? snapshot.selectedCategory : '',
+    selectedCategory: snapshot.selectedCategory,
     selectedTags: snapshot.selectedTags.filter((tag): tag is string => typeof tag === 'string'),
     page: Number.isInteger(snapshot.page) ? Math.max(0, Number(snapshot.page)) : 0,
     scrollY: Number.isFinite(snapshot.scrollY) ? Math.max(0, Number(snapshot.scrollY)) : 0,

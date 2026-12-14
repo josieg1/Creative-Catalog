@@ -38,8 +38,6 @@ export const catalogItemsTable = pgTable(
 export const catalogStateTable = pgTable("catalog_state", {
   id: integer("id").primaryKey().default(1),
   initialDataLoaded: boolean("initial_data_loaded").notNull().default(false),
-  toolboxDataLoaded: boolean("toolbox_data_loaded").notNull().default(false),
-  internetGeneratorsDataLoaded: boolean("internet_generators_data_loaded").notNull().default(false),
 });
 
 export const insertCatalogItemSchema = createInsertSchema(catalogItemsTable).omit({

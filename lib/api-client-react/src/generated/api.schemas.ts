@@ -320,15 +320,8 @@ export interface CatalogItemUpdate {
 }
 
 export interface CatalogCategory {
-  /**
-     * Stable identifier; keep this value unchanged when the shelf name changes
-     * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
-     */
-  id: string;
   name: string;
   count: number;
-  /** Previous shelf labels accepted by legacy links */
-  legacyNames: string[];
 }
 
 export interface CatalogTag {
@@ -343,14 +336,6 @@ export interface CatalogSummary {
 }
 
 export type GetCatalogItemsParams = {
-/**
- * Stable shelf identifier returned by GET /catalog/categories
- * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
- */
-shelfId?: string;
-/**
- * Legacy category-name filter retained for existing saved links
- */
 category?: string;
 search?: string;
 /**

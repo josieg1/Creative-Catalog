@@ -16,7 +16,7 @@ import {
 } from '@workspace/api-client-react';
 import type { CatalogItemUpdate, CatalogLinkPreview } from '@workspace/api-client-react';
 import { TagList, TagPicker } from '@/components/catalog-tags';
-import { ItemThumbnail, sourceHost } from '@/components/catalog-media';
+import { ItemThumbnail, isGifUrl, sourceHost } from '@/components/catalog-media';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
 import { isStaticSite } from '@/lib/static-site';
@@ -99,6 +99,7 @@ export default function ItemPage() {
     creators: string;
     foundPlaces: string[];
     foundCreators: string[];
+    foundImage: string | null;
   } | null>(null);
   const [metadataError, setMetadataError] = useState('');
   const [values, setValues] = useState<EditValues>({ title: '', sourceUrl: '', category: '', imageUrl: '', description: '', contributor: '' });
@@ -186,6 +187,7 @@ export default function ItemPage() {
           creators: uniqueMetadataValues(facets.creators, preview.creators).join(', '),
           foundPlaces: preview.places,
           foundCreators: preview.creators,
+          foundImage: preview.imageUrl && preview.imageUrl !== values.imageUrl.trim() ? preview.imageUrl : null,
         });
       },
       onError: () => setMetadataError('We could not read metadata from this page. Your saved details have not changed.'),
@@ -283,6 +285,16 @@ export default function ItemPage() {
                 <section className="metadata-review" aria-label="Review refreshed page metadata" data-testid="panel-refresh-metadata">
                   <h3 className="t-title-s">Review page metadata</h3>
                   <span className="field-hint">Existing details are included. Edit the lists, then apply them to the form. Nothing is saved until you choose Save.</span>
+                  {metadataPreview.foundImage && (
+                    <div className="found-image">
+                      <div className="found-image-thumb"><img src={metadataPreview.foundImage} alt="" /></div>
+                      <div>
+                        <p className="t-title-s" style={{ margin: 0 }}>{isGifUrl(metadataPreview.foundImage) ? 'GIF thumbnail found' : 'Thumbnail found'}</p>
+                        <p className="field-hint" style={{ margin: '2px 0 8px', overflowWrap: 'anywhere' }}>{metadataPreview.foundImage}</p>
+                        <button type="button" className="btn btn-tonal" onClick={() => { setValues({ ...values, imageUrl: metadataPreview.foundImage ?? values.imageUrl }); setMetadataPreview({ ...metadataPreview, foundImage: null }); }} data-testid="button-use-found-image">Use this thumbnail</button>
+                      </div>
+                    </div>
+                  )}
                   <dl className="metadata-found">
                     <div><dt>Creators found on page</dt><dd>{metadataPreview.foundCreators.join(', ') || 'None found'}</dd></div>
                     <div><dt>Places found on page</dt><dd>{metadataPreview.foundPlaces.join(', ') || 'None found'}</dd></div>

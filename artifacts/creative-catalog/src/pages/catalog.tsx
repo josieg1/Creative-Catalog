@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
-import { Check, ChevronLeft, ChevronRight, CloudOff, ExternalLink, LayoutGrid, List, Plus, RotateCw, SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, CloudOff, ExternalLink, Images, LayoutGrid, List, Plus, RotateCw, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import {
   getGetCatalogItemsQueryKey,
   useGetCatalogCategories,
@@ -9,7 +9,7 @@ import {
   useGetCatalogTags,
 } from '@workspace/api-client-react';
 import { AppBar } from '@/components/app-bar';
-import { ItemThumbnail, sourceHost } from '@/components/catalog-media';
+import { ItemThumbnail, isGifUrl, sourceHost } from '@/components/catalog-media';
 import { TagList, TagPicker, prettyTag } from '@/components/catalog-tags';
 import { getCatalogBrowseStateForReturn, rememberCatalogItemOrigin, saveCatalogBrowseState } from '@/lib/catalog-browse-history';
 import {
@@ -22,9 +22,10 @@ import {
 } from '@/lib/catalog-pagination';
 import { isStaticSite } from '@/lib/static-site';
 
-const pageSize = 48;
+const pageSize = 96;
 const viewStorageKey = 'margin-notes:view';
-type ViewMode = 'grid' | 'list';
+type ViewMode = 'images' | 'grid' | 'list';
+const viewModes: ViewMode[] = ['images', 'grid', 'list'];
 
 function readCatalogUrlState(): { state: CatalogUrlState; hasCatalogParams: boolean } {
   return parseCatalogUrlState(window.location.search);
@@ -41,13 +42,17 @@ function writeCatalogUrl(state: CatalogUrlState, mode: 'push' | 'replace') {
 
 function readViewMode(): ViewMode {
   try {
-    return window.localStorage.getItem(viewStorageKey) === 'list' ? 'list' : 'grid';
+    const stored = window.localStorage.getItem(viewStorageKey);
+    return viewModes.includes(stored as ViewMode) ? stored as ViewMode : 'images';
   } catch {
-    return 'grid';
+    return 'images';
   }
 }
 
-function LoadingGrid() {
+function LoadingGrid({ view }: { view: ViewMode }) {
+  if (view === 'images') return <div className="image-wall" aria-label="Loading catalog" aria-busy="true">
+    {Array.from({ length: 30 }, (_, index) => <div className="tile skeleton" key={index} />)}
+  </div>;
   return <div className="card-grid" aria-label="Loading catalog" aria-busy="true">
     {Array.from({ length: 12 }, (_, index) => <div className="skeleton-card" key={index}>
       <div className="skeleton skeleton-media" />
@@ -249,6 +254,9 @@ export default function CatalogPage() {
                 <SlidersHorizontal size={18} /> Filters {filterCount > 0 && <span className="badge">{filterCount}</span>}
               </button>
               <div className="segmented" role="group" aria-label="Layout">
+                <button type="button" className="state" aria-pressed={view === 'images'} onClick={() => changeView('images')} data-testid="button-view-images">
+                  {view === 'images' ? <Check size={18} /> : <Images size={18} />}<span className="seg-label">Images</span>
+                </button>
                 <button type="button" className="state" aria-pressed={view === 'grid'} onClick={() => changeView('grid')} data-testid="button-view-grid">
                   {view === 'grid' ? <Check size={18} /> : <LayoutGrid size={18} />}<span className="seg-label">Grid</span>
                 </button>
@@ -280,7 +288,7 @@ export default function CatalogPage() {
             </div>
           )}
 
-          {itemsQuery.isLoading ? <LoadingGrid /> : itemsQuery.isError ? (
+          {itemsQuery.isLoading ? <LoadingGrid view={view} /> : itemsQuery.isError ? (
             <div className="state-panel error" role="alert">
               <CloudOff size={32} className="state-icon" />
               <h2 className="t-title-l">Couldn’t load the catalog</h2>
@@ -296,6 +304,16 @@ export default function CatalogPage() {
                 {hasFilters && <button className="btn btn-tonal" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedTags: [] })} data-testid="button-clear-filters">Clear filters</button>}
                 {!isStaticSite && !hasFilters && <Link className="btn" href="/contribute" data-testid="link-first-contribution"><Plus size={18} /> Add an archive</Link>}
               </div>
+            </div>
+          ) : view === 'images' ? (
+            <div className="image-wall">
+              {visibleItems.map((item) => (
+                <Link key={item.id} href={`/items/${item.id}`} className={`tile${item.imageUrl ? '' : ' tile-text'}`} onClick={() => rememberItemReturn(item.id)} title={item.title} aria-label={`${item.title}, ${item.category}`} data-testid={`card-item-${item.id}`}>
+                  {item.imageUrl ? <ItemThumbnail item={item} /> : <span className="tile-fallback">{item.title}</span>}
+                  {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge" aria-hidden>GIF</span>}
+                  <span className="tile-caption" aria-hidden>{item.title}</span>
+                </Link>
+              ))}
             </div>
           ) : view === 'grid' ? (
             <div className="card-grid">

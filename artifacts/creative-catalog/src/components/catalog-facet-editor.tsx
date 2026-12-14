@@ -80,7 +80,7 @@ export default function CatalogFacetEditor({
           data-testid={`${idPrefix}-refresh-metadata`}
         >
           <RotateCw size={18} className={refreshingMetadata ? 'spin' : undefined} />
-          {refreshingMetadata ? 'Reading page…' : 'Refresh creator and place details'}
+          {refreshingMetadata ? 'Reading page…' : 'Refresh details from page'}
         </button>
       )}
       <div className="facet-grid">

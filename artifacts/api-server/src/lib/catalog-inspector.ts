@@ -8,6 +8,7 @@ import {
   inferCatalogFacets,
   tagsFromCatalogFacets,
 } from "./catalog-facets";
+import { findImageCandidates } from "./catalog-images";
 
 const MAX_HTML_BYTES = 1_000_000;
 const REQUEST_TIMEOUT_MS = 8_000;
@@ -396,6 +397,26 @@ function extractStructuredMetadata(html: string): StructuredPageMetadata {
   };
 }
 
+/** First thumbnail candidate (GIFs preferred) whose host resolves to a public address. */
+async function pickPublicImage(html: string, pageUrl: URL): Promise<string | null> {
+  for (const candidate of findImageCandidates(html, pageUrl).slice(0, 4)) {
+    try {
+      const url = normalizePublicUrl(candidate.url);
+      await resolvePublicAddress(url.hostname);
+      return url.toString();
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+/** Reads a page and returns its best thumbnail (GIFs preferred), for backfilling existing items. */
+export async function inspectCatalogImage(urlInput: string): Promise<string | null> {
+  const { fetchedUrl, html } = await fetchPublicHtml(normalizePublicUrl(urlInput));
+  return pickPublicImage(html, fetchedUrl);
+}
+
 export async function inspectCatalogLink(urlInput: string, categories: string[]): Promise<unknown> {
   const sourceUrl = normalizePublicUrl(urlInput);
   const { fetchedUrl, html } = await fetchPublicHtml(sourceUrl);
@@ -405,17 +426,7 @@ export async function inspectCatalogLink(urlInput: string, categories: string[])
     getTagText(html, "h1") ??
     fetchedUrl.hostname;
   const description = getMeta(html, ["og:description", "twitter:description", "description"]);
-  const imageCandidate = getMeta(html, ["og:image", "og:image:url", "twitter:image", "twitter:image:src"]);
-  let imageUrl: string | null = null;
-  if (imageCandidate) {
-    try {
-      const candidateUrl = normalizePublicUrl(new URL(imageCandidate, fetchedUrl).toString());
-      await resolvePublicAddress(candidateUrl.hostname);
-      imageUrl = candidateUrl.toString();
-    } catch {
-      imageUrl = null;
-    }
-  }
+  const imageUrl = await pickPublicImage(html, fetchedUrl);
 
   const structured = extractStructuredMetadata(html);
   const metaAuthor = getMeta(html, ["author", "article:author", "dc.creator", "creator"]);

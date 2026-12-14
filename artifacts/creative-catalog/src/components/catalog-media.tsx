@@ -9,6 +9,15 @@ export function sourceHost(url: string) {
   }
 }
 
+export function isGifUrl(url: string) {
+  try {
+    const parsed = new URL(url);
+    return /\.gif$/i.test(parsed.pathname) || ['gif'].includes((parsed.searchParams.get('format') ?? parsed.searchParams.get('fm') ?? '').toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 /** Item image with a quiet monogram fallback when there is no image or it fails to load. */
 export function ItemThumbnail({ item, size = 'large', alt }: { item: Pick<CatalogItem, 'title' | 'imageUrl'>; size?: 'large' | 'small'; alt?: string }) {
   const [failed, setFailed] = useState(false);

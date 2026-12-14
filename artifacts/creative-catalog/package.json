@@ -7,7 +7,8 @@
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
     "build": "vite build --config vite.config.ts",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:pages": "PORT=${PORT:-5173} BASE_PATH=${BASE_PATH:-/Creative-Catalog/} VITE_STATIC_SITE=true NODE_ENV=production vite build --config vite.config.ts && cp dist/public/index.html dist/public/404.html && touch dist/public/.nojekyll"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",

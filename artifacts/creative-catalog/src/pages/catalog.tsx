@@ -19,6 +19,7 @@ import {
   serializeCatalogUrlState,
   type CatalogUrlState,
 } from '@/lib/catalog-pagination';
+import { isStaticSite } from '@/lib/static-site';
 
 const coverTones = [
   ['#d9c6a9', '#3d5144'], ['#c9d4c8', '#344a43'], ['#e1b8a5', '#713e36'],
@@ -230,7 +231,7 @@ export default function CatalogPage() {
               <h2>{search || selectedShelfId || legacyCategory || selectedTags.length ? 'Nothing on this shelf yet.' : 'A fresh shelf, waiting.'}</h2>
               <p>{search || selectedShelfId || legacyCategory || selectedTags.length ? 'Try a different search, shelf, or tag combination.' : 'Be the first to add a good find to the collection.'}</p>
               {(search || selectedShelfId || legacyCategory || selectedTags.length > 0) && <button className="button secondary" onClick={() => { updateFiltersInHistory({ search: '', selectedShelfId: '', legacyCategory: '', selectedTags: [], page: 0 }); setSearch(''); setSelectedShelfId(''); setLegacyCategory(''); setSelectedTags([]); setPage(0); }} data-testid="button-clear-filters">Clear filters</button>}
-              {!search && !selectedShelfId && !legacyCategory && !selectedTags.length && <Link className="button" href="/contribute" data-testid="link-first-contribution">Contribute an archive <ArrowUpRight size={14} /></Link>}
+              {!isStaticSite && !search && !selectedShelfId && !legacyCategory && !selectedTags.length && <Link className="button" href="/contribute" data-testid="link-first-contribution">Contribute an archive <ArrowUpRight size={14} /></Link>}
             </div>
           ) : (
             <div className="item-grid">

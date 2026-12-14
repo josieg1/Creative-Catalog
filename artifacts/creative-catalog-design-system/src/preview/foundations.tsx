@@ -170,7 +170,7 @@ export function FontsPage() {
         <span>The wordmark only; never for reading text</span>
       </section>
       <section className="cc-font-sample cc-font-sample--sans">
-        <p className="cc-eyebrow">Roboto Flex · interface sans</p>
+        <p className="cc-eyebrow">Red Hat Display · body and interface sans</p>
         <p className="cc-font-body">A growing index of visual archives, printed matter, and rabbit holes — gathered by people who like to look a little closer.</p>
         <span>Body copy, controls, filters, metadata lines and forms</span>
       </section>

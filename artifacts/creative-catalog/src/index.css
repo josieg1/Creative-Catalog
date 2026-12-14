@@ -112,7 +112,7 @@
   --chart-3: 0 0% 33%;
   --chart-4: 0 0% 47%;
   --chart-5: 0 0% 56%;
-  --app-font-sans: 'Roboto Flex', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --app-font-sans: 'Red Hat Display', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --app-font-serif: var(--app-font-sans);
   --app-font-mono: ui-monospace, 'Roboto Mono', monospace;
   --radius: 0.5rem; /* 8px */

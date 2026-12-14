@@ -75,8 +75,7 @@ export const tokens = {
   },
   "fontFamily": {
     "sans": [
-      "Roboto Flex",
-      "Roboto",
+      "Red Hat Display",
       "system-ui",
       "sans-serif"
     ],

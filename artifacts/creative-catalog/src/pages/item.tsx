@@ -18,6 +18,7 @@ import type { CatalogItemUpdate, CatalogLinkPreview } from '@workspace/api-clien
 import { TagList, TagPicker } from '@/components/catalog-tags';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
+import { isStaticSite } from '@/lib/static-site';
 
 type EditValues = {
   title: string;
@@ -234,8 +235,10 @@ export default function ItemPage() {
           )}
           <div className="detail-actions">
             <a href={item.sourceUrl} className="button" target="_blank" rel="noreferrer" data-testid="link-visit-archive">Visit the archive <ExternalLink size={14} /></a>
+            {!isStaticSite && <>
             <button className="button secondary" onClick={() => { setEditing((value) => !value); setError(''); }} data-testid="button-edit-item">{editing ? <X size={14} /> : <Pencil size={14} />}{editing ? 'Close edit' : 'Edit entry'}</button>
             <button className="button danger" onClick={removeItem} disabled={deleteMutation.isPending} data-testid="button-delete-item"><Trash2 size={14} />{deleteMutation.isPending ? 'Removing…' : 'Remove'}</button>
+            </>}
           </div>
           {error && !editing && <p className="form-error" role="alert">{error}</p>}
           <dl className="detail-facts">

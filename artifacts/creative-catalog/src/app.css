@@ -244,6 +244,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .tile-title { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; overflow-wrap: anywhere; }
 .tile:hover .tile-title { text-decoration: underline; text-underline-offset: 2px; }
 .tile-badge { flex: none; margin-top: 2px; padding: 0 4px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--md-outline); color: var(--md-on-surface-variant); font-size: 10px; line-height: 16px; font-weight: 600; letter-spacing: 0.5px; }
+.tile-meta { margin-top: -6px; padding: 0 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--md-on-surface-variant); font-size: 12px; line-height: 16px; letter-spacing: 0.3px; }
 .tile-skeleton-text { height: 14px; width: 75%; }
 
 /* ---------- List view ---------- */
@@ -425,6 +426,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
   .card-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
   .image-wall { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 16px 8px; }
   .tile-title { font-size: 13px; line-height: 18px; }
+  .tile-meta { font-size: 11px; }
   .detail-media { min-height: 0; }
   .card-body { padding: 10px 12px 12px; }
   .card-title { font-size: 14px; line-height: 20px; }

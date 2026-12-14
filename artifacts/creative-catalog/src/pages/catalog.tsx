@@ -8,6 +8,7 @@ import {
   useGetCatalogSummary,
   useGetCatalogTags,
 } from '@workspace/api-client-react';
+import type { CatalogItem } from '@workspace/api-client-react';
 import { AppBar } from '@/components/app-bar';
 import { ItemThumbnail, isGifUrl, sourceHost } from '@/components/catalog-media';
 import { TagList, TagPicker, prettyTag } from '@/components/catalog-tags';
@@ -38,6 +39,13 @@ function writeCatalogUrl(state: CatalogUrlState, mode: 'push' | 'replace') {
   if (nextUrl === currentUrl) return;
   if (mode === 'push') window.history.pushState(window.history.state, '', nextUrl);
   else window.history.replaceState(window.history.state, '', nextUrl);
+}
+
+/** Short context line for a thumbnail: shelf · era · source site. */
+function tileMeta(item: CatalogItem) {
+  const era = item.periods?.[0]
+    ?? (item.dateStart != null && item.dateEnd != null && item.dateStart !== item.dateEnd ? `${item.dateStart}–${item.dateEnd}` : item.dateStart ?? item.dateEnd ?? null);
+  return [item.category, era, sourceHost(item.sourceUrl)].filter(Boolean).join(' · ');
 }
 
 function readViewMode(): ViewMode {
@@ -316,6 +324,7 @@ export default function CatalogPage() {
                     <span className="tile-title">{item.title}</span>
                     {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge">GIF</span>}
                   </span>
+                  <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}>{tileMeta(item)}</span>
                 </Link>
               ))}
             </div>

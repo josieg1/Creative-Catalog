@@ -3,6 +3,7 @@ import { catalogItemsTable, catalogStateTable, db } from "@workspace/db";
 import seedItems from "../data/catalog-seed.json";
 import toolboxSeedItems from "../data/catalog-toolbox-seed.json";
 import internetGeneratorsSeedItems from "../data/catalog-internet-generators-seed.json";
+import ksaweryKomputerySeedItems from "../data/catalog-ksawery-komputery-seed.json";
 import { defaultCatalogTags } from "./catalog-tags";
 
 const toolboxCategory = "Tools";
@@ -132,6 +133,38 @@ async function importInternetGeneratorsEntries(
   }
 }
 
+async function importKsaweryKomputeryEntries(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+): Promise<void> {
+  const existingRows = await tx
+    .select({ sourceUrl: catalogItemsTable.sourceUrl })
+    .from(catalogItemsTable);
+  const existingUrls = new Set(
+    existingRows.map((row) => normalizeSourceUrl(row.sourceUrl)),
+  );
+  const insertRows: Array<typeof catalogItemsTable.$inferInsert> = [];
+
+  for (const item of ksaweryKomputerySeedItems) {
+    const urlKey = normalizeSourceUrl(item.sourceUrl);
+    if (existingUrls.has(urlKey)) continue;
+    existingUrls.add(urlKey);
+
+    insertRows.push({
+      category: item.category,
+      contributor: item.contributor ?? null,
+      description: item.description ?? null,
+      imageUrl: item.imageUrl ?? null,
+      sourceUrl: item.sourceUrl,
+      title: item.title,
+      tags: defaultCatalogTags(item.category, item.sourceUrl),
+    });
+  }
+
+  if (insertRows.length) {
+    await tx.insert(catalogItemsTable).values(insertRows);
+  }
+}
+
 export async function bootstrapCatalogSeed(): Promise<void> {
   await db.transaction(async (tx) => {
     await tx
@@ -188,5 +221,9 @@ export async function bootstrapCatalogSeed(): Promise<void> {
         .set({ internetGeneratorsDataLoaded: true })
         .where(eq(catalogStateTable.id, 1));
     }
+
+    // Run on every startup so new source records import into populated databases too.
+    // URL checks make this safe to repeat without changing existing catalog items.
+    await importKsaweryKomputeryEntries(tx);
   });
 }

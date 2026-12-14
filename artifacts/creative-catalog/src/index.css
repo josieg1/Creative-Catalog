@@ -112,9 +112,9 @@
   --chart-3: 0 0% 33%;
   --chart-4: 0 0% 47%;
   --chart-5: 0 0% 56%;
-  --app-font-sans: 'Red Hat Display', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --app-font-sans: 'Red Hat Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --app-font-serif: var(--app-font-sans);
-  --app-font-mono: ui-monospace, 'Roboto Mono', monospace;
+  --app-font-mono: 'Red Hat Mono', ui-monospace, monospace;
   --radius: 0.5rem; /* 8px */
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */

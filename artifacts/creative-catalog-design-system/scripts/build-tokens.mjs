@@ -73,8 +73,17 @@ function hexToHslChannels(hex) {
   return `${H} ${S}% ${L}%`;
 }
 
+const GENERIC_FONT_FAMILIES = new Set([
+  "serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui",
+  "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded", "emoji", "math", "fangsong",
+]);
+
+// Quote family names so ones with digits or spaces (e.g. "Redaction 20") stay valid CSS.
 function toFontStack(value) {
-  return Array.isArray(value) ? value.join(", ") : value;
+  const families = Array.isArray(value) ? value : String(value).split(",").map((name) => name.trim());
+  return families
+    .map((name) => (GENERIC_FONT_FAMILIES.has(name) || /^["']/.test(name) ? name : `"${name}"`))
+    .join(", ");
 }
 
 function normalizeHex(hex) {
@@ -165,6 +174,9 @@ function buildCss(tokens) {
   replacements.__DS_FONT_ACCENT__ = toFontStack(
     resolveValue(tokens.typography.fontFamily.accent, tokens),
   );
+  replacements.__DS_FONT_TEXT__ = toFontStack(
+    resolveValue(tokens.typography.fontFamily.text, tokens),
+  );
   replacements.__DS_RADIUS__ = resolveValue(tokens.radius.base, tokens);
   replacements.__DS_SPACING__ = resolveValue(tokens.spacing.base, tokens);
 
@@ -193,6 +205,7 @@ function buildTs(tokens) {
       mono: resolveValue(tokens.typography.fontFamily.mono, tokens),
       display: resolveValue(tokens.typography.fontFamily.display, tokens),
       accent: resolveValue(tokens.typography.fontFamily.accent, tokens),
+      text: resolveValue(tokens.typography.fontFamily.text, tokens),
     },
     radius: resolveValue(tokens.radius.base, tokens),
     spacing: resolveValue(tokens.spacing.base, tokens),

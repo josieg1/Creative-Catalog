@@ -80,12 +80,13 @@ export const tokens = {
       "sans-serif"
     ],
     "serif": [
-      "Redaction",
+      "Redaction 20",
       "Georgia",
       "serif"
     ],
     "mono": [
-      "IBM Plex Mono",
+      "Red Hat Mono",
+      "ui-monospace",
       "monospace"
     ],
     "display": [
@@ -97,6 +98,11 @@ export const tokens = {
       "Redaction 70",
       "Georgia",
       "serif"
+    ],
+    "text": [
+      "Red Hat Text",
+      "system-ui",
+      "sans-serif"
     ]
   },
   "radius": "0.125rem",

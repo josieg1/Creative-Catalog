@@ -43,14 +43,13 @@
   --md-elevation-3: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
 
   --md-ease: cubic-bezier(0.2, 0, 0, 1);
-  --md-font: 'Red Hat Display', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* Redaction (MCKL) grades: clean for small reading, more degraded for display and texture. */
+  --md-font: 'Red Hat Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Type: Redaction (MCKL) only for large headlines and the wordmark; the Red Hat family for everything else.
+     Red Hat Text = reading text (default), Red Hat Display = titles and interface, Red Hat Mono = small info. */
   --font-display: 'Redaction 20', Georgia, serif;
-  --font-title: 'Redaction', Georgia, serif;
-  --font-heading: 'Redaction 10', Georgia, serif;
   --font-accent: 'Redaction 70', Georgia, serif;
-  --font-state: 'Redaction 50', Georgia, serif;
-  --font-texture: 'Redaction 35', Georgia, serif;
+  --font-ui: 'Red Hat Display', system-ui, sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, monospace;
 
   --app-bar-height: 64px;
   --pane-width: 288px;
@@ -480,23 +479,42 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .found-image-thumb { width: 96px; height: 96px; border-radius: var(--md-shape-s); overflow: hidden; background: var(--md-surface-container-high); }
 .found-image-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* ---------- Display typography: Redaction for titles only; interface text stays Red Hat Display ---------- */
+/* ---------- Typography roles ---------- */
+/* Redaction: large headlines and the wordmark only */
 .brand-name { font-family: var(--font-accent); font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: 0; }
-.results-title, .detail-title, .form-intro h1, .capture-title { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
-.state-panel h1, .state-panel h2 { font-family: var(--font-state); font-weight: 700; letter-spacing: 0; }
-.tile-fallback { font-family: var(--font-texture); font-weight: 700; font-size: 16px; line-height: 20px; color: var(--md-on-surface-variant); }
+.results-title, .detail-title, .form-intro h1, .capture-title, .state-panel h1, .state-panel h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
 .results-title { font-size: 34px; line-height: 40px; }
 .detail-title { font-size: 48px; line-height: 52px; }
 .form-intro h1 { font-size: 40px; line-height: 44px; }
 .capture-title { font-size: 30px; line-height: 34px; }
 .state-panel h1, .state-panel h2 { font-size: 26px; line-height: 30px; }
-.tile-title, .card-title, .list-headline { font-family: var(--font-title); font-weight: 700; letter-spacing: 0; }
+
+/* Red Hat Display: titles and interface */
+.btn, .fab, .nav-item, .chip, .segmented button, .tag-group-toggle, .pane-heading, .pane-header h2, .search-bar input,
+.form-field > label, .field-label, .crumb, .text-link, .inline-error button,
+.tile-title, .card-title, .list-headline, .tile-fallback,
+.detail-section h2, .form-surface > h2, .metadata-review h3, .facet-editor > summary, .capture-progress-label { font-family: var(--font-ui); }
+.tile-title, .card-title, .list-headline { font-weight: 700; letter-spacing: 0; }
 .tile-title { font-size: 15px; line-height: 20px; }
-.card-title { font-size: 17px; line-height: 23px; }
-.list-headline { font-size: 17px; }
-.detail-section h2, .form-surface > h2, .metadata-review h3 { font-family: var(--font-heading); font-weight: 700; letter-spacing: 0; }
+.card-title { font-size: 16px; line-height: 22px; }
+.list-headline { font-size: 16px; }
+.detail-section h2, .form-surface > h2, .metadata-review h3 { font-weight: 700; letter-spacing: 0; }
+.tile-fallback { font-weight: 700; font-size: 15px; line-height: 20px; color: var(--md-on-surface-variant); }
+
+/* Red Hat Mono: small info */
+.tile-meta, .card-supporting, .list-supporting, .results-meta, .pagination-label, .nav-count, .chip-meta, .chip-assist,
+.tag-group-meta, .tile-badge, .field-hint, .detail-overline, .info-row dt, .capture-source span:first-child, .capture-image-preview span,
+.metadata-found dt, .tag-logic, .facet-editor > summary .facet-meta, .badge, .capture-status { font-family: var(--font-mono); letter-spacing: 0; }
+.tile-meta { font-size: 11px; line-height: 16px; }
+.card-supporting, .field-hint, .tag-logic, .info-row dt, .detail-overline { font-size: 12px; line-height: 16px; }
+.list-supporting { font-size: 13px; }
+.results-meta { font-size: 13px; }
+.chip-assist { font-size: 11px; }
+.detail-overline { text-transform: uppercase; letter-spacing: 0.04em; }
+
 @media (max-width: 839px) {
   .results-title { font-size: 28px; line-height: 32px; }
   .detail-title { font-size: 34px; line-height: 38px; }
   .tile-title { font-size: 14px; line-height: 18px; }
+  .tile-meta { font-size: 10.5px; }
 }

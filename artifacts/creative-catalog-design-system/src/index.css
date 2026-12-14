@@ -70,6 +70,7 @@
   --font-mono: var(--app-font-mono);
   --font-display: var(--app-font-display);
   --font-accent: var(--app-font-accent);
+  --font-text: var(--app-font-text);
 
   --text-xs: 0.75rem;
   --text-xs--line-height: calc(1 / 0.75);
@@ -149,11 +150,12 @@
   --chart-4: 0 0% 46.7%;
   --chart-5: 0 0% 56.5%;
 
-  --app-font-sans: Red Hat Display, system-ui, sans-serif;
-  --app-font-serif: Redaction, Georgia, serif;
-  --app-font-mono: IBM Plex Mono, monospace;
-  --app-font-display: Redaction 20, Georgia, serif;
-  --app-font-accent: Redaction 70, Georgia, serif;
+  --app-font-sans: "Red Hat Display", system-ui, sans-serif;
+  --app-font-serif: "Redaction 20", "Georgia", serif;
+  --app-font-mono: "Red Hat Mono", ui-monospace, monospace;
+  --app-font-display: "Redaction 20", "Georgia", serif;
+  --app-font-accent: "Redaction 70", "Georgia", serif;
+  --app-font-text: "Red Hat Text", system-ui, sans-serif;
   --radius: 0.125rem;
   --spacing: 0.25rem;
 

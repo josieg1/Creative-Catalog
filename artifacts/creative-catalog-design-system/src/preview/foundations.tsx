@@ -157,32 +157,32 @@ export function FontsPage() {
       <section className="cc-font-sample cc-font-sample--display">
         <p className="cc-eyebrow">Redaction 20 · headlines</p>
         <p className="cc-font-display">Print &amp; Paper</p>
-        <span>Page, item, form and dialog titles, set bold</span>
-      </section>
-      <section className="cc-font-sample cc-font-sample--serif">
-        <p className="cc-eyebrow">Redaction · listing titles</p>
-        <p className="cc-font-title">Vintage Italian Graphics</p>
-        <span>Bold titles under thumbnails; Redaction 10 for section headings</span>
+        <span>Page, item, form and dialog titles and empty states, always large and bold</span>
       </section>
       <section className="cc-font-sample cc-font-sample--accent">
         <p className="cc-eyebrow">Redaction 70 · wordmark</p>
         <p className="cc-font-accent">Margin Notes</p>
-        <span>The wordmark only. Redaction 50 and 35 add texture to empty states and image-less tiles; never use the degraded grades for reading text</span>
+        <span>The wordmark only</span>
       </section>
       <section className="cc-font-sample cc-font-sample--sans">
-        <p className="cc-eyebrow">Red Hat Display · body and interface sans</p>
+        <p className="cc-eyebrow">Red Hat Display · titles and interface</p>
+        <p className="cc-font-title">Vintage Italian Graphics</p>
+        <span>Bold listing titles, section headings, buttons, filters and labels</span>
+      </section>
+      <section className="cc-font-sample cc-font-sample--text">
+        <p className="cc-eyebrow">Red Hat Text · reading text</p>
         <p className="cc-font-body">A growing index of visual archives, printed matter, and rabbit holes — gathered by people who like to look a little closer.</p>
-        <span>Body copy, controls, filters, metadata lines and forms</span>
+        <span>Descriptions, form input and longer copy</span>
       </section>
       <section className="cc-font-sample cc-font-sample--mono">
-        <p className="cc-eyebrow">IBM Plex Mono · metadata</p>
-        <p className="cc-font-meta">MN / 018 · ARCHIVES · 2026</p>
-        <span>Category labels, counts, and compact metadata</span>
+        <p className="cc-eyebrow">Red Hat Mono · small info</p>
+        <p className="cc-font-meta">Posters · 1970s · flickr.com · 12 items</p>
+        <span>Context lines, counts, tags, hints and metadata labels</span>
       </section>
       <Guidelines items={[
         { kind: 'do', text: 'Keep mono labels small and use them for metadata, not long reading.' },
-        { kind: 'do', text: 'Use cleaner Redaction grades as text gets smaller; save the degraded grades for large or decorative moments.' },
-        { kind: 'dont', text: 'Set filters, counts, forms or long text in Redaction; they stay in Red Hat Display.' },
+        { kind: 'do', text: 'Keep Redaction for large headlines and the wordmark; everything smaller uses the Red Hat family.' },
+        { kind: 'dont', text: 'Set small text in Redaction. Small info goes in Red Hat Mono, reading text in Red Hat Text.' },
       ]} />
     </div>
   );

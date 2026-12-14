@@ -12,6 +12,7 @@ import type { CatalogItem } from '@workspace/api-client-react';
 import { TagList, TagPicker } from '@/components/catalog-tags';
 import { getCatalogBrowseStateForReturn, rememberCatalogItemOrigin, saveCatalogBrowseState } from '@/lib/catalog-browse-history';
 import { getCatalogItemsQueryParams, getCatalogPageState, type CatalogUrlState } from '@/lib/catalog-pagination';
+import { isStaticSite } from '@/lib/static-site';
 
 const coverTones = [
   ['#d9c6a9', '#3d5144'], ['#c9d4c8', '#344a43'], ['#e1b8a5', '#713e36'],
@@ -227,7 +228,7 @@ export default function CatalogPage() {
               <h2>{search || selectedCategory || selectedTags.length ? 'Nothing on this shelf yet.' : 'A fresh shelf, waiting.'}</h2>
               <p>{search || selectedCategory || selectedTags.length ? 'Try a different search, shelf, or tag combination.' : 'Be the first to add a good find to the collection.'}</p>
               {(search || selectedCategory || selectedTags.length > 0) && <button className="button secondary" onClick={() => { updateFiltersInHistory({ search: '', selectedCategory: '', selectedTags: [], page: 0 }); setSearch(''); setSelectedCategory(''); setSelectedTags([]); setPage(0); }} data-testid="button-clear-filters">Clear filters</button>}
-              {!search && !selectedCategory && !selectedTags.length && <Link className="button" href="/contribute" data-testid="link-first-contribution">Contribute an archive <ArrowUpRight size={14} /></Link>}
+              {!isStaticSite && !search && !selectedCategory && !selectedTags.length && <Link className="button" href="/contribute" data-testid="link-first-contribution">Contribute an archive <ArrowUpRight size={14} /></Link>}
             </div>
           ) : (
             <div className="item-grid">

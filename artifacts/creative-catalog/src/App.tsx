@@ -10,6 +10,7 @@ import ContributePage from '@/pages/contribute';
 import { ArrowUpRight, BookOpen, Plus } from 'lucide-react';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import CatalogCaptureDialog from '@/components/catalog-capture-dialog';
+import { isStaticSite } from '@/lib/static-site';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, retry: 1 } },
@@ -26,12 +27,12 @@ function Header() {
         </Link>
         <nav className="top-links" aria-label="Main navigation">
           <Link href="/" data-testid="link-browse">Browse the collection</Link>
-          <button type="button" className="submit-link" onClick={() => setCaptureOpen(true)} data-testid="button-add-to-shelves">
+          {!isStaticSite && <button type="button" className="submit-link" onClick={() => setCaptureOpen(true)} data-testid="button-add-to-shelves">
             <Plus size={15} /> Add to the shelves <ArrowUpRight size={13} />
-          </button>
+          </button>}
         </nav>
       </header>
-      <CatalogCaptureDialog open={captureOpen} onOpenChange={setCaptureOpen} />
+      {!isStaticSite && <CatalogCaptureDialog open={captureOpen} onOpenChange={setCaptureOpen} />}
     </>
   );
 }
@@ -44,7 +45,7 @@ function Router() {
         <Switch>
           <Route path="/" component={CatalogPage} />
           <Route path="/items/:id" component={ItemPage} />
-          <Route path="/contribute" component={ContributePage} />
+          {!isStaticSite && <Route path="/contribute" component={ContributePage} />}
           <Route component={NotFound} />
         </Switch>
         <footer className="page-wrap" style={{ borderTop: '1px solid #d7d0c2', padding: '22px 0 30px', display: 'flex', justifyContent: 'space-between', gap: 16, color: '#7d877e', fontSize: 11 }}>

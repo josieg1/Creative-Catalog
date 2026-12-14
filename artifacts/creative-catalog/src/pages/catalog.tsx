@@ -22,7 +22,7 @@ import {
 } from '@/lib/catalog-pagination';
 import { isStaticSite } from '@/lib/static-site';
 
-const pageSize = 96;
+const pageSize = 48;
 const viewStorageKey = 'margin-notes:view';
 type ViewMode = 'images' | 'grid' | 'list';
 const viewModes: ViewMode[] = ['images', 'grid', 'list'];
@@ -51,7 +51,7 @@ function readViewMode(): ViewMode {
 
 function LoadingGrid({ view }: { view: ViewMode }) {
   if (view === 'images') return <div className="image-wall" aria-label="Loading catalog" aria-busy="true">
-    {Array.from({ length: 30 }, (_, index) => <div className="tile skeleton" key={index} />)}
+    {Array.from({ length: 18 }, (_, index) => <div className="tile" key={index}><div className="tile-media skeleton" /><div className="skeleton tile-skeleton-text" /></div>)}
   </div>;
   return <div className="card-grid" aria-label="Loading catalog" aria-busy="true">
     {Array.from({ length: 12 }, (_, index) => <div className="skeleton-card" key={index}>
@@ -308,10 +308,14 @@ export default function CatalogPage() {
           ) : view === 'images' ? (
             <div className="image-wall">
               {visibleItems.map((item) => (
-                <Link key={item.id} href={`/items/${item.id}`} className={`tile${item.imageUrl ? '' : ' tile-text'}`} onClick={() => rememberItemReturn(item.id)} title={item.title} aria-label={`${item.title}, ${item.category}`} data-testid={`card-item-${item.id}`}>
-                  {item.imageUrl ? <ItemThumbnail item={item} /> : <span className="tile-fallback">{item.title}</span>}
-                  {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge" aria-hidden>GIF</span>}
-                  <span className="tile-caption" aria-hidden>{item.title}</span>
+                <Link key={item.id} href={`/items/${item.id}`} className="tile" onClick={() => rememberItemReturn(item.id)} title={item.title} data-testid={`card-item-${item.id}`}>
+                  <span className="tile-media">
+                    {item.imageUrl ? <ItemThumbnail item={item} /> : <span className="tile-fallback">{item.title}</span>}
+                  </span>
+                  <span className="tile-caption">
+                    <span className="tile-title">{item.title}</span>
+                    {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge">GIF</span>}
+                  </span>
                 </Link>
               ))}
             </div>

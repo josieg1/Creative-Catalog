@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Search, Layers3, RotateCw } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, CloudOff, ExternalLink, LayoutGrid, List, Plus, RotateCw, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import {
   getGetCatalogItemsQueryKey,
   useGetCatalogCategories,
@@ -8,8 +8,9 @@ import {
   useGetCatalogSummary,
   useGetCatalogTags,
 } from '@workspace/api-client-react';
-import type { CatalogItem } from '@workspace/api-client-react';
-import { TagList, TagPicker } from '@/components/catalog-tags';
+import { AppBar } from '@/components/app-bar';
+import { ItemThumbnail, sourceHost } from '@/components/catalog-media';
+import { TagList, TagPicker, prettyTag } from '@/components/catalog-tags';
 import { getCatalogBrowseStateForReturn, rememberCatalogItemOrigin, saveCatalogBrowseState } from '@/lib/catalog-browse-history';
 import {
   getCatalogItemsQueryParams,
@@ -21,11 +22,9 @@ import {
 } from '@/lib/catalog-pagination';
 import { isStaticSite } from '@/lib/static-site';
 
-const coverTones = [
-  ['#d9c6a9', '#3d5144'], ['#c9d4c8', '#344a43'], ['#e1b8a5', '#713e36'],
-  ['#d1c5d7', '#483f56'], ['#d9d5b4', '#56543a'], ['#c2d2d9', '#3b535d'],
-];
 const pageSize = 48;
+const viewStorageKey = 'margin-notes:view';
+type ViewMode = 'grid' | 'list';
 
 function readCatalogUrlState(): { state: CatalogUrlState; hasCatalogParams: boolean } {
   return parseCatalogUrlState(window.location.search);
@@ -40,40 +39,20 @@ function writeCatalogUrl(state: CatalogUrlState, mode: 'push' | 'replace') {
   else window.history.replaceState(window.history.state, '', nextUrl);
 }
 
-function getCoverTone(category: string) {
-  const categoryHash = [...category.toLowerCase()].reduce((hash, character) => (
-    (hash * 31 + character.charCodeAt(0)) >>> 0
-  ), 0);
-  return coverTones[categoryHash % coverTones.length];
-}
-
-function Cover({ item }: { item: CatalogItem }) {
-  const [bg, ink] = getCoverTone(item.category);
-  return (
-    <div
-      className={`cover-placeholder${item.imageUrl ? '' : ' cover-placeholder--fallback'}`}
-      style={{ '--cover-bg': bg, '--cover-ink': ink } as CSSProperties}
-      role={item.imageUrl ? undefined : 'img'}
-      aria-label={item.imageUrl ? undefined : `${item.title}, ${item.category}`}
-    >
-      {item.imageUrl ? <img src={item.imageUrl} alt={`Cover image for ${item.title}`} loading="lazy" /> : (
-        <>
-          <span className="cover-index">MN / {String(item.id).padStart(3, '0')}</span>
-          <span className="cover-title">{item.title.trim() || 'Untitled channel'}</span>
-          <span className="cover-category">{item.category}</span>
-        </>
-      )}
-      {item.imageUrl && <span className="cover-category">{item.category}</span>}
-    </div>
-  );
+function readViewMode(): ViewMode {
+  try {
+    return window.localStorage.getItem(viewStorageKey) === 'list' ? 'list' : 'grid';
+  } catch {
+    return 'grid';
+  }
 }
 
 function LoadingGrid() {
-  return <div className="item-grid" aria-label="Loading catalog">
-    {Array.from({ length: 6 }, (_, index) => <div key={index}>
-      <div className="skeleton skeleton-cover" />
-      <div className="skeleton skeleton-line" />
-      <div className="skeleton skeleton-line" style={{ width: '45%', height: 10, marginTop: 9 }} />
+  return <div className="card-grid" aria-label="Loading catalog" aria-busy="true">
+    {Array.from({ length: 12 }, (_, index) => <div className="skeleton-card" key={index}>
+      <div className="skeleton skeleton-media" />
+      <div className="skeleton skeleton-text" />
+      <div className="skeleton skeleton-text short" />
     </div>)}
   </div>;
 }
@@ -101,7 +80,9 @@ export default function CatalogPage() {
   const hasNextPage = items.length > pageSize;
   const categories = categoriesQuery.data ?? [];
   const totalCount = summaryQuery.data?.totalItems;
-  const selectedShelfName = categories.find((category) => category.id === selectedShelfId)?.name ?? legacyCategory;
+  const selectedShelf = categories.find((category) => category.id === selectedShelfId)
+    ?? (legacyCategory ? categories.find((category) => [category.name, ...category.legacyNames].includes(legacyCategory)) : undefined);
+  const selectedShelfName = selectedShelf?.name ?? legacyCategory;
 
   useEffect(() => {
     if (categoriesQuery.isLoading || !legacyCategory) return;
@@ -166,104 +147,201 @@ export default function CatalogPage() {
     });
   };
 
+  const [view, setView] = useState<ViewMode>(readViewMode);
+  const [paneOpen, setPaneOpen] = useState(false);
+
+  const changeView = (next: ViewMode) => {
+    setView(next);
+    try { window.localStorage.setItem(viewStorageKey, next); } catch { /* storage unavailable */ }
+  };
+
+  useEffect(() => {
+    if (!paneOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setPaneOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [paneOpen]);
+
+  const applyFilters = (next: Partial<CatalogUrlState>) => {
+    const state = { search, selectedShelfId, legacyCategory, selectedTags, page: 0, ...next };
+    updateFiltersInHistory(state);
+    setSearch(state.search);
+    setSelectedShelfId(state.selectedShelfId);
+    setLegacyCategory(state.legacyCategory);
+    setSelectedTags(state.selectedTags);
+    setPage(state.page);
+  };
+  const chooseShelf = (shelfId: string) => {
+    applyFilters({ selectedShelfId: shelfId, legacyCategory: '' });
+    if (window.matchMedia('(max-width: 839px)').matches) setPaneOpen(false);
+    window.scrollTo({ top: 0 });
+  };
+  const goToPage = (nextPage: number) => {
+    const nextState = getCatalogPageState({ search, selectedShelfId, legacyCategory, selectedTags, page }, nextPage);
+    updateFiltersInHistory(nextState);
+    setPage(nextState.page);
+    window.scrollTo({ top: 0 });
+  };
+
+  const hasShelf = Boolean(selectedShelfId || legacyCategory);
+  const hasFilters = Boolean(search.trim() || hasShelf || selectedTags.length);
+  const filterCount = (hasShelf ? 1 : 0) + selectedTags.length;
+  const knownTotal = search.trim() || selectedTags.length
+    ? undefined
+    : hasShelf
+      ? selectedShelf?.count
+      : totalCount;
+  const rangeStart = page * pageSize + 1;
+  const rangeEnd = page * pageSize + visibleItems.length;
+  const resultMeta = itemsQuery.isLoading
+    ? 'Loading…'
+    : visibleItems.length === 0
+      ? 'No results'
+      : knownTotal != null && knownTotal <= pageSize
+        ? `${knownTotal} ${knownTotal === 1 ? 'item' : 'items'}`
+        : `${rangeStart}–${rangeEnd}${knownTotal != null ? ` of ${knownTotal}` : hasNextPage ? '+' : ''} items`;
+
   return (
-    <main className="page-wrap">
-      <section className="catalog-intro">
-        <div>
-          <div className="eyebrow">A living library of printed curiosities</div>
-          <h1 className="catalog-title">Good things<br />worth <em>looking at.</em></h1>
-          <p className="intro-copy">A growing index of visual archives, printed matter and rabbit holes — gathered by people who like to look a little closer.</p>
-        </div>
-        <aside className="overview-stamp" aria-label="Collection overview">
-          <div className="eyebrow">The collection, so far</div>
-          <div className="stamp-numbers">
-            <div><div className="stamp-number" data-testid="text-total-items">{summaryQuery.data?.totalItems ?? '—'}</div><div className="stamp-label">shelves & links</div></div>
-            <div><div className="stamp-number" data-testid="text-category-count">{summaryQuery.data?.categoryCount ?? '—'}</div><div className="stamp-label">kinds of things</div></div>
+    <>
+      <AppBar
+        search={search}
+        onSearchChange={(value) => { writeCatalogUrl({ search: value, selectedShelfId, legacyCategory, selectedTags, page: 0 }, 'replace'); setSearch(value); setPage(0); }}
+      />
+      <div className="browse">
+        <div className={`scrim${paneOpen ? ' open' : ''}`} onClick={() => setPaneOpen(false)} aria-hidden />
+        <aside className={`filter-pane${paneOpen ? ' open' : ''}`} aria-label="Filter collection" id="filter-pane">
+          <div className="pane-header">
+            <h2 className="t-title-l">Filters</h2>
+            <button type="button" className="icon-btn state" onClick={() => setPaneOpen(false)} aria-label="Close filters"><X size={22} /></button>
           </div>
-        </aside>
-      </section>
-      <section className="catalog-layout">
-        <aside className="category-rail" aria-label="Filter collection">
-          <h2 className="rail-heading">Browse by kind</h2>
-          <div className="category-shelf-strip" data-testid="category-shelf-strip">
-            <button className={`category-button ${!selectedShelfId && !legacyCategory ? 'active' : ''}`} onClick={() => { updateFiltersInHistory({ search, selectedShelfId: '', legacyCategory: '', selectedTags, page: 0 }); setSelectedShelfId(''); setLegacyCategory(''); setPage(0); }} data-testid="filter-category-all">
-              <span>All shelves</span><span className="category-count">{totalCount ?? '—'}</span>
+          <h2 className="pane-heading">Categories</h2>
+          <nav className="nav-list" data-testid="category-shelf-strip" aria-label="Categories">
+            <button type="button" className={`nav-item state${!hasShelf ? ' active' : ''}`} aria-current={!hasShelf ? 'true' : undefined} onClick={() => chooseShelf('')} data-testid="filter-category-all">
+              <span>All items</span><span className="nav-count">{totalCount ?? ''}</span>
             </button>
-            {categoriesQuery.isLoading && <div className="skeleton" style={{ height: 110, marginTop: 10 }} data-testid="skeleton-categories" />}
+            {categoriesQuery.isLoading && Array.from({ length: 8 }, (_, index) => <div key={index} className="skeleton skeleton-nav" data-testid="skeleton-categories" />)}
             {categories.map((category) => (
-              <button key={category.id} className={`category-button ${selectedShelfId === category.id || (!selectedShelfId && [category.name, ...category.legacyNames].includes(legacyCategory)) ? 'active' : ''}`}
-                onClick={() => { updateFiltersInHistory({ search, selectedShelfId: category.id, legacyCategory: '', selectedTags, page: 0 }); setSelectedShelfId(category.id); setLegacyCategory(''); setPage(0); }} data-testid={`filter-category-${category.id}`}>
-                <span>{category.name}</span><span className="category-count">{category.count}</span>
+              <button type="button" key={category.id} className={`nav-item state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
+                onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
+                <span>{category.name}</span><span className="nav-count">{category.count}</span>
               </button>
             ))}
-          </div>
-          <p style={{ fontSize: 11, lineHeight: 1.7, color: '#8b9087', marginTop: 24 }}>Category is the primary shelf. Tags help you look across shelves.</p>
-          <div className="tag-filter-section">
-            <h2 className="rail-heading">Refine by tag</h2>
-            {tagsQuery.isLoading ? <div className="skeleton" style={{ height: 120 }} data-testid="skeleton-tag-filters" /> : tagsQuery.isError ? (
-              <div className="tag-filter-error" role="status" data-testid="error-tag-filters">
-                Tag filters are unavailable. <button type="button" onClick={() => tagsQuery.refetch()} data-testid="button-retry-tags">Retry</button>
-              </div>
-            ) : <TagPicker selected={selectedTags} suggestions={tagsQuery.data ?? []} onChange={(tags) => { updateFiltersInHistory({ search, selectedShelfId, legacyCategory, selectedTags: tags, page: 0 }); setSelectedTags(tags); setPage(0); }} idPrefix="filter" mode="filter" />}
+          </nav>
+          <hr className="divider" />
+          <h2 className="pane-heading">Tags</h2>
+          <div style={{ padding: '0 4px' }}>
+            {tagsQuery.isLoading ? <div className="skeleton" style={{ height: 160, borderRadius: 12 }} data-testid="skeleton-tag-filters" /> : tagsQuery.isError ? (
+              <p className="inline-error" role="status" data-testid="error-tag-filters">
+                Tag filters are unavailable.<button type="button" onClick={() => tagsQuery.refetch()} data-testid="button-retry-tags">Retry</button>
+              </p>
+            ) : <TagPicker selected={selectedTags} suggestions={tagsQuery.data ?? []} onChange={(tags) => applyFilters({ selectedTags: tags })} idPrefix="filter" mode="filter" />}
           </div>
         </aside>
-        <div className="catalog-main">
-          <div className="catalog-tools">
-            <label className="search-box">
-              <Search size={17} />
-              <input type="search" placeholder="Find an archive, object, or idea…" value={search} onChange={(event) => { writeCatalogUrl({ search: event.target.value, selectedShelfId, legacyCategory, selectedTags, page: 0 }, 'replace'); setSearch(event.target.value); setPage(0); }} data-testid="input-search" aria-label="Search catalog" />
-            </label>
-            <div className="result-count" data-testid="text-result-count">
-              {itemsQuery.isLoading ? 'Gathering the shelves' : `${visibleItems.length} shown on page ${page + 1} · ${totalCount ?? '—'} total in collection`}
-              {selectedShelfName ? ` / ${selectedShelfName}` : ''}
-              {selectedTags.length ? ` · ${selectedTags.length} tag${selectedTags.length === 1 ? '' : 's'}` : ''}
+
+        <main className="browse-main">
+          <div className="results-header">
+            <div>
+              <h1 className="results-title t-headline-s">{selectedShelfName || 'All items'}</h1>
+              <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">{resultMeta}</p>
+            </div>
+            <div className="results-actions">
+              <button type="button" className="btn btn-outlined filters-toggle" onClick={() => setPaneOpen(true)} aria-controls="filter-pane" aria-expanded={paneOpen} data-testid="button-open-filters">
+                <SlidersHorizontal size={18} /> Filters {filterCount > 0 && <span className="badge">{filterCount}</span>}
+              </button>
+              <div className="segmented" role="group" aria-label="Layout">
+                <button type="button" className="state" aria-pressed={view === 'grid'} onClick={() => changeView('grid')} data-testid="button-view-grid">
+                  {view === 'grid' ? <Check size={18} /> : <LayoutGrid size={18} />}<span className="seg-label">Grid</span>
+                </button>
+                <button type="button" className="state" aria-pressed={view === 'list'} onClick={() => changeView('list')} data-testid="button-view-list">
+                  {view === 'list' ? <Check size={18} /> : <List size={18} />}<span className="seg-label">List</span>
+                </button>
+              </div>
             </div>
           </div>
+
+          {hasFilters && (
+            <div className="active-filters" aria-label="Active filters">
+              {search.trim() && (
+                <button type="button" className="chip chip-input state" onClick={() => applyFilters({ search: '' })} aria-label={`Remove search ${search.trim()}`} data-testid="chip-search">
+                  <span>“{search.trim()}”</span><X size={16} />
+                </button>
+              )}
+              {hasShelf && (
+                <button type="button" className="chip chip-input state" onClick={() => applyFilters({ selectedShelfId: '', legacyCategory: '' })} aria-label={`Remove category ${selectedShelfName}`} data-testid="chip-category">
+                  <span>{selectedShelfName}</span><X size={16} />
+                </button>
+              )}
+              {selectedTags.map((tag) => (
+                <button type="button" key={tag} className="chip chip-input state" onClick={() => applyFilters({ selectedTags: selectedTags.filter((item) => item !== tag) })} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`filter-remove-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>
+                  <span>{prettyTag(tag)}</span><X size={16} />
+                </button>
+              ))}
+              <button type="button" className="btn btn-text" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedTags: [] })} data-testid="filter-clear-tags">Clear all</button>
+            </div>
+          )}
+
           {itemsQuery.isLoading ? <LoadingGrid /> : itemsQuery.isError ? (
-            <div className="error-panel" role="alert">
-              <h2 style={{ fontFamily: 'var(--app-font-serif)', marginTop: 0 }}>The shelves are out of reach.</h2>
-              <p>We couldn't load the catalog just now. Give it another try.</p>
-              <button className="button" onClick={() => itemsQuery.refetch()} data-testid="button-retry"><RotateCw size={14} /> Try again</button>
+            <div className="state-panel error" role="alert">
+              <CloudOff size={32} className="state-icon" />
+              <h2 className="t-title-l">Couldn’t load the catalog</h2>
+              <p>Check your connection and try again.</p>
+              <button className="btn" onClick={() => itemsQuery.refetch()} data-testid="button-retry"><RotateCw size={18} /> Try again</button>
             </div>
           ) : items.length === 0 ? (
-            <div className="empty-state">
-              <Layers3 size={24} color="#c45c3f" />
-              <h2>{search || selectedShelfId || legacyCategory || selectedTags.length ? 'Nothing on this shelf yet.' : 'A fresh shelf, waiting.'}</h2>
-              <p>{search || selectedShelfId || legacyCategory || selectedTags.length ? 'Try a different search, shelf, or tag combination.' : 'Be the first to add a good find to the collection.'}</p>
-              {(search || selectedShelfId || legacyCategory || selectedTags.length > 0) && <button className="button secondary" onClick={() => { updateFiltersInHistory({ search: '', selectedShelfId: '', legacyCategory: '', selectedTags: [], page: 0 }); setSearch(''); setSelectedShelfId(''); setLegacyCategory(''); setSelectedTags([]); setPage(0); }} data-testid="button-clear-filters">Clear filters</button>}
-              {!isStaticSite && !search && !selectedShelfId && !legacyCategory && !selectedTags.length && <Link className="button" href="/contribute" data-testid="link-first-contribution">Contribute an archive <ArrowUpRight size={14} /></Link>}
+            <div className="state-panel">
+              <SearchX size={32} className="state-icon" />
+              <h2 className="t-title-l">{hasFilters ? 'No matches' : 'Nothing here yet'}</h2>
+              <p>{hasFilters ? 'Try a different search, category, or tag combination.' : 'Be the first to add a find to the collection.'}</p>
+              <div className="state-actions">
+                {hasFilters && <button className="btn btn-tonal" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedTags: [] })} data-testid="button-clear-filters">Clear filters</button>}
+                {!isStaticSite && !hasFilters && <Link className="btn" href="/contribute" data-testid="link-first-contribution"><Plus size={18} /> Add an archive</Link>}
+              </div>
+            </div>
+          ) : view === 'grid' ? (
+            <div className="card-grid">
+              {visibleItems.map((item) => (
+                <Link key={item.id} href={`/items/${item.id}`} className="card state" onClick={() => rememberItemReturn(item.id)} data-testid={`card-item-${item.id}`}>
+                  <div className="card-media"><ItemThumbnail item={item} /></div>
+                  <div className="card-body">
+                    <h2 className="card-title" data-testid={`link-item-title-${item.id}`}>{item.title}</h2>
+                    <p className="card-supporting"><span>{item.category}</span><span aria-hidden>·</span><span>{sourceHost(item.sourceUrl)}</span></p>
+                  </div>
+                </Link>
+              ))}
             </div>
           ) : (
-            <div className="item-grid">
+            <div className="item-list" role="list">
               {visibleItems.map((item) => (
-                <article className="item-card" key={item.id} data-testid={`card-item-${item.id}`}>
-                  <Link href={`/items/${item.id}`} className="cover-link" onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-cover-${item.id}`}>
-                    <div className="item-cover"><Cover item={item} /></div>
+                <div role="listitem" key={item.id} className="list-item state" data-testid={`card-item-${item.id}`}>
+                  <Link href={`/items/${item.id}`} className="list-thumb" onClick={() => rememberItemReturn(item.id)} tabIndex={-1} aria-hidden>
+                    <ItemThumbnail item={item} size="small" />
                   </Link>
-                  <div className="item-meta">
-                    <h2 className="item-title"><Link href={`/items/${item.id}`} onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-title-${item.id}`}>{item.title}</Link></h2>
-                    {item.description && <p className="item-description">{item.description}</p>}
-                    <TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} compact />
-                    <div className="item-byline"><span>{item.contributor ? `Found by ${item.contributor}` : 'From the open shelves'}</span><span>{item.category}</span></div>
-                    <a href={item.sourceUrl} className="link-out" target="_blank" rel="noreferrer" data-testid={`link-source-${item.id}`}>Visit archive <ArrowUpRight size={13} /></a>
+                  <Link href={`/items/${item.id}`} className="list-text" onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-title-${item.id}`}>
+                    <span className="list-headline">{item.title}</span>
+                    <span className="list-supporting">{item.category} · {sourceHost(item.sourceUrl)}</span>
+                  </Link>
+                  <div className="list-trailing">
+                    <div className="list-tags"><TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} limit={2} /></div>
+                    <a href={item.sourceUrl} className="icon-btn state" target="_blank" rel="noreferrer" aria-label={`Open ${item.title} in a new tab`} data-testid={`link-source-${item.id}`}><ExternalLink size={20} /></a>
                   </div>
-                </article>
+                </div>
               ))}
             </div>
           )}
+
           {!itemsQuery.isLoading && !itemsQuery.isError && visibleItems.length > 0 && (page > 0 || hasNextPage) && (
-            <nav className="catalog-pagination" aria-label="Catalog pages">
-              <button className="button secondary" type="button" onClick={() => { const nextState = getCatalogPageState({ search, selectedShelfId, legacyCategory, selectedTags, page }, page - 1); updateFiltersInHistory(nextState); setPage(nextState.page); }} disabled={page === 0} data-testid="button-previous-page">
-                <ArrowLeft size={14} /> Previous
+            <nav className="pagination" aria-label="Catalog pages">
+              <button className="btn btn-outlined" type="button" onClick={() => goToPage(page - 1)} disabled={page === 0} data-testid="button-previous-page">
+                <ChevronLeft size={18} /> Previous
               </button>
-              <span className="pagination-page" aria-live="polite">Page {page + 1}</span>
-              <button className="button secondary" type="button" onClick={() => { const nextState = getCatalogPageState({ search, selectedShelfId, legacyCategory, selectedTags, page }, page + 1); updateFiltersInHistory(nextState); setPage(nextState.page); }} disabled={!hasNextPage} data-testid="button-next-page">
-                Next <ArrowRight size={14} />
+              <span className="pagination-label t-label-l" aria-live="polite">Page {page + 1}</span>
+              <button className="btn btn-outlined" type="button" onClick={() => goToPage(page + 1)} disabled={!hasNextPage} data-testid="button-next-page">
+                Next <ChevronRight size={18} />
               </button>
             </nav>
           )}
-        </div>
-      </section>
-    </main>
+        </main>
+      </div>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, Link } from 'wouter';
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookmarkPlus, LoaderCircle, RotateCcw } from 'lucide-react';
+import { ArrowLeft, BookmarkPlus, LoaderCircle, RotateCcw } from 'lucide-react';
 import {
   getGetCatalogCategoriesQueryKey,
   getGetCatalogItemQueryKey,
@@ -166,12 +166,12 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
       <DialogContent className="capture-dialog" data-testid="dialog-catalog-capture">
         <div className="capture-dialog-inner">
           <DialogHeader className="capture-heading">
-            <span className="capture-kicker"><BookmarkPlus size={14} /> A new find for the shelves</span>
-            <DialogTitle className="capture-title">{preview ? 'Give it a closer look.' : 'What have you found?'}</DialogTitle>
+            <BookmarkPlus className="capture-icon" aria-hidden />
+            <DialogTitle className="capture-title">{preview ? 'Review details' : 'Add to the catalog'}</DialogTitle>
             <DialogDescription className="capture-description">
               {preview
-                ? 'Suggestions use the page metadata and catalog rules, not generated text. Review every detail before sharing.'
-                : 'Start with a link to an archive, collection, or visual rabbit hole worth passing along.'}
+                ? 'These suggestions come from the page’s metadata. Check each field before saving.'
+                : 'Paste a link to an archive or collection. We’ll read the page and suggest its details.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -190,51 +190,51 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                   data-testid="input-capture-url"
                   aria-invalid={Boolean(urlError || inspectMutation.isError)}
                 />
-                <span className="field-hint" data-testid="text-capture-hint">A public page is best; the source link will be saved with your note.</span>
+                <span className="field-hint" data-testid="text-capture-hint">A public page works best.</span>
               </div>
-              {urlError && <p className="capture-error" role="alert" data-testid="status-capture-validation">{urlError}</p>}
+              {urlError && <p className="form-error" role="alert" data-testid="status-capture-validation">{urlError}</p>}
               {inspectMutation.isError && (
-                <div className="capture-error capture-error-action" role="alert" data-testid="status-inspect-error">
+                <div className="capture-alert" role="alert" data-testid="status-inspect-error">
                   <span>We couldn’t read that page. Check the address, or try another public source.</span>
-                  <button type="submit" className="capture-text-button" data-testid="button-retry-inspection">
-                    <RotateCcw size={13} /> Try again
+                  <button type="submit" className="btn btn-text" data-testid="button-retry-inspection">
+                    <RotateCcw size={18} /> Retry
                   </button>
                 </div>
               )}
               {inspectMutation.isPending && (
                 <div className="capture-progress" role="status" aria-live="polite" data-testid="status-inspecting">
-                  <span className="capture-skeleton capture-skeleton-wide" />
-                  <span className="capture-skeleton" />
-                  <span className="capture-progress-label"><LoaderCircle size={14} /> Looking closely at the source…</span>
+                  <span className="skeleton wide" />
+                  <span className="skeleton" />
+                  <span className="capture-progress-label"><LoaderCircle size={16} className="spin" /> Reading the page…</span>
                 </div>
               )}
-              <div className="capture-dialog-actions">
-                <Link href="/contribute" className="capture-manual-link" onClick={() => changeOpen(false)} data-testid="link-manual-entry">
-                  Enter details by hand <ArrowUpRight size={13} />
+              <div className="form-actions split">
+                <Link href="/contribute" className="btn btn-text" onClick={() => changeOpen(false)} data-testid="link-manual-entry">
+                  Enter manually
                 </Link>
-                <button className="button" type="submit" disabled={inspectMutation.isPending || !url.trim()} data-testid="button-inspect-link">
-                  {inspectMutation.isPending ? 'Reading the page…' : 'Find its details'} <ArrowRight size={14} />
+                <button className="btn" type="submit" disabled={inspectMutation.isPending || !url.trim()} data-testid="button-inspect-link">
+                  {inspectMutation.isPending ? 'Reading…' : 'Continue'}
                 </button>
               </div>
             </form>
           ) : (
             <form className="capture-review-form" onSubmit={save} data-testid="form-review-capture">
-              <div className="capture-preview-source" data-testid="text-preview-source">
-                <span className="capture-source-label">Source inspected</span>
-                <span className="capture-source-value">{preview.sourceUrl}</span>
+              <div className="capture-source" data-testid="text-preview-source">
+                <span>Source</span>
+                <span>{preview.sourceUrl}</span>
               </div>
               {values.imageUrl.trim() && (
                 <div className="capture-image-preview" data-testid="preview-thumbnail">
                   <img src={values.imageUrl.trim()} alt="" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
-                  <span>Suggested cover</span>
+                  <span>Suggested image</span>
                 </div>
               )}
               <div className="capture-fields">
-                <div className="form-field">
+                <div className="form-field span-2">
                   <label htmlFor="review-source-url">Source URL *</label>
                   <input id="review-source-url" type="url" required value={values.sourceUrl} onChange={(event) => updateField('sourceUrl', event.target.value)} data-testid="input-review-source-url" />
                 </div>
-                <div className="form-field">
+                <div className="form-field span-2">
                   <label htmlFor="review-title">Title *</label>
                   <input id="review-title" required maxLength={180} value={values.title} onChange={(event) => updateField('title', event.target.value)} data-testid="input-review-title" />
                 </div>
@@ -242,36 +242,36 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                   <label htmlFor="review-category">Category *</label>
                   <input id="review-category" list="capture-category-options" required maxLength={80} value={values.category} onChange={(event) => updateField('category', event.target.value)} data-testid="input-review-category" />
                   <datalist id="capture-category-options">{(categoriesQuery.data ?? []).map((category) => <option value={category.name} key={category.name} />)}</datalist>
-                  {categoriesQuery.isLoading && <span className="field-hint" role="status" data-testid="status-categories-loading">Loading shelf names…</span>}
-                  {categoriesQuery.isError && <span className="field-hint" role="status" data-testid="status-categories-error">Shelf suggestions are unavailable; you can still enter a category.</span>}
+                  {categoriesQuery.isLoading && <span className="field-hint" role="status" data-testid="status-categories-loading">Loading categories…</span>}
+                  {categoriesQuery.isError && <span className="field-hint" role="status" data-testid="status-categories-error">Category suggestions are unavailable; you can still type one.</span>}
                 </div>
-                <div className="form-field">
-                  <label htmlFor="review-description">A note about it</label>
+                <div className="form-field span-2">
+                  <label htmlFor="review-description">Description</label>
                   <textarea id="review-description" maxLength={1000} value={values.description} onChange={(event) => updateField('description', event.target.value)} data-testid="input-review-description" />
                   <span className="field-hint" data-testid="text-description-count">{values.description.length}/1000</span>
                 </div>
                 <div className="form-field">
                   <label htmlFor="review-image-url">Thumbnail URL</label>
-                  <input id="review-image-url" type="url" value={values.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="Optional cover image" data-testid="input-review-image-url" />
+                  <input id="review-image-url" type="url" value={values.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="Optional" data-testid="input-review-image-url" />
                 </div>
-                <CatalogFacetEditor value={facets} onChange={setFacets} idPrefix="capture" defaultOpen />
-                <div className="form-field tag-form-field">
-                  <label>Tags <span className="label-optional">Optional</span></label>
-                  <TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="capture" />
+                <div className="span-2"><CatalogFacetEditor value={facets} onChange={setFacets} idPrefix="capture" /></div>
+                <div className="form-field span-2">
+                  <span className="field-label">Tags <span className="label-optional">Optional</span></span>
+                  <div className="tag-field"><TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="capture" /></div>
                   {tagsQuery.isLoading && <span className="field-hint" role="status" data-testid="status-tags-loading">Loading shared tag suggestions…</span>}
                   {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-tags-error">Tag suggestions are unavailable; you can still add your own.</span>}
                 </div>
               </div>
-              {saveError && <p className="capture-error" role="alert" data-testid="status-save-error">{saveError}</p>}
-              <div className="capture-dialog-actions capture-review-actions">
-                <button type="button" className="capture-text-button" onClick={() => { setPreview(null); setSaveError(''); }} data-testid="button-back-to-url">
-                  <ArrowLeft size={13} /> Use another link
+              {saveError && <p className="form-error" role="alert" data-testid="status-save-error">{saveError}</p>}
+              <div className="form-actions split">
+                <button type="button" className="btn btn-text" onClick={() => { setPreview(null); setSaveError(''); }} data-testid="button-back-to-url">
+                  <ArrowLeft size={18} /> Change link
                 </button>
-                <button className="button" type="submit" disabled={createMutation.isPending} data-testid="button-save-captured-item">
-                  {createMutation.isPending ? 'Placing it on the shelves…' : 'Add this find'} <ArrowUpRight size={14} />
+                <button className="btn" type="submit" disabled={createMutation.isPending} data-testid="button-save-captured-item">
+                  {createMutation.isPending ? 'Saving…' : 'Add to catalog'}
                 </button>
               </div>
-              {createMutation.isPending && <p className="capture-saving-status" role="status" data-testid="status-saving-item">Saving this reviewed entry…</p>}
+              {createMutation.isPending && <p className="capture-status" role="status" data-testid="status-saving-item">Saving…</p>}
             </form>
           )}
         </div>

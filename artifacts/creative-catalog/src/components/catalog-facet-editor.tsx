@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RotateCw } from 'lucide-react';
+import { ChevronDown, RotateCw } from 'lucide-react';
 import type { CatalogItem } from '@workspace/api-client-react';
 
 export type CatalogFacetFormValues = Pick<
@@ -53,7 +53,6 @@ export default function CatalogFacetEditor({
         value={listText(value[field])}
         onChange={(event) => onChange({ ...value, [field]: parseList(event.target.value) })}
         maxLength={1000}
-        placeholder="Separate multiple values with commas"
         data-testid={`${idPrefix}-${field}`}
       />
     </div>
@@ -61,35 +60,36 @@ export default function CatalogFacetEditor({
 
   return (
     <details
-      className="catalog-facet-editor"
+      className="facet-editor"
       open={isOpen}
       onToggle={(event) => setIsOpen(event.currentTarget.open)}
       data-testid={`${idPrefix}-facet-editor`}
     >
-      <summary>
-        <span>Structured catalog details</span>
-        <span className="facet-editor-count">{filledCount} groups filled</span>
+      <summary className="state">
+        <span>Catalog details</span>
+        <span className="facet-meta">{filledCount} of 9 filled <ChevronDown size={20} /></span>
       </summary>
-      <p className="field-hint">These fields help organize the collection beyond its main shelf. Suggestions can be edited.</p>
+      <div className="facet-editor-body">
+      <span className="field-hint">Structured details that organize the collection beyond its category. Separate multiple values with commas.</span>
       {onRefreshMetadata && (
         <button
-          className="button secondary"
+          className="btn btn-tonal"
           type="button"
           onClick={onRefreshMetadata}
           disabled={refreshingMetadata}
           data-testid={`${idPrefix}-refresh-metadata`}
         >
-          <RotateCw size={14} className={refreshingMetadata ? 'capture-refreshing-icon' : undefined} />
+          <RotateCw size={18} className={refreshingMetadata ? 'spin' : undefined} />
           {refreshingMetadata ? 'Reading page…' : 'Refresh creator and place details'}
         </button>
       )}
-      <div className="facet-editor-grid">
+      <div className="facet-grid">
         {listField('topics', 'Topics')}
         {listField('mediums', 'Mediums')}
         {listField('formats', 'Formats')}
         {listField('periods', 'Era or period')}
-        <div className="form-field facet-date-fields">
-          <span className="facet-field-label">Date range</span>
+        <div className="form-field">
+          <span className="field-label">Date range</span>
           <div className="facet-date-row">
             <label className="sr-only" htmlFor={`${idPrefix}-date-start`}>Start year</label>
             <input
@@ -139,6 +139,7 @@ export default function CatalogFacetEditor({
             data-testid={`${idPrefix}-collection-type`}
           />
         </div>
+      </div>
       </div>
     </details>
   );

@@ -1,6 +1,6 @@
-import { useEffect, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
-import { ArrowLeft, ArrowUpRight, ExternalLink, Pencil, RotateCw, Save, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ExternalLink, Pencil, RotateCw, Save, SearchX, Trash2, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetCatalogCategoriesQueryKey,
@@ -16,6 +16,7 @@ import {
 } from '@workspace/api-client-react';
 import type { CatalogItemUpdate, CatalogLinkPreview } from '@workspace/api-client-react';
 import { TagList, TagPicker } from '@/components/catalog-tags';
+import { ItemThumbnail, sourceHost } from '@/components/catalog-media';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
 import { isStaticSite } from '@/lib/static-site';
@@ -207,54 +208,67 @@ export default function ItemPage() {
     });
   };
 
-  if (!Number.isFinite(id) || id < 1) return <div className="page-wrap detail-wrap"><div className="error-panel">This shelf entry has an invalid address.</div></div>;
-  if (itemQuery.isLoading) return <main className="page-wrap detail-wrap"><Link href="/" className="back-link" onClick={handleBackToCatalog} data-testid="link-back-catalog-loading"><ArrowLeft size={14} /> Back to the shelves</Link><div className="detail-grid"><div className="skeleton skeleton-cover" style={{ height: 430 }} /><div><div className="skeleton skeleton-line" /><div className="skeleton skeleton-line" style={{ height: 45, width: '85%' }} /><div className="skeleton skeleton-line" style={{ height: 90, width: '90%' }} /></div></div></main>;
-  if (itemQuery.isError || !item) return <main className="page-wrap detail-wrap"><Link href="/" className="back-link" onClick={handleBackToCatalog} data-testid="link-back-catalog-error"><ArrowLeft size={14} /> Back to the shelves</Link><div className="error-panel"><h2 style={{ fontFamily: 'var(--app-font-serif)', marginTop: 0 }}>We couldn't find that entry.</h2><p>It may have moved, or the link may be out of date.</p><button className="button" onClick={() => itemQuery.refetch()} data-testid="button-retry-item"><RotateCw size={14} /> Try again</button></div></main>;
+  const backLink = (testId: string) => (
+    <div className="page-top">
+      <Link href="/" className="btn btn-text" onClick={handleBackToCatalog} data-testid={testId}><ArrowLeft size={18} /> Back to catalog</Link>
+    </div>
+  );
+
+  if (!Number.isFinite(id) || id < 1) return <main className="page">{backLink('link-back-catalog-invalid')}<div className="state-panel error"><h2 className="t-title-l">This entry has an invalid address.</h2></div></main>;
+  if (itemQuery.isLoading) return (
+    <main className="page" aria-busy="true">
+      {backLink('link-back-catalog-loading')}
+      <div className="detail-grid">
+        <div className="skeleton" style={{ aspectRatio: '4 / 3', borderRadius: 16 }} />
+        <div>
+          <div className="skeleton" style={{ height: 16, width: '30%' }} />
+          <div className="skeleton" style={{ height: 40, width: '80%', marginTop: 16 }} />
+          <div className="skeleton" style={{ height: 72, width: '95%', marginTop: 24 }} />
+        </div>
+      </div>
+    </main>
+  );
+  if (itemQuery.isError || !item) return (
+    <main className="page">
+      {backLink('link-back-catalog-error')}
+      <div className="state-panel">
+        <SearchX size={32} className="state-icon" />
+        <h2 className="t-title-l">We couldn’t find that entry</h2>
+        <p>It may have been removed, or the link may be out of date.</p>
+        <button className="btn" onClick={() => itemQuery.refetch()} data-testid="button-retry-item"><RotateCw size={18} /> Try again</button>
+      </div>
+    </main>
+  );
 
   return (
-    <main className="page-wrap detail-wrap">
-      <Link href="/" className="back-link" onClick={handleBackToCatalog} data-testid="link-back-catalog"><ArrowLeft size={14} /> All shelves</Link>
+    <main className="page">
+      {backLink('link-back-catalog')}
       <div className="detail-grid">
-        <div className="detail-art">
-          {item.imageUrl ? <img src={item.imageUrl} alt={`Thumbnail for ${item.title}`} /> : (
-            <div className="cover-placeholder" style={{ '--cover-bg': '#d9c6a9', '--cover-ink': '#3d5144' } as CSSProperties}>
-              <span className="cover-index">MN / {String(item.id).padStart(3, '0')}</span><span className="cover-glyph">{item.title.charAt(0).toUpperCase()}</span><span className="cover-category">{item.category}</span>
-            </div>
-          )}
+        <div className="detail-media">
+          <ItemThumbnail item={item} alt={`Thumbnail for ${item.title}`} />
         </div>
-        <div className="detail-content">
-          <div className="eyebrow">{item.category} / Catalog entry {String(item.id).padStart(3, '0')}</div>
+        <div>
+          <p className="detail-overline t-label-l">{item.category}</p>
           <h1 className="detail-title" data-testid="text-item-title">{item.title}</h1>
-          {item.description ? <p className="detail-description">{item.description}</p> : <p className="detail-description" style={{ fontSize: 16 }}>A link worth keeping in circulation.</p>}
-          <div className="detail-tags" data-testid="detail-tags"><div className="eyebrow">Filed under</div><TagList tags={item.tags ?? []} testId="item-tags" /></div>
-          {facetRows.length > 0 && (
-            <section className="detail-catalog-facets" aria-label="Structured catalog details" data-testid="detail-catalog-facets">
-              <div className="eyebrow">Catalog details</div>
-              <dl>{facetRows.map(([label, value]) => <div className="detail-facet-row" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-            </section>
-          )}
+          {item.description && <p className="detail-description t-body-l">{item.description}</p>}
           <div className="detail-actions">
-            <a href={item.sourceUrl} className="button" target="_blank" rel="noreferrer" data-testid="link-visit-archive">Visit the archive <ExternalLink size={14} /></a>
+            <a href={item.sourceUrl} className="btn" target="_blank" rel="noreferrer" data-testid="link-visit-archive"><ExternalLink size={18} /> Visit archive</a>
             {!isStaticSite && <>
-            <button className="button secondary" onClick={() => { setEditing((value) => !value); setError(''); }} data-testid="button-edit-item">{editing ? <X size={14} /> : <Pencil size={14} />}{editing ? 'Close edit' : 'Edit entry'}</button>
-            <button className="button danger" onClick={removeItem} disabled={deleteMutation.isPending} data-testid="button-delete-item"><Trash2 size={14} />{deleteMutation.isPending ? 'Removing…' : 'Remove'}</button>
+              <button className="btn btn-outlined" onClick={() => { setEditing((value) => !value); setError(''); }} aria-expanded={editing} data-testid="button-edit-item">{editing ? <X size={18} /> : <Pencil size={18} />}{editing ? 'Close editor' : 'Edit'}</button>
+              <button className="btn btn-danger" onClick={removeItem} disabled={deleteMutation.isPending} data-testid="button-delete-item"><Trash2 size={18} />{deleteMutation.isPending ? 'Removing…' : 'Remove'}</button>
             </>}
           </div>
           {error && !editing && <p className="form-error" role="alert">{error}</p>}
-          <dl className="detail-facts">
-            <div className="fact-row"><dt>Contributor</dt><dd>{item.contributor || 'A friend of the library'}</dd></div>
-            <div className="fact-row"><dt>Added to shelves</dt><dd>{new Date(item.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</dd></div>
-            <div className="fact-row"><dt>Original link</dt><dd><a href={item.sourceUrl} target="_blank" rel="noreferrer" className="link-out" data-testid="link-original-url">{item.sourceUrl} <ArrowUpRight size={13} /></a></dd></div>
-          </dl>
+
           {editing && (
-            <form className="catalog-form" onSubmit={saveChanges} style={{ marginTop: 28 }} data-testid="form-edit-item">
-              <div className="eyebrow" style={{ marginBottom: 20 }}>Edit this entry</div>
+            <form className="form-surface" onSubmit={saveChanges} data-testid="form-edit-item">
+              <h2 className="t-title-l">Edit entry</h2>
               <div className="form-field"><label htmlFor="edit-title">Title</label><input id="edit-title" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} maxLength={180} required data-testid="input-edit-title" /></div>
               <div className="form-field"><label htmlFor="edit-url">Archive link</label><input id="edit-url" type="url" value={values.sourceUrl} onChange={(e) => setValues({ ...values, sourceUrl: e.target.value })} required data-testid="input-edit-url" /></div>
               <div className="form-field"><label htmlFor="edit-category">Category</label><input id="edit-category" value={values.category} onChange={(e) => setValues({ ...values, category: e.target.value })} maxLength={80} required data-testid="input-edit-category" /></div>
               <div className="form-field">
-                <label>Tags</label>
-                <TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="edit" />
+                <span className="field-label">Tags</span>
+                <div className="tag-field"><TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="edit" /></div>
                 {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-edit-tag-suggestions">Existing tag suggestions are unavailable; you can still add your own.</span>}
               </div>
               <CatalogFacetEditor
@@ -267,35 +281,24 @@ export default function ItemPage() {
               {metadataError && <p className="form-error" role="alert" data-testid="status-refresh-metadata-error">{metadataError}</p>}
               {metadataPreview && (
                 <section className="metadata-review" aria-label="Review refreshed page metadata" data-testid="panel-refresh-metadata">
-                  <div className="eyebrow">Review page metadata</div>
-                  <p className="field-hint">Existing details are included. Edit the lists below, then apply them to the form. Nothing is saved until you choose Save changes.</p>
+                  <h3 className="t-title-s">Review page metadata</h3>
+                  <span className="field-hint">Existing details are included. Edit the lists, then apply them to the form. Nothing is saved until you choose Save.</span>
                   <dl className="metadata-found">
                     <div><dt>Creators found on page</dt><dd>{metadataPreview.foundCreators.join(', ') || 'None found'}</dd></div>
                     <div><dt>Places found on page</dt><dd>{metadataPreview.foundPlaces.join(', ') || 'None found'}</dd></div>
                   </dl>
                   <div className="form-field">
                     <label htmlFor="refresh-creators">Creators</label>
-                    <input
-                      id="refresh-creators"
-                      value={metadataPreview.creators}
-                      onChange={(event) => setMetadataPreview({ ...metadataPreview, creators: event.target.value })}
-                      maxLength={1200}
-                      data-testid="input-refresh-creators"
-                    />
+                    <input id="refresh-creators" value={metadataPreview.creators} onChange={(event) => setMetadataPreview({ ...metadataPreview, creators: event.target.value })} maxLength={1200} data-testid="input-refresh-creators" />
                   </div>
                   <div className="form-field">
                     <label htmlFor="refresh-places">Places</label>
-                    <input
-                      id="refresh-places"
-                      value={metadataPreview.places}
-                      onChange={(event) => setMetadataPreview({ ...metadataPreview, places: event.target.value })}
-                      maxLength={960}
-                      data-testid="input-refresh-places"
-                    />
+                    <input id="refresh-places" value={metadataPreview.places} onChange={(event) => setMetadataPreview({ ...metadataPreview, places: event.target.value })} maxLength={960} data-testid="input-refresh-places" />
                   </div>
-                  <div className="metadata-review-actions">
+                  <div className="form-actions">
+                    <button className="btn btn-text" type="button" onClick={() => setMetadataPreview(null)} data-testid="button-discard-refreshed-metadata">Discard</button>
                     <button
-                      className="button"
+                      className="btn btn-tonal"
                       type="button"
                       onClick={() => {
                         setFacets({
@@ -308,10 +311,7 @@ export default function ItemPage() {
                       }}
                       data-testid="button-apply-refreshed-metadata"
                     >
-                      Apply to edit form
-                    </button>
-                    <button className="button secondary" type="button" onClick={() => setMetadataPreview(null)} data-testid="button-discard-refreshed-metadata">
-                      Discard preview
+                      Apply to form
                     </button>
                   </div>
                 </section>
@@ -320,9 +320,26 @@ export default function ItemPage() {
               <div className="form-field"><label htmlFor="edit-description">Description</label><textarea id="edit-description" value={values.description} onChange={(e) => setValues({ ...values, description: e.target.value })} maxLength={1000} data-testid="input-edit-description" /></div>
               <div className="form-field"><label htmlFor="edit-contributor">Contributor</label><input id="edit-contributor" value={values.contributor} onChange={(e) => setValues({ ...values, contributor: e.target.value })} maxLength={100} data-testid="input-edit-contributor" /></div>
               {error && <p className="form-error" role="alert">{error}</p>}
-              <button className="button" type="submit" disabled={updateMutation.isPending} data-testid="button-save-edit"><Save size={14} />{updateMutation.isPending ? 'Saving…' : 'Save changes'}</button>
+              <div className="form-actions">
+                <button className="btn btn-text" type="button" onClick={() => { setEditing(false); setError(''); }}>Cancel</button>
+                <button className="btn" type="submit" disabled={updateMutation.isPending} data-testid="button-save-edit"><Save size={18} />{updateMutation.isPending ? 'Saving…' : 'Save'}</button>
+              </div>
             </form>
           )}
+
+          <section className="detail-section" aria-label="Details">
+            <h2 className="t-title-m">Details</h2>
+            <dl className="info-list detail-facts">
+              <div className="info-row"><dt>Source</dt><dd><a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid="link-original-url">{sourceHost(item.sourceUrl)}<ArrowUpRight size={14} /></a></dd></div>
+              <div className="info-row"><dt>Contributor</dt><dd>{item.contributor || '—'}</dd></div>
+              <div className="info-row"><dt>Added</dt><dd>{new Date(item.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</dd></div>
+              {facetRows.map(([label, value]) => <div className="info-row" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+          </section>
+          <section className="detail-section" aria-label="Tags" data-testid="detail-tags">
+            <h2 className="t-title-m">Tags</h2>
+            <TagList tags={item.tags ?? []} testId="item-tags" />
+          </section>
         </div>
       </div>
     </main>

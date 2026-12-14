@@ -6,6 +6,7 @@ import { installStaticApi } from '@/lib/static-api';
 import { isStaticSite } from '@/lib/static-site';
 
 import './index.css';
+import './app.css';
 
 if (isStaticSite) installStaticApi();
 

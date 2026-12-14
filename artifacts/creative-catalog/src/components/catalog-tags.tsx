@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus, X } from 'lucide-react';
+import { Check, ChevronDown, Plus, Search, X } from 'lucide-react';
 
 export const tagGroups = ['topic', 'medium', 'format', 'era', 'place', 'creator', 'source', 'source-type', 'collection-type'] as const;
 export type TagGroup = (typeof tagGroups)[number];
@@ -13,60 +13,34 @@ export function splitTag(tag: string) {
   return { group, value: parts.join(':') };
 }
 
+export function tagValue(tag: string) {
+  return splitTag(tag).value.replaceAll('-', ' ');
+}
+
+export function tagGroupLabel(group: string) {
+  return group.replaceAll('-', ' ');
+}
+
 export function prettyTag(tag: string) {
-  const { group, value } = splitTag(tag);
-  return `${group}: ${value.replaceAll('-', ' ')}`;
+  const { group } = splitTag(tag);
+  return `${tagGroupLabel(group)}: ${tagValue(tag)}`;
 }
 
-export function TagList({ tags, testId = 'tag', compact = false }: { tags: string[]; testId?: string; compact?: boolean }) {
+const testIdFor = (tag: string) => tag.replace(/[^a-z0-9]+/gi, '-');
+
+/** Read-only tags as assist chips: muted group name, then the value. */
+export function TagList({ tags, testId = 'tag', limit }: { tags: string[]; testId?: string; limit?: number }) {
   if (!tags?.length) return <span className="tag-empty" data-testid={`${testId}-empty`}>No tags yet</span>;
-  if (compact) return <CompactTagList tags={tags} testId={testId} />;
-
+  const shown = limit ? tags.slice(0, limit) : tags;
   return (
-    <div className="tag-list" data-testid={`${testId}-list`}>
-      {tags.map((tag) => <span className={`tag-pill tag-${splitTag(tag).group}`} key={tag} data-testid={`${testId}-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>{prettyTag(tag)}</span>)}
-    </div>
-  );
-}
-
-function CompactTagList({ tags, testId }: { tags: string[]; testId: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const featuredTags = [
-    tags.find((tag) => tag.startsWith('topic:')),
-    tags.find((tag) => tag.startsWith('medium:')),
-  ].filter((tag): tag is string => Boolean(tag));
-
-  for (const tag of tags) {
-    if (featuredTags.length >= 2) break;
-    if (!featuredTags.includes(tag)) featuredTags.push(tag);
-  }
-
-  const remainingTags = tags.filter((tag) => !featuredTags.includes(tag));
-  const secondaryId = `${testId}-additional-tags`;
-
-  return (
-    <div className="tag-list tag-list-compact" data-testid={`${testId}-list`} aria-label="Entry tags">
-      {featuredTags.map((tag) => <span className={`tag-pill tag-${splitTag(tag).group}`} key={tag} data-testid={`${testId}-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>{prettyTag(tag)}</span>)}
-      {remainingTags.length > 0 && (
-        <>
-          <button
-            className="tag-count"
-            type="button"
-            aria-expanded={expanded}
-            aria-controls={secondaryId}
-            aria-label={expanded ? `Hide ${remainingTags.length} additional ${remainingTags.length === 1 ? 'tag' : 'tags'}` : `Show ${remainingTags.length} additional ${remainingTags.length === 1 ? 'tag' : 'tags'}`}
-            data-testid={`${testId}-toggle`}
-            onClick={() => setExpanded((value) => !value)}
-          >
-            {expanded ? `−${remainingTags.length}` : `+${remainingTags.length}`}
-          </button>
-          {expanded && (
-            <div className="tag-list-compact-secondary" id={secondaryId}>
-              {remainingTags.map((tag) => <span className={`tag-pill tag-${splitTag(tag).group}`} key={tag} data-testid={`${testId}-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>{prettyTag(tag)}</span>)}
-            </div>
-          )}
-        </>
-      )}
+    <div className="chip-row" data-testid={`${testId}-list`}>
+      {shown.map((tag) => (
+        <span className="chip chip-assist" key={tag} title={prettyTag(tag)} data-testid={`${testId}-${testIdFor(tag)}`}>
+          <span className="chip-group">{tagGroupLabel(splitTag(tag).group)}</span>
+          <span>{tagValue(tag)}</span>
+        </span>
+      ))}
+      {limit && tags.length > limit && <span className="chip chip-assist" aria-label={`${tags.length - limit} more tags`}>+{tags.length - limit}</span>}
     </div>
   );
 }
@@ -100,63 +74,75 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
     setNewValues((current) => ({ ...current, [group]: '' }));
   };
   const normalizedSearch = search.trim().toLowerCase();
+  const isFilter = mode === 'filter';
 
   return (
-    <div className={`tag-picker ${mode === 'filter' ? 'tag-picker-filter' : ''}`} data-testid={`${idPrefix}-tag-picker`}>
-      {mode === 'edit' && <p className="tag-picker-note" data-testid={`${idPrefix}-tag-guidance`}>Tags add detail across shelves. Choose a group, then select a suggestion or add a new value.</p>}
+    <div className="tag-picker" data-testid={`${idPrefix}-tag-picker`}>
+      {!isFilter && <p className="tag-picker-note" data-testid={`${idPrefix}-tag-guidance`}>Tags add detail across categories. Open a group, then pick a suggestion or add your own.</p>}
       <div className="tag-search">
-        <label className="tag-search-label" htmlFor={`${idPrefix}-search-input`}>Find a tag</label>
-        <div className="tag-search-control">
-          <input id={`${idPrefix}-search-input`} type="search" value={search} onChange={(event) => {
-            const value = event.target.value;
-            setSearch(value);
-            setOpenGroups(emptyGroupValues(Boolean(value.trim())));
-          }} placeholder="Search all tag values…" aria-label="Search tags" data-testid={`${idPrefix}-search-tags`} />
-          {search && <button type="button" onClick={() => { setSearch(''); setOpenGroups(emptyGroupValues(false)); }} aria-label="Clear tag search" data-testid={`${idPrefix}-clear-tag-search`}><X size={13} /></button>}
-        </div>
+        <Search size={18} aria-hidden />
+        <label className="sr-only" htmlFor={`${idPrefix}-search-input`}>Find a tag</label>
+        <input id={`${idPrefix}-search-input`} type="search" value={search} onChange={(event) => {
+          const value = event.target.value;
+          setSearch(value);
+          setOpenGroups(emptyGroupValues(Boolean(value.trim())));
+        }} placeholder="Find a tag" data-testid={`${idPrefix}-search-tags`} />
+        {search && <button type="button" className="icon-btn state" onClick={() => { setSearch(''); setOpenGroups(emptyGroupValues(false)); }} aria-label="Clear tag search" data-testid={`${idPrefix}-clear-tag-search`}><X size={16} /></button>}
       </div>
-      {selected.length > 0 && (
-        <div className="selected-tags" aria-label="Selected tags" data-testid={`${idPrefix}-selected-tags`}>
-          {selected.map((tag) => <button key={tag} type="button" className="selected-tag" onClick={() => toggle(tag)} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`${idPrefix}-remove-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>
-            {prettyTag(tag)} <X size={12} />
-          </button>)}
-          {mode === 'filter' && <button type="button" className="clear-tags" onClick={() => onChange([])} data-testid={`${idPrefix}-clear-tags`}>Clear tags</button>}
+      {!isFilter && selected.length > 0 && (
+        <div className="tag-selected" aria-label="Selected tags" data-testid={`${idPrefix}-selected-tags`}>
+          {selected.map((tag) => (
+            <button key={tag} type="button" className="chip chip-input selected state" onClick={() => toggle(tag)} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`${idPrefix}-remove-${testIdFor(tag)}`}>
+              <span>{prettyTag(tag)}</span><X size={16} />
+            </button>
+          ))}
         </div>
       )}
-      {!normalizedSearch && mode === 'filter' && <p className="tag-quick-note" data-testid={`${idPrefix}-popular-note`}>Popular tags · choose a group to explore more</p>}
-      {mode === 'filter' && <p className="tag-filter-logic" data-testid={`${idPrefix}-filter-logic`}>Results must match every selected tag.</p>}
+      {isFilter && <p className="tag-logic" data-testid={`${idPrefix}-filter-logic`}>Results match every tag you select.</p>}
       {tagGroups.map((group) => {
         const groupTags = filtered
           .filter(({ tag }) => splitTag(tag).group === group)
-          .filter(({ tag }) => !normalizedSearch || splitTag(tag).value.replaceAll('-', ' ').includes(normalizedSearch) || tag.toLowerCase().includes(normalizedSearch))
+          .filter(({ tag }) => !normalizedSearch || tagValue(tag).includes(normalizedSearch) || tag.toLowerCase().includes(normalizedSearch))
           .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+        if (isFilter && !groupTags.length) return null;
         const isOpen = openGroups[group];
-        const visibleTags = normalizedSearch || showAll[group] ? groupTags : groupTags.slice(0, 5);
+        const visibleTags = normalizedSearch || showAll[group] ? groupTags : groupTags.slice(0, 8);
+        const selectedInGroup = selected.filter((tag) => splitTag(tag).group === group).length;
         return (
-          <section className="tag-group" key={group} data-testid={`${idPrefix}-group-${group}`}>
-            <button type="button" className="tag-group-heading tag-group-toggle" aria-expanded={isOpen} onClick={() => setOpenGroups((current) => ({ ...current, [group]: !current[group] }))} data-testid={`${idPrefix}-toggle-${group}`}>
-              <span>{group.replaceAll('-', ' ')}</span><span className="tag-group-count">{groupTags.length}{isOpen ? ' · Hide' : ' · Open'}</span>
+          <section key={group} data-testid={`${idPrefix}-group-${group}`}>
+            <button type="button" className="tag-group-toggle state" aria-expanded={isOpen} onClick={() => setOpenGroups((current) => ({ ...current, [group]: !current[group] }))} data-testid={`${idPrefix}-toggle-${group}`}>
+              <span>{tagGroupLabel(group)}</span>
+              <span className="tag-group-meta">
+                {selectedInGroup > 0 ? <span className="badge">{selectedInGroup}</span> : groupTags.length}
+                <ChevronDown size={18} />
+              </span>
             </button>
             {isOpen && (
               <div className="tag-group-body">
-                <div className="tag-suggestions">
+                <div className="chip-row">
                   {visibleTags.map(({ tag, count }) => {
                     const active = selected.includes(tag);
-                    return <button type="button" key={tag} className={`tag-option ${active ? 'active' : ''}`} aria-pressed={active} onClick={() => toggle(tag)} data-testid={`${idPrefix}-option-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>
-                      <span>{splitTag(tag).value.replaceAll('-', ' ')}</span><span className="tag-option-meta">{mode === 'filter' ? count : active ? <Check size={12} /> : <Plus size={12} />}</span>
-                    </button>;
+                    return (
+                      <button type="button" key={tag} className={`chip state${active ? ' selected' : ''}`} aria-pressed={active} onClick={() => toggle(tag)} data-testid={`${idPrefix}-option-${testIdFor(tag)}`}>
+                        {active && <Check size={18} />}
+                        <span>{tagValue(tag)}</span>
+                        {isFilter && <span className="chip-meta">{count}</span>}
+                      </button>
+                    );
                   })}
-                  {!groupTags.length && <p className="tag-no-options" data-testid={`${idPrefix}-no-${group}`}>{normalizedSearch ? `No ${group} tags match “${search}”.` : `No ${group} tags in the collection yet.`}</p>}
+                  {!groupTags.length && <p className="tag-no-options" data-testid={`${idPrefix}-no-${group}`}>{normalizedSearch ? `No ${tagGroupLabel(group)} tags match “${search}”.` : `No ${tagGroupLabel(group)} tags yet.`}</p>}
                 </div>
-                {!normalizedSearch && groupTags.length > 5 && (
-                  <button type="button" className="tag-show-more" onClick={() => setShowAll((current) => ({ ...current, [group]: !current[group] }))} data-testid={`${idPrefix}-show-${showAll[group] ? 'less' : 'all'}-${group}`}>
-                    {showAll[group] ? 'Show fewer' : `Show all ${groupTags.length} ${group} tags`}
-                  </button>
+                {!normalizedSearch && groupTags.length > 8 && (
+                  <div>
+                    <button type="button" className="btn btn-text" onClick={() => setShowAll((current) => ({ ...current, [group]: !current[group] }))} data-testid={`${idPrefix}-show-${showAll[group] ? 'less' : 'all'}-${group}`}>
+                      {showAll[group] ? 'Show fewer' : `Show all ${groupTags.length}`}
+                    </button>
+                  </div>
                 )}
-                {mode === 'edit' && (
+                {!isFilter && (
                   <div className="tag-add-row">
-                    <input value={newValues[group]} onChange={(event) => setNewValues((current) => ({ ...current, [group]: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addNew(group); } }} placeholder={`Add a ${group} value`} aria-label={`New ${group} tag`} data-testid={`${idPrefix}-new-${group}`} />
-                    <button type="button" onClick={() => addNew(group)} disabled={!newValues[group].trim() || selected.length >= 12} aria-label={`Add ${group} tag`} data-testid={`${idPrefix}-add-${group}`}><Plus size={15} /></button>
+                    <input value={newValues[group]} onChange={(event) => setNewValues((current) => ({ ...current, [group]: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addNew(group); } }} placeholder={`New ${tagGroupLabel(group)} tag`} aria-label={`New ${tagGroupLabel(group)} tag`} data-testid={`${idPrefix}-new-${group}`} />
+                    <button type="button" className="icon-btn state" onClick={() => addNew(group)} disabled={!newValues[group].trim() || selected.length >= 12} aria-label={`Add ${tagGroupLabel(group)} tag`} data-testid={`${idPrefix}-add-${group}`}><Plus size={20} /></button>
                   </div>
                 )}
               </div>
@@ -164,7 +150,7 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
           </section>
         );
       })}
-      {mode === 'edit' && <p className="field-hint" data-testid={`${idPrefix}-tag-count`}>{selected.length}/12 tags · Values are saved as group:kebab-case.</p>}
+      {!isFilter && <p className="field-hint" data-testid={`${idPrefix}-tag-count`}>{selected.length}/12 tags</p>}
     </div>
   );
 }

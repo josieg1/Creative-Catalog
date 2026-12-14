@@ -1,4 +1,4 @@
-import { and, arrayContains, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, arrayContains, asc, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreateCatalogItemBody,
@@ -20,6 +20,11 @@ import {
 import { catalogItemsTable, db } from "@workspace/db";
 import { mergeCatalogFacets, tagsFromCatalogFacets } from "../lib/catalog-facets";
 import { CatalogInspectError, inspectCatalogLink } from "../lib/catalog-inspector";
+import {
+  findCatalogShelfByLegacyName,
+  getCatalogShelfCategoryNames,
+  groupCatalogCategories,
+} from "../lib/catalog-shelves";
 
 const router: IRouter = Router();
 const inspectionRateWindowMs = 60_000;
@@ -125,8 +130,28 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
   }
 
   const conditions = [];
-  if (parsed.data.category) {
-    conditions.push(eq(catalogItemsTable.category, parsed.data.category));
+  if (parsed.data.shelfId) {
+    let shelfCategoryNames = getCatalogShelfCategoryNames(parsed.data.shelfId, []);
+    if (!shelfCategoryNames) {
+      const storedCategories = await db
+        .selectDistinct({ name: catalogItemsTable.category })
+        .from(catalogItemsTable);
+      shelfCategoryNames = getCatalogShelfCategoryNames(
+        parsed.data.shelfId,
+        storedCategories.map(({ name }) => name),
+      );
+    }
+    if (!shelfCategoryNames) {
+      res.status(400).json({ error: "The selected shelf is not available." });
+      return;
+    }
+    conditions.push(inArray(catalogItemsTable.category, shelfCategoryNames));
+  } else if (parsed.data.category) {
+    const shelf = findCatalogShelfByLegacyName(parsed.data.category);
+    conditions.push(inArray(
+      catalogItemsTable.category,
+      shelf ? [shelf.name, ...shelf.legacyNames] : [parsed.data.category],
+    ));
   }
   if (parsed.data.tags?.length) {
     conditions.push(arrayContains(catalogItemsTable.tags, parsed.data.tags));
@@ -291,7 +316,7 @@ router.delete("/catalog/items/:id", async (req, res): Promise<void> => {
 });
 
 router.get("/catalog/categories", async (_req, res): Promise<void> => {
-  const categories = await db
+  const rows = await db
     .select({
       name: catalogItemsTable.category,
       count: sql<number>`count(*)::int`,
@@ -299,6 +324,7 @@ router.get("/catalog/categories", async (_req, res): Promise<void> => {
     .from(catalogItemsTable)
     .groupBy(catalogItemsTable.category)
     .orderBy(asc(catalogItemsTable.category));
+  const categories = groupCatalogCategories(rows);
   res.json(GetCatalogCategoriesResponse.parse(categories));
 });
 

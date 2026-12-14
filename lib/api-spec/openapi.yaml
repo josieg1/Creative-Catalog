@@ -32,9 +32,17 @@ paths:
       tags: [catalog]
       summary: Browse catalog items
       parameters:
+        - name: shelfId
+          in: query
+          required: false
+          description: Stable shelf identifier returned by GET /catalog/categories
+          schema:
+            type: string
+            pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         - name: category
           in: query
           required: false
+          description: Legacy category-name filter retained for existing saved links
           schema:
             type: string
         - name: search
@@ -558,12 +566,21 @@ components:
           maxLength: 80
     CatalogCategory:
       type: object
-      required: [name, count]
+      required: [id, name, count, legacyNames]
       properties:
+        id:
+          type: string
+          description: Stable identifier; keep this value unchanged when the shelf name changes
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         name:
           type: string
         count:
           type: integer
+        legacyNames:
+          type: array
+          description: Previous shelf labels accepted by legacy links
+          items:
+            type: string
     CatalogTag:
       type: object
       required: [tag, count]

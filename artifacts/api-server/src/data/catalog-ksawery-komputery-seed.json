@@ -1,0 +1,594 @@
+[
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "View Projects",
+    "imageUrl": "https://ksawerykomputery.com/assets/categories/light-installations-poster.jpg?v=1794010197",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations",
+    "title": "Light Installations"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "View Projects",
+    "imageUrl": "https://ksawerykomputery.com/assets/categories/live-visuals-and-stage-design-poster.jpg?v=1794010197",
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design",
+    "title": "Live Visuals & Stage Design"
+  },
+  {
+    "category": "Exhibitions",
+    "contributor": null,
+    "description": "View Projects",
+    "imageUrl": "https://ksawerykomputery.com/assets/categories/exhibitions-poster.jpg?v=1794010204",
+    "sourceUrl": "https://ksawerykomputery.com/exhibitions",
+    "title": "Exhibitions"
+  },
+  {
+    "category": "Collectible Artworks",
+    "contributor": null,
+    "description": "View Projects",
+    "imageUrl": "https://ksawerykomputery.com/assets/categories/collectible-artworks-poster.jpg?v=1794010207",
+    "sourceUrl": "https://ksawerykomputery.com/collectible-artworks",
+    "title": "Collectible Artworks"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "View Projects",
+    "imageUrl": "https://ksawerykomputery.com/assets/categories/motion-design-poster.jpg?v=1794010202",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design",
+    "title": "Motion Design"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "Visit Website",
+    "imageUrl": "https://ksawerykomputery.com/assets/categories/holotrigger-poster.jpg?v=1794010197",
+    "sourceUrl": "https://holotrigger.com",
+    "title": "Holotrigger"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "View Projects",
+    "imageUrl": "https://ksawerykomputery.com/assets/categories/tools-poster.jpg?v=1794010203",
+    "sourceUrl": "https://ksawerykomputery.com/tools",
+    "title": "Generative Tools"
+  },
+  {
+    "category": "Exhibitions",
+    "contributor": null,
+    "description": "Visit Website",
+    "imageUrl": "https://ksawerykomputery.com/assets/categories/avx-festival-poster.jpg?v=1794010198",
+    "sourceUrl": "https://avx.ksawerykomputery.com/",
+    "title": "AVX Festival"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "7.5-meter interactive light installation reinterpreting the traditional totem through generative typography, encoded visual sequences and four cameras responding to visitors in real time.",
+    "imageUrl": null,
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/totem",
+    "title": "TOTEM"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "7-meter-tall interactive outdoor installation with four cameras, exploring how evolving technologies – from webcams to communicators – shape the way we share information today.",
+    "imageUrl": "https://ksawerykomputery.com/works/flux/flux-poster.jpg?v=1794010220",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/flux",
+    "title": "FLUX"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Interactive installation combining 270,000 LED pixels with a generative soundscape responding to visitors’ movements.",
+    "imageUrl": "https://ksawerykomputery.com/works/layers/layers-poster.jpg?v=1794010219",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/layers",
+    "title": "LAYERS"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "23-meter-wide outdoor generative light installation inspired by antennas and radars, translating cosmic noise into patterns of light and sound with 144,000 pixels on custom-built systems.",
+    "imageUrl": "https://ksawerykomputery.com/works/sync/sync-poster.jpg?v=1794010263",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/sync",
+    "title": "SYNC"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "20-meter tunnel of light transforming a narrow passage through real-time generative patterns across 120 LED strips.",
+    "imageUrl": "https://ksawerykomputery.com/works/portal/portal-poster.jpg?v=1794010218",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/portal",
+    "title": "PORTAL"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Work-in-progress AI installation letting visitors converse with their own image and voice through an interactive digital mirror.",
+    "imageUrl": "https://ksawerykomputery.com/works/debug/debug.jpg",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/debug",
+    "title": "DEBUG"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Interactive light installation with 800m of LED strips, generative visuals and sound, exploring how our constant data sharing and the rise of human-like AI may create self-minded digital clones.",
+    "imageUrl": "https://ksawerykomputery.com/works/enter/enter-poster.jpg?v=1794010233",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/enter",
+    "title": "ENTER"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Interactive installation inspired by bioluminescence – where organisms like the Atolla jellyfish emit light as a survival strategy in the ocean’s darkest depths.",
+    "imageUrl": "https://ksawerykomputery.com/works/bios/bios-poster.jpg?v=1794010258",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/bios",
+    "title": "BIOS"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "15-meter-high interactive LED installation merging visitors’ images with others into a living digital sanctuary, reflecting on AI as a mirror of our shared human memory, experience, and collective wisdom.",
+    "imageUrl": "https://ksawerykomputery.com/works/we-are-one/we-are-one-poster.jpg?v=1794010224",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/we-are-one",
+    "title": "We Are One"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "An installation with the Porsche 962C Takefuji from the Banzai Collection – a Group C prototype that raced at the 24 Hours of Le Mans in 1989.",
+    "imageUrl": null,
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/zero-to-one",
+    "title": "ZERO TO ONE"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "8-meter-high LED installation for SUPERPOP Seoul, combining layered generative visuals with sound input and live MIDI controls.",
+    "imageUrl": "https://ksawerykomputery.com/works/superpop-2025/superpop-2025-poster.jpg?v=1794010266",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/superpop-2025",
+    "title": "SUPERPOP 2025"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Interactive installation celebrating Lotus’s racing heritage and electric future through 1,200 meters of LEDs, sound and camera-based interaction.",
+    "imageUrl": "https://ksawerykomputery.com/works/lotus/lotus-poster.jpg?v=1794010231",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/lotus",
+    "title": "LOTUS"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Interactive installation with Max Cooper, transforming anonymous thoughts and visitors’ contributions into a shared visual experience.",
+    "imageUrl": "https://ksawerykomputery.com/works/on-being/on-being-poster.jpg?v=1794010279",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/on-being",
+    "title": "Max Cooper – On Being"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Custom lighting for a Gdańsk café, featuring a sound-reactive wall-to-ceiling installation, LED signage, a lamp and mirror accents.",
+    "imageUrl": "https://ksawerykomputery.com/works/eklerownia/eklerownia-poster.jpg?v=1794010219",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/eklerownia",
+    "title": "Eklerownia"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Light installation of 24 car lamps programmed as a 120-pixel display for a 4:30-minute show, reflecting on the shift from human to synchronised autonomous traffic.",
+    "imageUrl": "https://ksawerykomputery.com/works/data-traffic/data-traffic.jpg",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/data-traffic",
+    "title": "Data Traffic"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Generative LED drawing at Katowice train station, tracing railway routes through moving pixels and shifting station names.",
+    "imageUrl": "https://ksawerykomputery.com/works/loops/loops-poster.jpg?v=1794010258",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/loops",
+    "title": "Loops"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Generative audiovisual installation using cellular automata to explore five systems of the human body through light and sound.",
+    "imageUrl": "https://ksawerykomputery.com/works/cellule-cellular/cellule-cellular-poster.jpg?v=1794010264",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/cellule-cellular",
+    "title": "Cellule & Cellular"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Interactive volumetric artwork using double-sided LED strips and generative code to create imagery in three dimensions.",
+    "imageUrl": "https://ksawerykomputery.com/works/cube/cube-poster.jpg?v=1794010228",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/cube",
+    "title": "CUBE"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Generative art piece simulating magnetic interactions between colors, forming dynamic pixel worlds. Displayed on a 96×96 LED screen with frosted glass for an organic, microscope-like effect.",
+    "imageUrl": "https://ksawerykomputery.com/works/lab/lab-poster.jpg?v=1794010229",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/lab",
+    "title": "LAB"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Interactive installation capturing live camera feed and displaying it on mechanical digit screens, whose electromagnet-driven flips also produce sound.",
+    "imageUrl": "https://ksawerykomputery.com/works/digital-analog-mirror/digital-analog-mirror-poster.jpg?v=1794010214",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/digital-analog-mirror",
+    "title": "Digital/Analog Mirror"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Mechanical display artwork turning generative animations into moving flip-digit compositions, accompanied by the sound of their changing digits.",
+    "imageUrl": "https://ksawerykomputery.com/works/flipdigits-monitor/flipdigits-monitor.png",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/flipdigits-monitor",
+    "title": "Flipdigits Monitor"
+  },
+  {
+    "category": "Light Installations",
+    "contributor": null,
+    "description": "Installation of 24 numerical flip-digit displays driven by algorithms, where mechanical movement generates sound, revealing audio-visual rhythms hidden within noise and patterns in data.",
+    "imageUrl": "https://ksawerykomputery.com/works/samples/samples.png",
+    "sourceUrl": "https://ksawerykomputery.com/light-installations/samples",
+    "title": "Samples"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "Custom visuals for Erykah Badu’s tour, responding live to vocals, music and the energy of each show.",
+    "imageUrl": "https://ksawerykomputery.com/works/erykah-badu-mamas-gun-25-tour/erykah-badu-mamas-gun-25-tour-poster.jpg?v=1794010225",
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design/erykah-badu-mamas-gun-25-tour",
+    "title": "Erykah Badu – Mama's Gun '25 Tour"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "Custom light installation and live visuals coded for Childish Gambino’s listening party on Little Island, New York, celebrating his final album and the upcoming film Bando Stone & The New World.",
+    "imageUrl": "https://ksawerykomputery.com/works/childish-gambino-bando-stone-and-the-new-world/childish-gambino-bando-stone-and-the-new-world-poster.jpg?v=1794010246",
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design/childish-gambino-bando-stone-and-the-new-world",
+    "title": "Childish Gambino – Bando Stone & The New World"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "90-minute audiovisual performance combining live drumming, generative visuals and a large-scale LED installation in a theatrical setting at Wintercircus in Ghent (BE).",
+    "imageUrl": null,
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design/holotrigger-wintercircus-2026",
+    "title": "HOLOTRIGGER @ Wintercircus 2026"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "Techno Night at Wintercircus in Ghent (BE) in November 2026 in the underground of a renovated 19th-century circus building.",
+    "imageUrl": null,
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design/holotrigger-techno-night",
+    "title": "HOLOTRIGGER Techno Night"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "40-minute audiovisual performance at AMEX ON: FLUX at the historic Kant-Garagenpalast in Berlin.",
+    "imageUrl": null,
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design/holotrigger-berlin",
+    "title": "HOLOTRIGGER Berlin"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "90-minute audiovisual performance combining live drumming, generative visuals and a large-scale LED installation in a theatrical setting at Wintercircus in Ghent (BE).",
+    "imageUrl": "https://ksawerykomputery.com/works/holotrigger-wintercircus-2025/holotrigger-poster.jpg?v=1794010277",
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design/holotrigger-wintercircus-2025",
+    "title": "HOLOTRIGGER @ Wintercircus 2025"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "80-minute audiovisual performance combining live drumming, generative visuals and custom LED installation at the historic Victoria Theatre ruins during Biennale Gliwice 2025.",
+    "imageUrl": null,
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design/holotrigger-biennale-gliwice-2025",
+    "title": "HOLOTRIGGER @ Biennale Gliwice 2025"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "An evening of ambient live sessions organized by Ceiling Service at Layer Studios in Seoul (KR) on May 25th, 2025.",
+    "imageUrl": null,
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design/ceiling-service",
+    "title": "Ceiling Service vol. 6"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "Sound-reactive installation and generative visuals for The Voidz’s performance on The Late Show with Stephen Colbert on CBS.",
+    "imageUrl": "https://ksawerykomputery.com/works/julian-casablancas-and-the-voidz/julian-casablancas-and-the-voidz-poster.jpg?v=1794010279",
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design/julian-casablancas-and-the-voidz",
+    "title": "Julian Casablancas & The Voidz"
+  },
+  {
+    "category": "Live Visuals & Stage Design",
+    "contributor": null,
+    "description": "Spontaneous audiovisual jam sessions exploring live improvisation, experimental sounds, generative visuals and different LED setups.",
+    "imageUrl": null,
+    "sourceUrl": "https://ksawerykomputery.com/live-visuals-and-stage-design/holotrigger-jam-sessions",
+    "title": "HOLOTRIGGER Jam Sessions"
+  },
+  {
+    "category": "Exhibitions",
+    "contributor": null,
+    "description": "Solo exhibition at Eterno Gallery in Lisbon (PT), showcasing collectible artworks, interactive installations, generative software and the studio's creative process.",
+    "imageUrl": null,
+    "sourceUrl": "https://ksawerykomputery.com/exhibitions/behind",
+    "title": "BEHIND"
+  },
+  {
+    "category": "Exhibitions",
+    "contributor": null,
+    "description": "Solo exhibition at Heft Gallery, New York, exploring human identity and machine perception through generative portraits and LED devices.",
+    "imageUrl": "https://ksawerykomputery.com/works/interphase/interphase-poster.jpg?v=1794010217",
+    "sourceUrl": "https://ksawerykomputery.com/exhibitions/interphase",
+    "title": "INTERPHASE"
+  },
+  {
+    "category": "Exhibitions",
+    "contributor": null,
+    "description": "Three-day festival at our Gdynia studio, bringing together audiovisual performances, installations, talks and workshops around creative technology.",
+    "imageUrl": "https://ksawerykomputery.com/works/avx-festival-2026/avx-festival-2026-poster.jpg?v=1794010213",
+    "sourceUrl": "https://ksawerykomputery.com/exhibitions/avx-festival-2026",
+    "title": "AVX Festival 2026"
+  },
+  {
+    "category": "Exhibitions",
+    "contributor": null,
+    "description": "Citywide solo exhibition bringing interactive installations, collectible artworks, screenings and live audiovisual performances to unexpected locations across Gliwice.",
+    "imageUrl": "https://ksawerykomputery.com/works/biennale-gliwice/biennale-gliwice.jpg",
+    "sourceUrl": "https://ksawerykomputery.com/exhibitions/biennale-gliwice",
+    "title": "Biennale Gliwice"
+  },
+  {
+    "category": "Exhibitions",
+    "contributor": null,
+    "description": "First solo exhibition at CICA in Vancouver, presenting ten works that showcase the studio’s range, exploring the beauty of pixels and dissolving boundaries between digital and physical realms.",
+    "imageUrl": "https://ksawerykomputery.com/works/rrggbb/rrggbb-poster.jpg?v=1794010241",
+    "sourceUrl": "https://ksawerykomputery.com/exhibitions/rrggbb",
+    "title": "RRGGBB"
+  },
+  {
+    "category": "Exhibitions",
+    "contributor": null,
+    "description": "Solo exhibition at Gdynia Design Days 2015, presenting looped animations across twenty television sets in a shared space.",
+    "imageUrl": "https://ksawerykomputery.com/works/exhibition-of-banners/gdd-exhibition.png",
+    "sourceUrl": "https://ksawerykomputery.com/exhibitions/exhibition-of-banners",
+    "title": "Exhibition of Banners"
+  },
+  {
+    "category": "Exhibitions",
+    "contributor": null,
+    "description": "Non-commercial animations bringing pro-social ideas to advertising displays, city bus screens and large-scale building projections in Gdańsk.",
+    "imageUrl": "https://ksawerykomputery.com/works/public-space/public-space.gif",
+    "sourceUrl": "https://ksawerykomputery.com/exhibitions/public-space",
+    "title": "Public Space"
+  },
+  {
+    "category": "Collectible Artworks",
+    "contributor": null,
+    "description": "Series of 10 light works using frosted glass over LED panels to create a unique 3D-like effect, each driven by generative code producing endlessly evolving colorful animations.",
+    "imageUrl": "https://ksawerykomputery.com/works/banners/banners-poster.jpg?v=1794010244",
+    "sourceUrl": "https://ksawerykomputery.com/collectible-artworks/banners",
+    "title": "BANNERS"
+  },
+  {
+    "category": "Collectible Artworks",
+    "contributor": null,
+    "description": "Generative art piece based on a square root function, iterating through a doubling grid to create new compositions by shaking. Limited to 20 pieces.",
+    "imageUrl": "https://ksawerykomputery.com/works/sqrt/sqrt-poster.jpg?v=1794010251",
+    "sourceUrl": "https://ksawerykomputery.com/collectible-artworks/sqrt",
+    "title": "SQRT"
+  },
+  {
+    "category": "Collectible Artworks",
+    "contributor": null,
+    "description": "Limited series of five phygital artworks exploring time in generative art, each creating a unique composition every minute for a year – 525,600 in total – on a mechanical flip-digit display.",
+    "imageUrl": "https://ksawerykomputery.com/works/ctrl-dat/ctrl-dat-poster.jpg?v=1794010266",
+    "sourceUrl": "https://ksawerykomputery.com/collectible-artworks/ctrl-dat",
+    "title": "CTRL_DAT"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Generative music video transforming Max Cooper’s Ableton project into evolving windows, waveforms and notifications exploring creativity and distraction.",
+    "imageUrl": "https://ksawerykomputery.com/works/max-cooper-obsessive-compulsive-order/obsessive-compulsive-order.png",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/max-cooper-obsessive-compulsive-order",
+    "title": "Max Cooper – Obsessive Compulsive Order"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "HTML-based typographic music video running in-browser across devices, featuring text from Ludwig Wittgenstein’s Tractatus Logico-Philosophicus on the limits of language.",
+    "imageUrl": "https://ksawerykomputery.com/works/max-cooper-symphony-in-acid/symphony-in-acid.png",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/max-cooper-symphony-in-acid",
+    "title": "Max Cooper – Symphony in Acid"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Generative website animating 3D objects triggered by drums. Each playback produces a unique result with random elements, perspectives, and movements guided by algorithmic rules.",
+    "imageUrl": "https://ksawerykomputery.com/works/wh0wh0-bamb00/bamb00.jpg",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/wh0wh0-bamb00",
+    "title": "wh0wh0 – bamb00"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Music video generated in Processing, inspired by the idea of ‘data excavation’ – visualizing personal memories as scrolling timelines of life events, using low-resolution aesthetics.",
+    "imageUrl": "https://ksawerykomputery.com/works/max-cooper-hanging-d/hanging-d.svg",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/max-cooper-hanging-d",
+    "title": "Max Cooper – Hanging D"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Music video coded in Processing to generate minimalistic, pixelated compositions; later recorded with a phone for a post effect.",
+    "imageUrl": "https://ksawerykomputery.com/works/sai-ga-kjzaa/sai-ga.png",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/sai-ga-kjzaa",
+    "title": "Sai Ga – KJZAA#"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Music video generated in Processing, inspired by the vibrant colors and patterns of Uganda.",
+    "imageUrl": "https://ksawerykomputery.com/works/delay-ok-ya-tatu/ya-tatu.svg",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/delay-ok-ya-tatu",
+    "title": "delay_ok – Ya Tatu"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Interactive piece inspired by a trip to Seoul, featuring text about generative art in Korean, shown in the group exhibition Time and Narrative by Paju Typography Institute.",
+    "imageUrl": "https://ksawerykomputery.com/works/generative-seoul/generative-seoul-poster.jpg?v=1794010245",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/generative-seoul",
+    "title": "Generative Seoul"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Music video following a line’s repeated attempts to draw a rose, exploring practice, failure and machine learning.",
+    "imageUrl": "https://ksawerykomputery.com/works/sven-helbig-repetition/sven-helbig-repetition-poster.jpg?v=1794010241",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/sven-helbig-repetition",
+    "title": "Sven Helbig – Repetition"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Music video built around visual feedback loops, created with Jakub Janik for the Gdańsk band Silent Sequences.",
+    "imageUrl": "https://ksawerykomputery.com/works/silent-sequences/silent-sequences.jpg",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/silent-sequences",
+    "title": "Silent Sequences"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Generative animation showcasing our Cellular Automata Tool, pairing evolving algorithmic imagery with sound by Arkadiusz Krupiński.",
+    "imageUrl": "https://ksawerykomputery.com/works/cellular-automata/cellular-automata.png",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/cellular-automata",
+    "title": "Cellular Automata"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Experimental session with Paweł Kreis for Biuro TV, exploring connections between camera imagery, abstraction and sound.",
+    "imageUrl": "https://ksawerykomputery.com/works/biuro-tv/biuro-tv.png",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/biuro-tv",
+    "title": "Residency"
+  },
+  {
+    "category": "Motion Design",
+    "contributor": null,
+    "description": "Music video created in Adobe Illustrator, nominated in the Freedom of Form category at Interference Festival 2018.",
+    "imageUrl": "https://ksawerykomputery.com/works/kciuk-and-the-fingers-diva/diva.gif",
+    "sourceUrl": "https://ksawerykomputery.com/motion-design/kciuk-and-the-fingers-diva",
+    "title": "Puszcza – DIVA"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "Real-time color mapping for camera, video, screen and image sources, with adjustable gradients, noise and tonal levels.",
+    "imageUrl": "https://ksawerykomputery.com/works/gradient-map/gradient-map-poster.jpg?v=1794010212",
+    "sourceUrl": "https://gradientmap.ksawerykomputery.pl",
+    "title": "Gradient Map"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "Real-time dithering for camera, video, screen and image sources, with adjustable palettes, resolution and image settings.",
+    "imageUrl": "https://ksawerykomputery.com/works/dithering/dithering2.gif",
+    "sourceUrl": "https://dithering.ksawerykomputery.pl",
+    "title": "Dithering"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "Generative particle simulation for shaping evolving visual systems through adjustable interaction forces, speed and color groups.",
+    "imageUrl": "https://ksawerykomputery.com/works/lab-tool/lab.gif",
+    "sourceUrl": "https://lab.ksawerykomputery.pl",
+    "title": "LAB"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "Tool converting brightness at selected points in camera feeds or videos into MIDI notes and control signals.",
+    "imageUrl": "https://ksawerykomputery.com/works/video2midi/video2midi-poster.jpg?v=1794010260",
+    "sourceUrl": "https://video2midi.ksawerykomputery.pl",
+    "title": "video2midi"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "Generative piece where visitors interact with text through a live camera feed, using anonymous submissions from the public – share your own thought, then interact with the collective reflections of all contributors.",
+    "imageUrl": "https://ksawerykomputery.com/works/text/text-poster.jpg?v=1794010261",
+    "sourceUrl": "https://text.ksawerykomputery.pl",
+    "title": "Text"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "Tool transforming camera, video, screen and image sources into geometric compositions, with adjustable resolution, colors and shape diversity.",
+    "imageUrl": "https://ksawerykomputery.com/works/shapes/shapes.gif",
+    "sourceUrl": "https://shapes.ksawerykomputery.pl",
+    "title": "Shapes"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "Tool transforming camera feeds and videos into flowing pixel compositions, with adjustable density, dithering, colors and shapes.",
+    "imageUrl": "https://ksawerykomputery.com/works/pixelflow/pixelflow-poster.jpg?v=1794010260",
+    "sourceUrl": "https://pixelflow.ksawerykomputery.pl",
+    "title": "Pixel Flow"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "Cellular automata generator combining selectable rules, color palettes, drawing tools and image input to create evolving animations.",
+    "imageUrl": "https://ksawerykomputery.com/works/ca-generator-js/ca-generator-js-poster.jpg?v=1794010433",
+    "sourceUrl": "https://ca.ksawerykomputery.pl",
+    "title": "Cellular Automata (JS)"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "Typographic experiment combining video and SRT subtitles, using words colored by the footage to form a moving image.",
+    "imageUrl": "https://ksawerykomputery.com/works/srt2video/srt2video.png",
+    "sourceUrl": "https://srt.ksawerykomputery.pl",
+    "title": "srt2video"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "p5.js",
+    "imageUrl": "https://ksawerykomputery.com/works/pixelator/pixelator.gif",
+    "sourceUrl": "https://ksawerykomputery.com/tools/pixelator",
+    "title": "Pixelator"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "processing",
+    "imageUrl": "https://ksawerykomputery.com/works/flipdigits-player/flipdigits-player.svg",
+    "sourceUrl": "https://ksawerykomputery.com/tools/flipdigits-player",
+    "title": "Flipdigits Player"
+  },
+  {
+    "category": "Creative Tools",
+    "contributor": null,
+    "description": "processing",
+    "imageUrl": "https://ksawerykomputery.com/works/ca-generator/cagenerator.png",
+    "sourceUrl": "https://ksawerykomputery.com/tools/ca-generator",
+    "title": "Cellular Automata (PDE)"
+  }
+]

@@ -68,6 +68,8 @@
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
+  --font-display: var(--app-font-display);
+  --font-accent: var(--app-font-accent);
 
   --text-xs: 0.75rem;
   --text-xs--line-height: calc(1 / 0.75);
@@ -147,9 +149,11 @@
   --chart-4: 0 0% 46.7%;
   --chart-5: 0 0% 56.5%;
 
-  --app-font-sans: DM Sans, sans-serif;
-  --app-font-serif: Fraunces, Georgia, serif;
+  --app-font-sans: Roboto Flex, Roboto, system-ui, sans-serif;
+  --app-font-serif: Old Standard TT, Georgia, serif;
   --app-font-mono: IBM Plex Mono, monospace;
+  --app-font-display: Grenze, Georgia, serif;
+  --app-font-accent: Berkshire Swash, Georgia, serif;
   --radius: 0.125rem;
   --spacing: 0.25rem;
 

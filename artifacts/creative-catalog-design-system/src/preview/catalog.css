@@ -111,7 +111,9 @@ button { cursor: pointer; }
 .cc-semantic-swatch code { color: var(--color-muted-foreground); font: 8px var(--app-font-mono); }
 .cc-font-sample { padding: 26px; border: 1px solid var(--color-border); background: var(--color-card); }
 .cc-font-sample > span { color: var(--color-muted-foreground); font-size: 11px; }
-.cc-font-display { margin: 15px 0 8px; font: 500 clamp(32px, 5vw, 56px)/1 var(--app-font-serif); letter-spacing: -.05em; }
+.cc-font-display { margin: 15px 0 8px; font: 600 clamp(36px, 5vw, 60px)/1 var(--app-font-display); letter-spacing: 0; }
+.cc-font-title { margin: 15px 0 8px; font: 400 28px/1.2 var(--app-font-serif); }
+.cc-font-accent { margin: 15px 0 8px; font: 400 44px/1.1 var(--app-font-accent); }
 .cc-font-body { max-width: 740px; margin: 14px 0 9px; font: 16px/1.7 var(--app-font-sans); }
 .cc-font-meta { margin: 17px 0 8px; font: 13px/1.5 var(--app-font-mono); letter-spacing: .06em; }
 .cc-spacing-samples { display: grid; gap: 12px; margin-top: 18px; }

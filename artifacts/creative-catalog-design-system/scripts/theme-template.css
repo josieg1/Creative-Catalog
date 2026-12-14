@@ -68,6 +68,8 @@
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
+  --font-display: var(--app-font-display);
+  --font-accent: var(--app-font-accent);
 
   --text-xs: 0.75rem;
   --text-xs--line-height: calc(1 / 0.75);
@@ -150,6 +152,8 @@
   --app-font-sans: __DS_FONT_SANS__;
   --app-font-serif: __DS_FONT_SERIF__;
   --app-font-mono: __DS_FONT_MONO__;
+  --app-font-display: __DS_FONT_DISPLAY__;
+  --app-font-accent: __DS_FONT_ACCENT__;
   --radius: __DS_RADIUS__;
   --spacing: __DS_SPACING__;
 

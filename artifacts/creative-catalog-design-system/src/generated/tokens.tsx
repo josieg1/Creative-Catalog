@@ -75,17 +75,29 @@ export const tokens = {
   },
   "fontFamily": {
     "sans": [
-      "DM Sans",
+      "Roboto Flex",
+      "Roboto",
+      "system-ui",
       "sans-serif"
     ],
     "serif": [
-      "Fraunces",
+      "Old Standard TT",
       "Georgia",
       "serif"
     ],
     "mono": [
       "IBM Plex Mono",
       "monospace"
+    ],
+    "display": [
+      "Grenze",
+      "Georgia",
+      "serif"
+    ],
+    "accent": [
+      "Berkshire Swash",
+      "Georgia",
+      "serif"
     ]
   },
   "radius": "0.125rem",

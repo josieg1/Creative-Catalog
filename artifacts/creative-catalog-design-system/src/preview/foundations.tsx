@@ -154,15 +154,25 @@ export function ColorsPage() {
 export function FontsPage() {
   return (
     <div className="cc-foundation-stack">
+      <section className="cc-font-sample cc-font-sample--display">
+        <p className="cc-eyebrow">Grenze · display (stand-in for Latin Condensed)</p>
+        <p className="cc-font-display">Print &amp; Paper</p>
+        <span>Page titles and item titles</span>
+      </section>
       <section className="cc-font-sample cc-font-sample--serif">
-        <p className="cc-eyebrow">Fraunces · editorial serif</p>
-        <p className="cc-font-display">Good things worth looking at.</p>
-        <span>Display headings and resource titles</span>
+        <p className="cc-eyebrow">Old Standard TT · book serif (stand-in for De Vinne)</p>
+        <p className="cc-font-title">Vintage Italian Graphics</p>
+        <span>Resource titles under thumbnails and section headings</span>
+      </section>
+      <section className="cc-font-sample cc-font-sample--accent">
+        <p className="cc-eyebrow">Berkshire Swash · accent (stand-in for Regina-Kursiv)</p>
+        <p className="cc-font-accent">Margin Notes</p>
+        <span>The wordmark only; never for reading text</span>
       </section>
       <section className="cc-font-sample cc-font-sample--sans">
-        <p className="cc-eyebrow">DM Sans · interface sans</p>
+        <p className="cc-eyebrow">Roboto Flex · interface sans</p>
         <p className="cc-font-body">A growing index of visual archives, printed matter, and rabbit holes — gathered by people who like to look a little closer.</p>
-        <span>Body copy, controls, and supporting descriptions</span>
+        <span>Body copy, controls, filters, metadata lines and forms</span>
       </section>
       <section className="cc-font-sample cc-font-sample--mono">
         <p className="cc-eyebrow">IBM Plex Mono · metadata</p>
@@ -171,7 +181,8 @@ export function FontsPage() {
       </section>
       <Guidelines items={[
         { kind: 'do', text: 'Keep mono labels small and use them for metadata, not long reading.' },
-        { kind: 'do', text: 'Use serif display type to establish an editorial hierarchy, then return to sans for utility.' },
+        { kind: 'do', text: 'Use the Victorian display faces for titles only, then return to sans for anything small or functional.' },
+        { kind: 'dont', text: 'Set filters, counts, forms or long text in the display or accent faces.' },
       ]} />
     </div>
   );

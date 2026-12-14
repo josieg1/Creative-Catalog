@@ -159,6 +159,12 @@ function buildCss(tokens) {
   replacements.__DS_FONT_MONO__ = toFontStack(
     resolveValue(tokens.typography.fontFamily.mono, tokens),
   );
+  replacements.__DS_FONT_DISPLAY__ = toFontStack(
+    resolveValue(tokens.typography.fontFamily.display, tokens),
+  );
+  replacements.__DS_FONT_ACCENT__ = toFontStack(
+    resolveValue(tokens.typography.fontFamily.accent, tokens),
+  );
   replacements.__DS_RADIUS__ = resolveValue(tokens.radius.base, tokens);
   replacements.__DS_SPACING__ = resolveValue(tokens.spacing.base, tokens);
 
@@ -185,6 +191,8 @@ function buildTs(tokens) {
       sans: resolveValue(tokens.typography.fontFamily.sans, tokens),
       serif: resolveValue(tokens.typography.fontFamily.serif, tokens),
       mono: resolveValue(tokens.typography.fontFamily.mono, tokens),
+      display: resolveValue(tokens.typography.fontFamily.display, tokens),
+      accent: resolveValue(tokens.typography.fontFamily.accent, tokens),
     },
     radius: resolveValue(tokens.radius.base, tokens),
     spacing: resolveValue(tokens.spacing.base, tokens),

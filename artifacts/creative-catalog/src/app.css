@@ -44,11 +44,13 @@
 
   --md-ease: cubic-bezier(0.2, 0, 0, 1);
   --md-font: 'Red Hat Display', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* Victorian display faces (design system tokens). Free stand-ins:
-     Grenze for Latin Condensed, Old Standard TT for De Vinne, Berkshire Swash for Regina-Kursiv. */
-  --font-display: 'Grenze', Georgia, serif;
-  --font-title: 'Old Standard TT', Georgia, serif;
-  --font-accent: 'Berkshire Swash', Georgia, serif;
+  /* Redaction (MCKL) grades: clean for small reading, more degraded for display and texture. */
+  --font-display: 'Redaction 20', Georgia, serif;
+  --font-title: 'Redaction', Georgia, serif;
+  --font-heading: 'Redaction 10', Georgia, serif;
+  --font-accent: 'Redaction 70', Georgia, serif;
+  --font-state: 'Redaction 50', Georgia, serif;
+  --font-texture: 'Redaction 35', Georgia, serif;
 
   --app-bar-height: 64px;
   --pane-width: 288px;
@@ -478,9 +480,11 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .found-image-thumb { width: 96px; height: 96px; border-radius: var(--md-shape-s); overflow: hidden; background: var(--md-surface-container-high); }
 .found-image-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* ---------- Display typography (titles only; interface text stays sans) ---------- */
-.brand-name { font-family: var(--font-accent); font-size: 24px; line-height: 28px; font-weight: 400; letter-spacing: 0; }
-.results-title, .detail-title, .form-intro h1, .capture-title, .state-panel h1, .state-panel h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
+/* ---------- Display typography: Redaction for titles only; interface text stays Red Hat Display ---------- */
+.brand-name { font-family: var(--font-accent); font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: 0; }
+.results-title, .detail-title, .form-intro h1, .capture-title { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
+.state-panel h1, .state-panel h2 { font-family: var(--font-state); font-weight: 700; letter-spacing: 0; }
+.tile-fallback { font-family: var(--font-texture); font-weight: 700; font-size: 16px; line-height: 20px; color: var(--md-on-surface-variant); }
 .results-title { font-size: 34px; line-height: 40px; }
 .detail-title { font-size: 48px; line-height: 52px; }
 .form-intro h1 { font-size: 40px; line-height: 44px; }
@@ -490,7 +494,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .tile-title { font-size: 15px; line-height: 20px; }
 .card-title { font-size: 17px; line-height: 23px; }
 .list-headline { font-size: 17px; }
-.detail-section h2, .form-surface > h2, .metadata-review h3 { font-family: var(--font-title); font-weight: 700; letter-spacing: 0; }
+.detail-section h2, .form-surface > h2, .metadata-review h3 { font-family: var(--font-heading); font-weight: 700; letter-spacing: 0; }
 @media (max-width: 839px) {
   .results-title { font-size: 28px; line-height: 32px; }
   .detail-title { font-size: 34px; line-height: 38px; }

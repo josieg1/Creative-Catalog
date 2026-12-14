@@ -80,7 +80,7 @@ export const tokens = {
       "sans-serif"
     ],
     "serif": [
-      "Old Standard TT",
+      "Redaction",
       "Georgia",
       "serif"
     ],
@@ -89,12 +89,12 @@ export const tokens = {
       "monospace"
     ],
     "display": [
-      "Grenze",
+      "Redaction 20",
       "Georgia",
       "serif"
     ],
     "accent": [
-      "Berkshire Swash",
+      "Redaction 70",
       "Georgia",
       "serif"
     ]

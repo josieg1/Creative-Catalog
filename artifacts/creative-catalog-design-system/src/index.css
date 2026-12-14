@@ -150,10 +150,10 @@
   --chart-5: 0 0% 56.5%;
 
   --app-font-sans: Red Hat Display, system-ui, sans-serif;
-  --app-font-serif: Old Standard TT, Georgia, serif;
+  --app-font-serif: Redaction, Georgia, serif;
   --app-font-mono: IBM Plex Mono, monospace;
-  --app-font-display: Grenze, Georgia, serif;
-  --app-font-accent: Berkshire Swash, Georgia, serif;
+  --app-font-display: Redaction 20, Georgia, serif;
+  --app-font-accent: Redaction 70, Georgia, serif;
   --radius: 0.125rem;
   --spacing: 0.25rem;
 

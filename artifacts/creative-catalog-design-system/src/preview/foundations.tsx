@@ -155,19 +155,19 @@ export function FontsPage() {
   return (
     <div className="cc-foundation-stack">
       <section className="cc-font-sample cc-font-sample--display">
-        <p className="cc-eyebrow">Grenze · display (stand-in for Latin Condensed)</p>
+        <p className="cc-eyebrow">Redaction 20 · headlines</p>
         <p className="cc-font-display">Print &amp; Paper</p>
-        <span>Page titles and item titles</span>
+        <span>Page, item, form and dialog titles, set bold</span>
       </section>
       <section className="cc-font-sample cc-font-sample--serif">
-        <p className="cc-eyebrow">Old Standard TT · book serif (stand-in for De Vinne)</p>
+        <p className="cc-eyebrow">Redaction · listing titles</p>
         <p className="cc-font-title">Vintage Italian Graphics</p>
-        <span>Resource titles under thumbnails and section headings</span>
+        <span>Bold titles under thumbnails; Redaction 10 for section headings</span>
       </section>
       <section className="cc-font-sample cc-font-sample--accent">
-        <p className="cc-eyebrow">Berkshire Swash · accent (stand-in for Regina-Kursiv)</p>
+        <p className="cc-eyebrow">Redaction 70 · wordmark</p>
         <p className="cc-font-accent">Margin Notes</p>
-        <span>The wordmark only; never for reading text</span>
+        <span>The wordmark only. Redaction 50 and 35 add texture to empty states and image-less tiles; never use the degraded grades for reading text</span>
       </section>
       <section className="cc-font-sample cc-font-sample--sans">
         <p className="cc-eyebrow">Red Hat Display · body and interface sans</p>
@@ -181,8 +181,8 @@ export function FontsPage() {
       </section>
       <Guidelines items={[
         { kind: 'do', text: 'Keep mono labels small and use them for metadata, not long reading.' },
-        { kind: 'do', text: 'Use the Victorian display faces for titles only, then return to sans for anything small or functional.' },
-        { kind: 'dont', text: 'Set filters, counts, forms or long text in the display or accent faces.' },
+        { kind: 'do', text: 'Use cleaner Redaction grades as text gets smaller; save the degraded grades for large or decorative moments.' },
+        { kind: 'dont', text: 'Set filters, counts, forms or long text in Redaction; they stay in Red Hat Display.' },
       ]} />
     </div>
   );

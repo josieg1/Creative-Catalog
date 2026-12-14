@@ -5,7 +5,7 @@
 - **Source:** `artifacts/creative-catalog` in this workspace; extracted 2026-12-13.
 - **Product:** Margin Notes / Creative Catalog, a shared index of visual archives, printed matter, and collected references.
 - **Source files:** `src/index.css`, `src/App.tsx`, catalog/item/contribute pages, and the components cited by each family below.
-- **Runtime:** React + TypeScript + Vite; CSS custom properties in `src/index.css`; Tailwind 4 utility layer; Wouter routing; Lucide React icons; Radix Dialog for the capture overlay. Google Fonts loads Redaction 20 and Redaction 70 plus Red Hat Display, Red Hat Text, and Red Hat Mono.
+- **Runtime:** React + TypeScript + Vite; CSS custom properties in `src/index.css`; Tailwind 4 utility layer; Wouter routing; Pixel icons (Streamline Pixel, CC BY 4.0, plus original glyphs); Radix Dialog for the capture overlay. Google Fonts loads Redaction 20 and Redaction 70 plus Red Hat Display, Red Hat Text, and Red Hat Mono.
 - **Logo:** No standalone logo asset was supplied. The source's header uses the “Margin Notes” wordmark and a Lucide `BookOpen` mark; the preview reuses that treatment. The existing favicon is not a logo.
 - **Usage notes:** Source CSS and component structures document an editorial hierarchy: Redaction 20 headlines and a Redaction 70 wordmark, Red Hat Display titles and interface, Red Hat Text reading copy, Red Hat Mono small metadata, warm paper surfaces, deep green actions, sparing rust emphasis, image-first cards, fine borders, and near-square corners. Catalog categories are primary shelves; tags refine across shelves. The source has no separate design-guidelines document.
 - **Current visual direction:** The user later chose strict grayscale for the design system. Its light canvas is white, its dark canvas is black, and its semantic roles, illustrations, and tag markers use grayscale only; source imagery remains in color.
@@ -30,6 +30,7 @@ The inventory includes reusable primitives and catalog-specific compositions fou
 | 11 | Link capture and review | [link-capture](components/link-capture.md) | Dialog, Text field, Tags, metadata facets, feedback | `components/catalog-capture-dialog.tsx:164-279`; inspect → review → save | 3 | implemented |
 | 12 | Feedback and loading states | [feedback-states](components/feedback-states.md) | Button, semantic status roles | `pages/catalog.tsx:82-90, 218-231`; `pages/contribute.tsx:81, 117-120` | 4 | implemented |
 | 13 | Pagination | [pagination](components/pagination.md) | Button, navigation landmark | `pages/catalog.tsx:250-260` | 4 | implemented |
+| 14 | Pixel icons | [pixel-icon](components/pixel-icon.md) | `@iconify-json/streamline-pixel` (dev, generator only); CC BY 4.0 credit | Every catalog icon: search, layout toggle, filters, actions, dialogs, pagination, feedback | 5 | implemented |
 
 ### Chunk gates
 
@@ -37,5 +38,6 @@ The inventory includes reusable primitives and catalog-specific compositions fou
 2. **Discovery and contribution (implemented):** Resource details, Contribution form.
 3. **Editing and capture (implemented):** Structured metadata editor, Resource editing form, Dialog, Link capture and review.
 4. **Status and navigation (implemented):** Feedback and loading states, Pagination.
+5. **Iconography (implemented):** Pixel icons, replacing Lucide line icons.
 
 The pilot was approved before later chunks were built. The component stories use local examples only; persistence, API hooks, and catalog data remain owned by the existing application.

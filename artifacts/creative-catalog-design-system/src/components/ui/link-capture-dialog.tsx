@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookmarkPlus, LoaderCircle } from 'lucide-react';
+import { PixelIcon } from './pixel-icon';
 import { Button } from './button';
 import { Input } from './input';
 import {
@@ -84,7 +84,7 @@ export function LinkCaptureDialog({ open, onOpenChange, onSave, initialStage = '
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="cc-capture-dialog">
         <DialogHeader>
-          <span className="cc-dialog-kicker"><BookmarkPlus size={14} /> A new find for the shelves</span>
+          <span className="cc-dialog-kicker"><PixelIcon name="bookmark" /> A new find for the shelves</span>
           <DialogTitle>{saved ? 'It’s on the shelves.' : stage === 'review' ? 'Give it a closer look.' : 'What have you found?'}</DialogTitle>
           <DialogDescription>
             {stage === 'review'
@@ -109,15 +109,15 @@ export function LinkCaptureDialog({ open, onOpenChange, onSave, initialStage = '
               <div className="cc-capture-progress" role="status" aria-live="polite">
                 <span className="cc-capture-skeleton cc-capture-skeleton--wide" />
                 <span className="cc-capture-skeleton" />
-                <span><LoaderCircle size={14} /> Looking closely at the source…</span>
+                <span><PixelIcon name="loading" /> Looking closely at the source…</span>
               </div>
             )}
             <DialogFooter>
               <button className="cc-inline-link" type="button" onClick={() => { setStage('review'); setDraft(exampleDraft); }}>
-                Enter details by hand <ArrowUpRight size={13} />
+                Enter details by hand <PixelIcon name="arrowUpRight" />
               </button>
               <Button type="submit" disabled={inspecting}>
-                <span>{inspecting ? 'Reading the page…' : 'Find its details'}</span> <ArrowRight size={14} />
+                <span>{inspecting ? 'Reading the page…' : 'Find its details'}</span> <PixelIcon name="arrowRight" />
               </Button>
             </DialogFooter>
           </form>
@@ -152,9 +152,9 @@ export function LinkCaptureDialog({ open, onOpenChange, onSave, initialStage = '
             {error && <p className="cc-form-error" role="alert">{error}</p>}
             <DialogFooter>
               <button className="cc-inline-link" type="button" onClick={() => { setStage('url'); setError(''); }}>
-                <ArrowLeft size={13} /> Use another link
+                <PixelIcon name="arrowLeft" /> Use another link
               </button>
-              <Button type="submit">Add this find <ArrowUpRight size={14} /></Button>
+              <Button type="submit">Add this find <PixelIcon name="arrowUpRight" /></Button>
             </DialogFooter>
           </form>
         )}

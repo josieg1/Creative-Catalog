@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search } from 'lucide-react';
+import { PixelIcon } from '../../components/ui/pixel-icon';
 import { Input } from '../../components/ui/input';
 import { Guidelines } from '../parts';
 
@@ -27,7 +27,7 @@ export function TextFieldDemo() {
       <section className="cc-demo-panel">
         <p className="cc-eyebrow">Search field</p>
         <label className="cc-search-box cc-search-box--demo">
-          <Search size={16} aria-hidden="true" />
+          <PixelIcon name="search" />
           <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Find an archive, object, or idea…" aria-label="Search example" />
         </label>
         <p className="cc-field-hint">{search ? `Searching for “${search}”` : 'Type to see the field stay controlled and responsive.'}</p>

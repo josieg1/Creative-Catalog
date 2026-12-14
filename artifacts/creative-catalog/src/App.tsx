@@ -7,7 +7,7 @@ import NotFound from '@/pages/not-found';
 import CatalogPage from '@/pages/catalog';
 import ItemPage from '@/pages/item';
 import ContributePage from '@/pages/contribute';
-import { Plus } from 'lucide-react';
+import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { AppBar } from '@/components/app-bar';
 import CatalogCaptureDialog from '@/components/catalog-capture-dialog';
@@ -23,7 +23,7 @@ function AddFab() {
   return (
     <>
       <button type="button" className="fab state" onClick={() => setCaptureOpen(true)} data-testid="button-add-to-shelves" aria-label="Add to the catalog">
-        <Plus size={24} /><span className="fab-label">Add</span>
+        <PixelIcon name="plus" /><span className="fab-label">Add</span>
       </button>
       <CatalogCaptureDialog open={captureOpen} onOpenChange={setCaptureOpen} />
     </>

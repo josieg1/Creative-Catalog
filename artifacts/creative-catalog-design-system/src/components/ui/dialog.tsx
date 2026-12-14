@@ -1,6 +1,6 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { X } from 'lucide-react';
+import { PixelIcon } from './pixel-icon';
 
 const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
@@ -28,7 +28,7 @@ const DialogContent = React.forwardRef<
     >
       {children}
       <DialogPrimitive.Close className="cc-dialog-close" aria-label="Close dialog">
-        <X size={16} />
+        <PixelIcon name="close" />
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>

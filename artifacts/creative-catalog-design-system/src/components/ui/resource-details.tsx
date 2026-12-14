@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowUpRight, ExternalLink, Pencil, Trash2 } from 'lucide-react';
+import { PixelIcon } from './pixel-icon';
 import { Button } from './button';
 import { TagList } from './catalog-tags';
 
@@ -28,7 +28,7 @@ export function ResourceDetails({ item, onBack, onEdit, onRemove }: Props) {
   return (
     <article className="cc-resource-detail">
       <button type="button" className="cc-back-link" onClick={onBack}>
-        <ArrowLeft size={14} /> All shelves
+        <PixelIcon name="arrowLeft" /> All shelves
       </button>
       <div className="cc-detail-grid">
         <div className="cc-detail-art">
@@ -61,14 +61,14 @@ export function ResourceDetails({ item, onBack, onEdit, onRemove }: Props) {
             </section>
           )}
           <div className="cc-detail-actions">
-            <Button asChild><a href={item.sourceUrl} target="_blank" rel="noreferrer">Visit the archive <ExternalLink size={14} /></a></Button>
-            {onEdit && <Button variant="secondary" onClick={onEdit}><Pencil size={14} /> Edit entry</Button>}
-            {onRemove && <Button variant="destructive" onClick={onRemove}><Trash2 size={14} /> Remove</Button>}
+            <Button asChild><a href={item.sourceUrl} target="_blank" rel="noreferrer">Visit the archive <PixelIcon name="arrowUpRight" /></a></Button>
+            {onEdit && <Button variant="secondary" onClick={onEdit}><PixelIcon name="edit" /> Edit entry</Button>}
+            {onRemove && <Button variant="destructive" onClick={onRemove}><PixelIcon name="bin" /> Remove</Button>}
           </div>
           <dl className="cc-detail-facts">
             <div><dt>Contributor</dt><dd>{item.contributor || 'A friend of the library'}</dd></div>
             {item.createdAt && <div><dt>Added to shelves</dt><dd>{item.createdAt}</dd></div>}
-            <div><dt>Original link</dt><dd><a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.sourceUrl} <ArrowUpRight size={13} /></a></dd></div>
+            <div><dt>Original link</dt><dd><a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.sourceUrl} <PixelIcon name="arrowUpRight" /></a></dd></div>
           </dl>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, CloudOff, ExternalLink, Images, LayoutGrid, List, Plus, RotateCw, SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import {
   getGetCatalogItemsQueryKey,
   useGetCatalogCategories,
@@ -254,7 +254,7 @@ export default function CatalogPage() {
         <aside className={`filter-pane${paneOpen ? ' open' : ''}`} aria-label="Filter collection" id="filter-pane">
           <div className="pane-header">
             <h2 className="t-title-l">Filters</h2>
-            <button type="button" className="icon-btn state" onClick={() => setPaneOpen(false)} aria-label="Close filters"><X size={22} /></button>
+            <button type="button" className="icon-btn state" onClick={() => setPaneOpen(false)} aria-label="Close filters"><PixelIcon name="close" /></button>
           </div>
           <h2 className="pane-heading">Categories</h2>
           <nav className="nav-list" data-testid="category-shelf-strip" aria-label="Categories">
@@ -272,7 +272,7 @@ export default function CatalogPage() {
                       <span>{group.name}</span><span className="nav-count">{group.count}</span>
                     </button>
                     <button type="button" className="icon-btn state nav-expand" aria-expanded={expanded} aria-controls={`group-${group.id}`} aria-label={`${expanded ? 'Hide' : 'Show'} shelves in ${group.name}`} onClick={() => toggleGroup(group.id)} data-testid={`toggle-group-${group.id}`}>
-                      <ChevronDown size={20} />
+                      <PixelIcon name="chevronDown" />
                     </button>
                   </div>
                   {expanded && (
@@ -298,6 +298,10 @@ export default function CatalogPage() {
               </p>
             ) : <TagPicker selected={selectedTags} suggestions={tagsQuery.data ?? []} onChange={(tags) => applyFilters({ selectedTags: tags })} idPrefix="filter" mode="filter" />}
           </div>
+          <p className="pane-credit">
+            Icons by <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noreferrer">Streamline</a>,{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+          </p>
         </aside>
 
         <main className="browse-main">
@@ -311,17 +315,17 @@ export default function CatalogPage() {
             </div>
             <div className="results-actions">
               <button type="button" className="btn btn-outlined filters-toggle" onClick={() => setPaneOpen(true)} aria-controls="filter-pane" aria-expanded={paneOpen} data-testid="button-open-filters">
-                <SlidersHorizontal size={18} /> Filters {filterCount > 0 && <span className="badge">{filterCount}</span>}
+                <PixelIcon name="sliders" /> Filters {filterCount > 0 && <span className="badge">{filterCount}</span>}
               </button>
               <div className="segmented" role="group" aria-label="Layout">
                 <button type="button" className="state" aria-pressed={view === 'images'} onClick={() => changeView('images')} data-testid="button-view-images">
-                  {view === 'images' ? <Check size={18} /> : <Images size={18} />}<span className="seg-label">Images</span>
+                  {view === 'images' ? <PixelIcon name="check" /> : <PixelIcon name="image" />}<span className="seg-label">Images</span>
                 </button>
                 <button type="button" className="state" aria-pressed={view === 'grid'} onClick={() => changeView('grid')} data-testid="button-view-grid">
-                  {view === 'grid' ? <Check size={18} /> : <LayoutGrid size={18} />}<span className="seg-label">Grid</span>
+                  {view === 'grid' ? <PixelIcon name="check" /> : <PixelIcon name="grid" />}<span className="seg-label">Grid</span>
                 </button>
                 <button type="button" className="state" aria-pressed={view === 'list'} onClick={() => changeView('list')} data-testid="button-view-list">
-                  {view === 'list' ? <Check size={18} /> : <List size={18} />}<span className="seg-label">List</span>
+                  {view === 'list' ? <PixelIcon name="check" /> : <PixelIcon name="list" />}<span className="seg-label">List</span>
                 </button>
               </div>
             </div>
@@ -331,17 +335,17 @@ export default function CatalogPage() {
             <div className="active-filters" aria-label="Active filters">
               {search.trim() && (
                 <button type="button" className="chip chip-input state" onClick={() => applyFilters({ search: '' })} aria-label={`Remove search ${search.trim()}`} data-testid="chip-search">
-                  <span>“{search.trim()}”</span><X size={16} />
+                  <span>“{search.trim()}”</span><PixelIcon name="close" />
                 </button>
               )}
               {hasShelf && (
                 <button type="button" className="chip chip-input state" onClick={() => applyFilters({ selectedShelfId: '', legacyCategory: '', selectedGroupId: '' })} aria-label={`Remove ${selectedShelfName || selectedGroup?.name}`} data-testid="chip-category">
-                  <span>{selectedShelfName || selectedGroup?.name}</span><X size={16} />
+                  <span>{selectedShelfName || selectedGroup?.name}</span><PixelIcon name="close" />
                 </button>
               )}
               {selectedTags.map((tag) => (
                 <button type="button" key={tag} className="chip chip-input state" onClick={() => applyFilters({ selectedTags: selectedTags.filter((item) => item !== tag) })} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`filter-remove-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>
-                  <span>{prettyTag(tag)}</span><X size={16} />
+                  <span>{prettyTag(tag)}</span><PixelIcon name="close" />
                 </button>
               ))}
               <button type="button" className="btn btn-text" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedGroupId: '', selectedTags: [] })} data-testid="filter-clear-tags">Clear all</button>
@@ -350,19 +354,19 @@ export default function CatalogPage() {
 
           {itemsQuery.isLoading ? <LoadingGrid view={view} /> : itemsQuery.isError ? (
             <div className="state-panel error" role="alert">
-              <CloudOff size={32} className="state-icon" />
+              <PixelIcon name="cloudOff" size={42} className="state-icon" />
               <h2 className="t-title-l">Couldn’t load the catalog</h2>
               <p>Check your connection and try again.</p>
-              <button className="btn" onClick={() => itemsQuery.refetch()} data-testid="button-retry"><RotateCw size={18} /> Try again</button>
+              <button className="btn" onClick={() => itemsQuery.refetch()} data-testid="button-retry"><PixelIcon name="refresh" /> Try again</button>
             </div>
           ) : items.length === 0 ? (
             <div className="state-panel">
-              <SearchX size={32} className="state-icon" />
+              <PixelIcon name="searchRemove" size={42} className="state-icon" />
               <h2 className="t-title-l">{hasFilters ? 'No matches' : 'Nothing here yet'}</h2>
               <p>{hasFilters ? 'Try a different search, category, or tag combination.' : 'Be the first to add a find to the collection.'}</p>
               <div className="state-actions">
                 {hasFilters && <button className="btn btn-tonal" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedGroupId: '', selectedTags: [] })} data-testid="button-clear-filters">Clear filters</button>}
-                {!isStaticSite && !hasFilters && <Link className="btn" href="/contribute" data-testid="link-first-contribution"><Plus size={18} /> Add an archive</Link>}
+                {!isStaticSite && !hasFilters && <Link className="btn" href="/contribute" data-testid="link-first-contribution"><PixelIcon name="plus" /> Add an archive</Link>}
               </div>
             </div>
           ) : view === 'images' ? (
@@ -405,7 +409,7 @@ export default function CatalogPage() {
                   </Link>
                   <div className="list-trailing">
                     <div className="list-tags"><TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} limit={2} /></div>
-                    <a href={item.sourceUrl} className="icon-btn state" target="_blank" rel="noreferrer" aria-label={`Open ${item.title} in a new tab`} data-testid={`link-source-${item.id}`}><ExternalLink size={20} /></a>
+                    <a href={item.sourceUrl} className="icon-btn state" target="_blank" rel="noreferrer" aria-label={`Open ${item.title} in a new tab`} data-testid={`link-source-${item.id}`}><PixelIcon name="arrowUpRight" /></a>
                   </div>
                 </div>
               ))}
@@ -415,11 +419,11 @@ export default function CatalogPage() {
           {!itemsQuery.isLoading && !itemsQuery.isError && visibleItems.length > 0 && (page > 0 || hasNextPage) && (
             <nav className="pagination" aria-label="Catalog pages">
               <button className="btn btn-outlined" type="button" onClick={() => goToPage(page - 1)} disabled={page === 0} data-testid="button-previous-page">
-                <ChevronLeft size={18} /> Previous
+                <PixelIcon name="chevronLeft" /> Previous
               </button>
               <span className="pagination-label t-label-l" aria-live="polite">Page {page + 1}</span>
               <button className="btn btn-outlined" type="button" onClick={() => goToPage(page + 1)} disabled={!hasNextPage} data-testid="button-next-page">
-                Next <ChevronRight size={18} />
+                Next <PixelIcon name="chevronRight" />
               </button>
             </nav>
           )}

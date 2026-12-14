@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Monitor, Moon, Search, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun } from 'lucide-react';
+import { PixelIcon } from '../components/ui/pixel-icon';
 import {
   ALL_ENTRIES,
   DESIGN_SYSTEM,
@@ -126,14 +127,14 @@ export function DesignSystemBrowser() {
     <div className="cc-browser">
       <aside className="cc-sidebar">
         <div className="cc-sidebar-brand">
-          <span className="cc-brand-mark"><BookOpen size={17} strokeWidth={1.6} /></span>
+          <span className="cc-brand-mark"><PixelIcon name="book" /></span>
           <div>
             <p className="cc-brand-wordmark">Margin Notes</p>
             <p className="cc-brand-subtitle">Design system</p>
           </div>
         </div>
         <label className="cc-sidebar-search">
-          <Search size={15} aria-hidden="true" />
+          <PixelIcon name="search" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}

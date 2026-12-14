@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookmarkPlus } from 'lucide-react';
+import { PixelIcon } from '../../components/ui/pixel-icon';
 import { Button } from '../../components/ui/button';
 import { LinkCaptureDialog } from '../../components/ui/link-capture-dialog';
 import { Guidelines } from '../parts';
@@ -13,7 +13,7 @@ export function LinkCaptureDemo() {
         <p className="cc-eyebrow">Inspect, review, then save</p>
         <p className="cc-body-copy">The dialog stays closed until opened. Use the example URL, review the suggested values, then confirm the entry.</p>
         <div className="cc-demo-row">
-          <Button onClick={() => setOpen(true)}><BookmarkPlus size={15} /> Add to the shelves</Button>
+          <Button onClick={() => setOpen(true)}><PixelIcon name="bookmark" /> Add to the shelves</Button>
         </div>
         {message && <p className="cc-field-hint" role="status">{message}</p>}
       </section>

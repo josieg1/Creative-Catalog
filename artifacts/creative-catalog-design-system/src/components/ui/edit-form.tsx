@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Save } from 'lucide-react';
+import { PixelIcon } from './pixel-icon';
 import { Button } from './button';
 import { Input } from './input';
 import { TagPicker } from './catalog-tags';
@@ -78,8 +78,8 @@ export function EditResourceForm({
       </div>
       {errorText && <p className="cc-form-error" role="alert">{errorText}</p>}
       <div className="cc-form-actions">
-        <Button type="submit" disabled={saving}><Save size={14} /> {saving ? 'Saving…' : 'Save changes'}</Button>
-        <a className="cc-resource-link" href={values.sourceUrl} target="_blank" rel="noreferrer">Open archive <ArrowUpRight size={13} /></a>
+        <Button type="submit" disabled={saving}><PixelIcon name="save" /> {saving ? 'Saving…' : 'Save changes'}</Button>
+        <a className="cc-resource-link" href={values.sourceUrl} target="_blank" rel="noreferrer">Open archive <PixelIcon name="arrowUpRight" /></a>
       </div>
     </form>
   );

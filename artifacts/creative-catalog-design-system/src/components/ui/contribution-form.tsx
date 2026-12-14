@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, BookmarkPlus, Check } from 'lucide-react';
+import { PixelIcon } from './pixel-icon';
 import { Button } from './button';
 import { Input } from './input';
 import { TagPicker } from './catalog-tags';
@@ -93,13 +93,13 @@ export function ContributionForm({
           </div>
         </div>
         {errorText && <p className="cc-form-error" role="alert">{errorText}</p>}
-        {successText && <p className="cc-form-success" role="status"><Check size={15} /> {successText}</p>}
+        {successText && <p className="cc-form-success" role="status"><PixelIcon name="check" /> {successText}</p>}
         <Button type="submit" disabled={submitting}>
-          {submitting ? 'Adding to the shelves…' : 'Add to the collection'} <ArrowUpRight size={14} />
+          {submitting ? 'Adding to the shelves…' : 'Add to the collection'} <PixelIcon name="arrowUpRight" />
         </Button>
       </form>
       <aside className="cc-contribution-aside">
-        <BookmarkPlus size={21} color="var(--color-accent)" strokeWidth={1.5} />
+        <PixelIcon name="bookmark" color="var(--color-accent)" />
         <h3>Good shelves are shared.</h3>
         <p>This is a library assembled by curious people. Leave a little context, choose the closest category, and let the archive speak for itself.</p>
         <ul>

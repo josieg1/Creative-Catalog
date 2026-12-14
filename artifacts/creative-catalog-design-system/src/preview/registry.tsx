@@ -23,6 +23,7 @@ const EditFormDemo = lazyPage(() => import('./demos/edit-form').then(({ EditForm
 const DialogDemo = lazyPage(() => import('./demos/dialog').then(({ DialogDemo }) => DialogDemo));
 const LinkCaptureDemo = lazyPage(() => import('./demos/link-capture').then(({ LinkCaptureDemo }) => LinkCaptureDemo));
 const FeedbackStatesDemo = lazyPage(() => import('./demos/feedback-states').then(({ FeedbackStatesDemo }) => FeedbackStatesDemo));
+const PixelIconDemo = lazyPage(() => import('./demos/pixel-icon').then(({ PixelIconDemo }) => PixelIconDemo));
 const PaginationDemo = lazyPage(() => import('./demos/pagination').then(({ PaginationDemo }) => PaginationDemo));
 
 export type PreviewEntry = {
@@ -75,6 +76,15 @@ export const NAV_GROUPS: NavGroup[] = [
       name: 'Type system',
       description: 'Editorial display, readable interface text, and precise metadata.',
       Page: FontsPage,
+    }],
+  },
+  {
+    name: 'Icons',
+    entries: [{
+      id: 'pixel-icons',
+      name: 'Pixel icons',
+      description: 'Streamline Pixel icons (CC BY 4.0) plus original glyphs on the same 21 px grid.',
+      Page: PixelIconDemo,
     }],
   },
   {

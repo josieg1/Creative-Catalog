@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, RotateCw } from 'lucide-react';
+import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import type { CatalogItem } from '@workspace/api-client-react';
 
 export type CatalogFacetFormValues = Pick<
@@ -67,7 +67,7 @@ export default function CatalogFacetEditor({
     >
       <summary className="state">
         <span>Catalog details</span>
-        <span className="facet-meta">{filledCount} of 9 filled <ChevronDown size={20} /></span>
+        <span className="facet-meta">{filledCount} of 9 filled <PixelIcon name="chevronDown" /></span>
       </summary>
       <div className="facet-editor-body">
       <span className="field-hint">Structured details that organize the collection beyond its category. Separate multiple values with commas.</span>
@@ -79,7 +79,7 @@ export default function CatalogFacetEditor({
           disabled={refreshingMetadata}
           data-testid={`${idPrefix}-refresh-metadata`}
         >
-          <RotateCw size={18} className={refreshingMetadata ? 'spin' : undefined} />
+          <PixelIcon name="refresh" className={refreshingMetadata ? 'spin' : undefined} />
           {refreshingMetadata ? 'Reading page…' : 'Refresh details from page'}
         </button>
       )}

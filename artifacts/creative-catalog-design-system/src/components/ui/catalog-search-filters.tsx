@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { PixelIcon } from './pixel-icon';
 import type { ReactNode } from 'react';
 import { Input } from './input';
 import { TagPicker } from './catalog-tags';
@@ -73,7 +73,7 @@ export function CatalogSearchFilters({
       <div className="cc-catalog-results">
         <div className="cc-catalog-tools">
           <label className="cc-search-box">
-            <Search size={17} aria-hidden="true" />
+            <PixelIcon name="search" />
             <Input
               type="search"
               value={search}

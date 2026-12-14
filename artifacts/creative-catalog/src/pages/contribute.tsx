@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check } from 'lucide-react';
+import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import {
   getGetCatalogCategoriesQueryKey,
   getGetCatalogItemQueryKey,
@@ -73,13 +73,13 @@ export default function ContributePage() {
   return (
     <main className="form-page">
       <div className="page-top">
-        <Link href="/" className="btn btn-text" data-testid="link-back-from-contribute"><ArrowLeft size={18} /> Back to catalog</Link>
+        <Link href="/" className="btn btn-text" data-testid="link-back-from-contribute"><PixelIcon name="arrowLeft" /> Back to catalog</Link>
       </div>
       <div className="form-intro">
         <h1 className="t-headline-m">Add an archive</h1>
         <p className="t-body-l">Share a collection, archive or visual resource. Pick the closest category; tags and a short note help people find it.</p>
       </div>
-      {submitted && <p className="field-hint" role="status"><Check size={16} /> Added to the catalog.</p>}
+      {submitted && <p className="field-hint" role="status"><PixelIcon name="check" /> Added to the catalog.</p>}
       <form className="form-surface" style={{ marginTop: 0 }} onSubmit={submit} data-testid="form-contribute">
         <div className="form-field">
           <label htmlFor="title">Title *</label>

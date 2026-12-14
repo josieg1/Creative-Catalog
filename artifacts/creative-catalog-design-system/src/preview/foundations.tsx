@@ -1,4 +1,4 @@
-import { BookOpen, Check, Info } from 'lucide-react';
+import { PixelIcon } from '../components/ui/pixel-icon';
 import { Guidelines } from './parts';
 
 const coreColors = [
@@ -28,9 +28,9 @@ export function OverviewPage() {
           <h2>Good things<br />worth <em>looking at.</em></h2>
           <p>Visual archives, printed matter, and rabbit holes — gathered by people who like to look a little closer.</p>
           <div className="cc-principle-row">
-            <span><Check size={14} /> Image first</span>
-            <span><Check size={14} /> Metadata second</span>
-            <span><Check size={14} /> Clear next step</span>
+            <span><PixelIcon name="check" /> Image first</span>
+            <span><PixelIcon name="check" /> Metadata second</span>
+            <span><PixelIcon name="check" /> Clear next step</span>
           </div>
         </div>
         <div className="cc-overview-art" aria-label="Editorial cover illustration" role="img">
@@ -57,7 +57,7 @@ export function OverviewPage() {
         <div className="cc-foundation-panel">
           <p className="cc-eyebrow">Adapted interaction principles</p>
           <div className="cc-principle-note">
-            <Info size={16} />
+            <PixelIcon name="info" />
             <p>Material Design 3 informs semantic color roles, keyboard focus, consistent interaction states, responsive layouts, and explicit feedback. The catalog keeps its editorial typography and restrained geometry, now interpreted through strict grayscale.</p>
           </div>
           <Guidelines items={[
@@ -102,14 +102,14 @@ export function BrandPage() {
   return (
     <div className="cc-foundation-stack">
       <section className="cc-brand-preview">
-        <span className="cc-brand-mark"><BookOpen size={18} strokeWidth={1.6} /></span>
+        <span className="cc-brand-mark"><PixelIcon name="book" /></span>
         <span className="cc-brand-wordmark">Margin Notes</span>
         <span className="cc-brand-context">Creative Catalog</span>
       </section>
       <section className="cc-foundation-panel">
         <p className="cc-eyebrow">Source note</p>
         <h2 className="cc-editorial-heading">Existing header treatment</h2>
-        <p className="cc-body-copy">The catalog uses the “Margin Notes” wordmark with a small BookOpen icon. There is no dedicated logo file in the source, so this preview reuses that existing treatment and does not invent a separate mark.</p>
+        <p className="cc-body-copy">The catalog uses the “Margin Notes” wordmark with a small pixel book icon. There is no dedicated logo file in the source, so this preview reuses that existing treatment and does not invent a separate mark.</p>
       </section>
     </div>
   );

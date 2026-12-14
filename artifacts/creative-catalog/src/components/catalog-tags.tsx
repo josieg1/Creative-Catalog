@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronDown, Plus, Search, X } from 'lucide-react';
+import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 
 export const tagGroups = ['topic', 'medium', 'format', 'era', 'place', 'creator', 'source', 'source-type', 'collection-type'] as const;
 export type TagGroup = (typeof tagGroups)[number];
@@ -80,20 +80,20 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
     <div className="tag-picker" data-testid={`${idPrefix}-tag-picker`}>
       {!isFilter && <p className="tag-picker-note" data-testid={`${idPrefix}-tag-guidance`}>Tags add detail across categories. Open a group, then pick a suggestion or add your own.</p>}
       <div className="tag-search">
-        <Search size={18} aria-hidden />
+        <PixelIcon name="search" />
         <label className="sr-only" htmlFor={`${idPrefix}-search-input`}>Find a tag</label>
         <input id={`${idPrefix}-search-input`} type="search" value={search} onChange={(event) => {
           const value = event.target.value;
           setSearch(value);
           setOpenGroups(emptyGroupValues(Boolean(value.trim())));
         }} placeholder="Find a tag" data-testid={`${idPrefix}-search-tags`} />
-        {search && <button type="button" className="icon-btn state" onClick={() => { setSearch(''); setOpenGroups(emptyGroupValues(false)); }} aria-label="Clear tag search" data-testid={`${idPrefix}-clear-tag-search`}><X size={16} /></button>}
+        {search && <button type="button" className="icon-btn state" onClick={() => { setSearch(''); setOpenGroups(emptyGroupValues(false)); }} aria-label="Clear tag search" data-testid={`${idPrefix}-clear-tag-search`}><PixelIcon name="close" /></button>}
       </div>
       {!isFilter && selected.length > 0 && (
         <div className="tag-selected" aria-label="Selected tags" data-testid={`${idPrefix}-selected-tags`}>
           {selected.map((tag) => (
             <button key={tag} type="button" className="chip chip-input selected state" onClick={() => toggle(tag)} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`${idPrefix}-remove-${testIdFor(tag)}`}>
-              <span>{prettyTag(tag)}</span><X size={16} />
+              <span>{prettyTag(tag)}</span><PixelIcon name="close" />
             </button>
           ))}
         </div>
@@ -114,7 +114,7 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
               <span>{tagGroupLabel(group)}</span>
               <span className="tag-group-meta">
                 {selectedInGroup > 0 ? <span className="badge">{selectedInGroup}</span> : groupTags.length}
-                <ChevronDown size={18} />
+                <PixelIcon name="chevronDown" />
               </span>
             </button>
             {isOpen && (
@@ -124,7 +124,7 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
                     const active = selected.includes(tag);
                     return (
                       <button type="button" key={tag} className={`chip state${active ? ' selected' : ''}`} aria-pressed={active} onClick={() => toggle(tag)} data-testid={`${idPrefix}-option-${testIdFor(tag)}`}>
-                        {active && <Check size={18} />}
+                        {active && <PixelIcon name="check" />}
                         <span>{tagValue(tag)}</span>
                         {isFilter && <span className="chip-meta">{count}</span>}
                       </button>
@@ -142,7 +142,7 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
                 {!isFilter && (
                   <div className="tag-add-row">
                     <input value={newValues[group]} onChange={(event) => setNewValues((current) => ({ ...current, [group]: event.target.value }))} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addNew(group); } }} placeholder={`New ${tagGroupLabel(group)} tag`} aria-label={`New ${tagGroupLabel(group)} tag`} data-testid={`${idPrefix}-new-${group}`} />
-                    <button type="button" className="icon-btn state" onClick={() => addNew(group)} disabled={!newValues[group].trim() || selected.length >= 12} aria-label={`Add ${tagGroupLabel(group)} tag`} data-testid={`${idPrefix}-add-${group}`}><Plus size={20} /></button>
+                    <button type="button" className="icon-btn state" onClick={() => addNew(group)} disabled={!newValues[group].trim() || selected.length >= 12} aria-label={`Add ${tagGroupLabel(group)} tag`} data-testid={`${idPrefix}-add-${group}`}><PixelIcon name="plus" /></button>
                   </div>
                 )}
               </div>

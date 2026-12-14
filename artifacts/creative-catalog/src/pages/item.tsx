@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
-import { ArrowLeft, ArrowUpRight, ExternalLink, Pencil, RotateCw, Save, SearchX, Trash2, X } from 'lucide-react';
+import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetCatalogCategoriesQueryKey,
@@ -212,7 +212,7 @@ export default function ItemPage() {
 
   const backLink = (testId: string) => (
     <div className="page-top">
-      <Link href="/" className="btn btn-text" onClick={handleBackToCatalog} data-testid={testId}><ArrowLeft size={18} /> Back to catalog</Link>
+      <Link href="/" className="btn btn-text" onClick={handleBackToCatalog} data-testid={testId}><PixelIcon name="arrowLeft" /> Back to catalog</Link>
     </div>
   );
 
@@ -234,10 +234,10 @@ export default function ItemPage() {
     <main className="page">
       {backLink('link-back-catalog-error')}
       <div className="state-panel">
-        <SearchX size={32} className="state-icon" />
+        <PixelIcon name="searchRemove" size={42} className="state-icon" />
         <h2 className="t-title-l">We couldn’t find that entry</h2>
         <p>It may have been removed, or the link may be out of date.</p>
-        <button className="btn" onClick={() => itemQuery.refetch()} data-testid="button-retry-item"><RotateCw size={18} /> Try again</button>
+        <button className="btn" onClick={() => itemQuery.refetch()} data-testid="button-retry-item"><PixelIcon name="refresh" /> Try again</button>
       </div>
     </main>
   );
@@ -254,10 +254,10 @@ export default function ItemPage() {
           <h1 className="detail-title" data-testid="text-item-title">{item.title}</h1>
           {item.description && <p className="detail-description t-body-l">{item.description}</p>}
           <div className="detail-actions">
-            <a href={item.sourceUrl} className="btn" target="_blank" rel="noreferrer" data-testid="link-visit-archive"><ExternalLink size={18} /> Visit archive</a>
+            <a href={item.sourceUrl} className="btn" target="_blank" rel="noreferrer" data-testid="link-visit-archive"><PixelIcon name="arrowUpRight" /> Visit archive</a>
             {!isStaticSite && <>
-              <button className="btn btn-outlined" onClick={() => { setEditing((value) => !value); setError(''); }} aria-expanded={editing} data-testid="button-edit-item">{editing ? <X size={18} /> : <Pencil size={18} />}{editing ? 'Close editor' : 'Edit'}</button>
-              <button className="btn btn-danger" onClick={removeItem} disabled={deleteMutation.isPending} data-testid="button-delete-item"><Trash2 size={18} />{deleteMutation.isPending ? 'Removing…' : 'Remove'}</button>
+              <button className="btn btn-outlined" onClick={() => { setEditing((value) => !value); setError(''); }} aria-expanded={editing} data-testid="button-edit-item">{editing ? <PixelIcon name="close" /> : <PixelIcon name="edit" />}{editing ? 'Close editor' : 'Edit'}</button>
+              <button className="btn btn-danger" onClick={removeItem} disabled={deleteMutation.isPending} data-testid="button-delete-item"><PixelIcon name="bin" />{deleteMutation.isPending ? 'Removing…' : 'Remove'}</button>
             </>}
           </div>
           {error && !editing && <p className="form-error" role="alert">{error}</p>}
@@ -334,7 +334,7 @@ export default function ItemPage() {
               {error && <p className="form-error" role="alert">{error}</p>}
               <div className="form-actions">
                 <button className="btn btn-text" type="button" onClick={() => { setEditing(false); setError(''); }}>Cancel</button>
-                <button className="btn" type="submit" disabled={updateMutation.isPending} data-testid="button-save-edit"><Save size={18} />{updateMutation.isPending ? 'Saving…' : 'Save'}</button>
+                <button className="btn" type="submit" disabled={updateMutation.isPending} data-testid="button-save-edit"><PixelIcon name="save" />{updateMutation.isPending ? 'Saving…' : 'Save'}</button>
               </div>
             </form>
           )}
@@ -342,7 +342,7 @@ export default function ItemPage() {
           <section className="detail-section" aria-label="Details">
             <h2 className="t-title-m">Details</h2>
             <dl className="info-list detail-facts">
-              <div className="info-row"><dt>Source</dt><dd><a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid="link-original-url">{sourceHost(item.sourceUrl)}<ArrowUpRight size={14} /></a></dd></div>
+              <div className="info-row"><dt>Source</dt><dd><a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid="link-original-url">{sourceHost(item.sourceUrl)}<PixelIcon name="arrowUpRight" /></a></dd></div>
               <div className="info-row"><dt>Contributor</dt><dd>{item.contributor || '—'}</dd></div>
               <div className="info-row"><dt>Added</dt><dd>{new Date(item.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</dd></div>
               {facetRows.map(([label, value]) => <div className="info-row" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}

@@ -431,3 +431,12 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Pixel icons story */
+.cc-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
+.cc-icon-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 0; padding: 14px; border: 1px solid var(--color-border); color: var(--color-foreground); }
+.cc-icon-cell figcaption { display: flex; flex-direction: column; gap: 2px; font: 12px/1.4 var(--app-font-mono); color: var(--color-muted-foreground); }
+.cc-icon-cell code { color: var(--color-foreground); font: 500 12px/1.4 var(--app-font-mono); }
+.cc-icon-tag { align-self: flex-start; margin-top: 4px; padding: 0 4px; border: 1px solid var(--color-border); font-size: 10px; }
+.cc-icon-sizes { display: flex; align-items: flex-end; gap: 32px; margin-top: 14px; }
+.cc-icon-sizes span { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font: 11px var(--app-font-mono); color: var(--color-muted-foreground); }

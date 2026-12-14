@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Check, Plus, X } from 'lucide-react';
+import { PixelIcon } from './pixel-icon';
 
 export const tagGroups = [
   'topic',
@@ -168,7 +168,7 @@ export function TagPicker({
               onClick={() => { setSearch(''); setOpenGroups(emptyGroupValues(false)); }}
               aria-label="Clear tag search"
             >
-              <X size={14} />
+              <PixelIcon name="close" />
             </button>
           )}
         </div>
@@ -177,7 +177,7 @@ export function TagPicker({
         <div className="cc-selected-tags" aria-label="Selected tags">
           {selected.map((tag) => (
             <button key={tag} type="button" onClick={() => toggle(tag)} aria-label={`Remove ${prettyTag(tag)}`}>
-              {prettyTag(tag)} <X size={12} />
+              {prettyTag(tag)} <PixelIcon name="close" />
             </button>
           ))}
           {mode === 'filter' && (
@@ -226,7 +226,7 @@ export function TagPicker({
                       >
                         <span>{splitTag(tag).value.replaceAll('-', ' ')}</span>
                         <span className="cc-tag-option-meta">
-                          {mode === 'filter' ? count : active ? <Check size={12} /> : <Plus size={12} />}
+                          {mode === 'filter' ? count : active ? <PixelIcon name="check" /> : <PixelIcon name="plus" />}
                         </span>
                       </button>
                     );
@@ -266,7 +266,7 @@ export function TagPicker({
                       disabled={!newValues[group].trim() || selected.length >= 12}
                       aria-label={`Add ${group} tag`}
                     >
-                      <Plus size={15} />
+                      <PixelIcon name="plus" />
                     </button>
                   </div>
                 )}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RotateCw } from 'lucide-react';
+import { PixelIcon } from './pixel-icon';
 import { Button } from './button';
 import { Input } from './input';
 
@@ -65,7 +65,7 @@ export function MetadataFacets({
       <p className="cc-field-hint">These fields help organize the collection beyond its main shelf. Suggestions can be edited.</p>
       {onRefreshMetadata && (
         <Button type="button" variant="secondary" onClick={onRefreshMetadata} disabled={refreshingMetadata}>
-          <RotateCw size={14} className={refreshingMetadata ? 'cc-spinning' : ''} />
+          <PixelIcon name="refresh" className={refreshingMetadata ? 'cc-spinning' : ''} />
           {refreshingMetadata ? 'Reading page…' : 'Refresh creator and place details'}
         </Button>
       )}

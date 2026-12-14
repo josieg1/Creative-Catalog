@@ -1,4 +1,4 @@
-import { Layers3, RotateCw } from 'lucide-react';
+import { PixelIcon } from './pixel-icon';
 import { Button } from './button';
 
 export function LoadingState({ label = 'Gathering the shelves' }: { label?: string }) {
@@ -25,7 +25,7 @@ export function EmptyState({
 }) {
   return (
     <section className="cc-feedback-empty">
-      <Layers3 size={23} aria-hidden="true" />
+      <PixelIcon name="book" size={42} />
       <h3>{title}</h3>
       <p>{description}</p>
       {actionLabel && <Button onClick={onAction}>{actionLabel}</Button>}
@@ -46,7 +46,7 @@ export function ErrorState({
     <section className="cc-feedback-error" role="alert">
       <h3>{title}</h3>
       <p>{description}</p>
-      {onRetry && <Button onClick={onRetry}><RotateCw size={14} /> Try again</Button>}
+      {onRetry && <Button onClick={onRetry}><PixelIcon name="refresh" /> Try again</Button>}
     </section>
   );
 }

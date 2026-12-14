@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, Link } from 'wouter';
-import { ArrowLeft, BookmarkPlus, LoaderCircle, RotateCcw } from 'lucide-react';
+import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import {
   getGetCatalogCategoriesQueryKey,
   getGetCatalogItemQueryKey,
@@ -166,7 +166,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
       <DialogContent className="capture-dialog" data-testid="dialog-catalog-capture">
         <div className="capture-dialog-inner">
           <DialogHeader className="capture-heading">
-            <BookmarkPlus className="capture-icon" aria-hidden />
+            <PixelIcon name="bookmark" className="capture-icon" />
             <DialogTitle className="capture-title">{preview ? 'Review details' : 'Add to the catalog'}</DialogTitle>
             <DialogDescription className="capture-description">
               {preview
@@ -197,7 +197,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                 <div className="capture-alert" role="alert" data-testid="status-inspect-error">
                   <span>We couldn’t read that page. Check the address, or try another public source.</span>
                   <button type="submit" className="btn btn-text" data-testid="button-retry-inspection">
-                    <RotateCcw size={18} /> Retry
+                    <PixelIcon name="refresh" /> Retry
                   </button>
                 </div>
               )}
@@ -205,7 +205,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                 <div className="capture-progress" role="status" aria-live="polite" data-testid="status-inspecting">
                   <span className="skeleton wide" />
                   <span className="skeleton" />
-                  <span className="capture-progress-label"><LoaderCircle size={16} className="spin" /> Reading the page…</span>
+                  <span className="capture-progress-label"><PixelIcon name="loading" className="spin" /> Reading the page…</span>
                 </div>
               )}
               <div className="form-actions split">
@@ -265,7 +265,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
               {saveError && <p className="form-error" role="alert" data-testid="status-save-error">{saveError}</p>}
               <div className="form-actions split">
                 <button type="button" className="btn btn-text" onClick={() => { setPreview(null); setSaveError(''); }} data-testid="button-back-to-url">
-                  <ArrowLeft size={18} /> Change link
+                  <PixelIcon name="arrowLeft" /> Change link
                 </button>
                 <button className="btn" type="submit" disabled={createMutation.isPending} data-testid="button-save-captured-item">
                   {createMutation.isPending ? 'Saving…' : 'Add to catalog'}

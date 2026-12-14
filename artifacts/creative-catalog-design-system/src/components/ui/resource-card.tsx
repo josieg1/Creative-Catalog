@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { PixelIcon } from './pixel-icon';
 import { TagList } from './catalog-tags';
 
 export type ResourceCardItem = {
@@ -42,7 +42,7 @@ export function ResourceCard({ item }: { item: ResourceCardItem }) {
           <span>{item.category}</span>
         </div>
         <a className="cc-resource-link" href={item.sourceUrl} target="_blank" rel="noreferrer">
-          Visit archive <ArrowUpRight size={14} />
+          Visit archive <PixelIcon name="arrowUpRight" />
         </a>
       </div>
     </article>

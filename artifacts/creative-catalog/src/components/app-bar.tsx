@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'wouter';
-import { BookOpen, Search, X } from 'lucide-react';
+import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 
 type Props = {
   /** Controlled search (catalog page). Without it, submitting searches the catalog. */
@@ -25,11 +25,11 @@ export function AppBar({ search, onSearchChange }: Props) {
   return (
     <header className="app-bar">
       <Link href="/" className="brand state" data-testid="link-home" aria-label="Margin Notes home">
-        <span className="brand-mark"><BookOpen size={18} strokeWidth={2} /></span>
+        <span className="brand-mark"><PixelIcon name="book" /></span>
         <span className="brand-name">Margin Notes</span>
       </Link>
       <form className="search-bar" role="search" onSubmit={submit}>
-        <Search size={20} aria-hidden />
+        <PixelIcon name="search" />
         <input
           type="search"
           placeholder="Search archives, topics, creators…"
@@ -40,7 +40,7 @@ export function AppBar({ search, onSearchChange }: Props) {
         />
         {value && (
           <button type="button" className="icon-btn state" onClick={() => setValue('')} aria-label="Clear search" data-testid="button-clear-search">
-            <X size={20} />
+            <PixelIcon name="close" />
           </button>
         )}
       </form>

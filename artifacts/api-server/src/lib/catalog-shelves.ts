@@ -39,6 +39,21 @@ export const catalogShelfDefinitions: CatalogShelfDefinition[] = [
   { id: "website-inspiration", name: "Website Inspiration", legacyNames: [] },
 ];
 
+export type CatalogShelfGroupDefinition = { id: string; name: string; shelves: string[] };
+
+// Groups shown in the browse panel, in display order. Shelves are matched by name
+// (current or legacy, case-insensitive) so custom shelves without a fixed id can be
+// grouped too. Any shelf not listed here falls into "Other".
+export const catalogShelfGroupDefinitions: CatalogShelfGroupDefinition[] = [
+  { id: "print-paper", name: "Print & Paper", shelves: ["Advertising & Magazines", "Cards & Stationery", "Editorial & Print", "Ephemera", "Packaging", "Posters", "Signs"] },
+  { id: "design-type", name: "Design & Type", shelves: ["Graphic Design", "Typography", "Font Foundries", "Illustration & Collage", "Patterns & Motifs", "Data & Diagrams"] },
+  { id: "screen-motion", name: "Screen & Motion", shelves: ["Moving Image", "Motion Design", "Motion Type Search", "Digital Interfaces", "Website Inspiration"] },
+  { id: "art-space-stage", name: "Art, Space & Stage", shelves: ["Exhibitions", "Collectible Artworks", "Light Installations", "Live Visuals & Stage Design", "Architecture & Interiors"] },
+  { id: "culture-everyday-life", name: "Culture & Everyday Life", shelves: ["Photography", "Fashion", "Music", "Games, Toys & Kids", "Sports & Movement", "Travel & Transit"] },
+  { id: "tools-directories", name: "Tools & Directories", shelves: ["Tools", "Creative Tools", "Moodboards/Directories", "Studios", "Blog Roll", "Compilations"] },
+];
+export const otherShelfGroup = { id: "other", name: "Other" } as const;
+
 function normalizeLabel(value: string): string {
   return value.trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
 }
@@ -101,11 +116,35 @@ export function getCatalogShelfCategoryNames(
   return matchingNames.length ? matchingNames : null;
 }
 
+/** The group a shelf belongs to, by its current or legacy name. */
+export function getCatalogShelfGroup(
+  shelfName: string,
+  shelves: readonly CatalogShelfDefinition[] = catalogShelfDefinitions,
+  groups: readonly CatalogShelfGroupDefinition[] = catalogShelfGroupDefinitions,
+): { id: string; name: string; order: number } {
+  const shelf = findCatalogShelfByLegacyName(shelfName, shelves);
+  const names = new Set([shelfName, ...(shelf ? [shelf.name, ...shelf.legacyNames] : [])].map(normalizeLabel));
+  const index = groups.findIndex((group) => group.shelves.some((name) => names.has(normalizeLabel(name))));
+  return index >= 0
+    ? { id: groups[index].id, name: groups[index].name, order: index }
+    : { ...otherShelfGroup, order: groups.length };
+}
+
+/** Stored category names that belong to a group, or null when the group id is unknown. */
+export function getCatalogGroupCategoryNames(
+  groupId: string,
+  storedCategoryNames: string[],
+  groups: readonly CatalogShelfGroupDefinition[] = catalogShelfGroupDefinitions,
+): string[] | null {
+  if (groupId !== otherShelfGroup.id && !groups.some((group) => group.id === groupId)) return null;
+  return storedCategoryNames.filter((name) => getCatalogShelfGroup(name, undefined, groups).id === groupId);
+}
+
 export function groupCatalogCategories(
   rows: Array<{ name: string; count: number }>,
   shelves: readonly CatalogShelfDefinition[] = catalogShelfDefinitions,
 ) {
-  const grouped = new Map<string, { id: string; name: string; count: number; legacyNames: string[] }>();
+  const grouped = new Map<string, { id: string; name: string; count: number; legacyNames: string[]; groupId: string; groupName: string; groupOrder: number }>();
 
   for (const row of rows) {
     const shelf = findCatalogShelfByLegacyName(row.name, shelves);
@@ -115,14 +154,21 @@ export function groupCatalogCategories(
     if (existing) {
       existing.count += row.count;
     } else {
+      const group = getCatalogShelfGroup(shelf?.name ?? row.name, shelves);
       grouped.set(id, {
         id,
         name: shelf?.name ?? row.name,
         count: row.count,
         legacyNames: shelf?.legacyNames ?? [],
+        groupId: group.id,
+        groupName: group.name,
+        groupOrder: group.order,
       });
     }
   }
 
-  return [...grouped.values()].sort((a, b) => a.name.localeCompare(b.name));
+  // Ordered by group (display order), then shelf name.
+  return [...grouped.values()]
+    .sort((a, b) => a.groupOrder - b.groupOrder || a.name.localeCompare(b.name))
+    .map(({ groupOrder: _groupOrder, ...category }) => category);
 }

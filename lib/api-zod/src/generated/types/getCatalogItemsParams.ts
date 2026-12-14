@@ -13,6 +13,11 @@ export type GetCatalogItemsParams = {
  */
 shelfId?: string;
 /**
+ * Shelf group identifier returned by GET /catalog/categories; ignored when shelfId is given
+ * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+ */
+groupId?: string;
+/**
  * Legacy category-name filter retained for existing saved links
  */
 category?: string;

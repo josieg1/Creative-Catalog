@@ -39,6 +39,13 @@ paths:
           schema:
             type: string
             pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        - name: groupId
+          in: query
+          required: false
+          description: Shelf group identifier returned by GET /catalog/categories; ignored when shelfId is given
+          schema:
+            type: string
+            pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         - name: category
           in: query
           required: false
@@ -566,7 +573,7 @@ components:
           maxLength: 80
     CatalogCategory:
       type: object
-      required: [id, name, count, legacyNames]
+      required: [id, name, count, legacyNames, groupId, groupName]
       properties:
         id:
           type: string
@@ -581,6 +588,12 @@ components:
           description: Previous shelf labels accepted by legacy links
           items:
             type: string
+        groupId:
+          type: string
+          description: Identifier of the group this shelf is shown under; categories are ordered by group, then name
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        groupName:
+          type: string
     CatalogTag:
       type: object
       required: [tag, count]

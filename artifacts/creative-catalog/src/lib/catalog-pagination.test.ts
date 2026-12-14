@@ -81,4 +81,19 @@ describe('catalog page navigation', () => {
     assert.equal(parsed.state.legacyCategory, '');
     assert.equal(serializeCatalogUrlState(parsed.state), 'shelf=stable-shelf');
   });
+
+  test('filters by shelf group when no shelf is selected', () => {
+    const parsed = parseCatalogUrlState('?group=print-paper&page=3');
+    assert.equal(parsed.hasCatalogParams, true);
+    assert.equal(parsed.state.selectedGroupId, 'print-paper');
+    assert.deepEqual(getCatalogItemsQueryParams(parsed.state, 48), { groupId: 'print-paper', limit: 49, offset: 96 });
+    assert.equal(serializeCatalogUrlState(parsed.state), 'group=print-paper&page=3');
+  });
+
+  test('a selected shelf takes precedence over its group', () => {
+    const parsed = parseCatalogUrlState('?group=print-paper&shelf=posters');
+    assert.equal(parsed.state.selectedGroupId, undefined);
+    assert.deepEqual(getCatalogItemsQueryParams(parsed.state, 48), { shelfId: 'posters', limit: 49, offset: 0 });
+    assert.equal(serializeCatalogUrlState(parsed.state), 'shelf=posters');
+  });
 });

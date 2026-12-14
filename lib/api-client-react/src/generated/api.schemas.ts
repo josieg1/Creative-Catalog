@@ -329,6 +329,12 @@ export interface CatalogCategory {
   count: number;
   /** Previous shelf labels accepted by legacy links */
   legacyNames: string[];
+  /**
+     * Identifier of the group this shelf is shown under; categories are ordered by group, then name
+     * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  groupId: string;
+  groupName: string;
 }
 
 export interface CatalogTag {
@@ -348,6 +354,11 @@ export type GetCatalogItemsParams = {
  * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
  */
 shelfId?: string;
+/**
+ * Shelf group identifier returned by GET /catalog/categories; ignored when shelfId is given
+ * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+ */
+groupId?: string;
 /**
  * Legacy category-name filter retained for existing saved links
  */

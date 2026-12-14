@@ -79,6 +79,10 @@ function route(snapshot: Snapshot, method: string, url: URL): Response {
     if (shelfId) {
       categories = snapshot.shelfCategoryNames?.[shelfId];
       if (!categories) return json({ error: 'The selected shelf is not available.' }, 400);
+    } else if (q.get('groupId')) {
+      const shelves = snapshot.categories?.filter((category) => category.groupId === q.get('groupId')) ?? [];
+      if (!shelves.length) return json({ error: 'The selected group is not available.' }, 400);
+      categories = shelves.flatMap((shelf) => snapshot.shelfCategoryNames?.[shelf.id] ?? [shelf.name, ...shelf.legacyNames]);
     } else if (legacyCategory) {
       const shelf = snapshot.categories?.find((candidate) => [candidate.name, ...candidate.legacyNames].some((name) => normalizeLabel(name) === normalizeLabel(legacyCategory)));
       categories = shelf ? snapshot.shelfCategoryNames?.[shelf.id] ?? [shelf.name, ...shelf.legacyNames] : [legacyCategory];
@@ -102,7 +106,7 @@ function route(snapshot: Snapshot, method: string, url: URL): Response {
     if (snapshot.categories) return json(snapshot.categories);
     const counts = new Map<string, number>();
     for (const item of items) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-    return json([...counts].map(([name, count]) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name, count, legacyNames: [] })).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)));
+    return json([...counts].map(([name, count]) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name, count, legacyNames: [], groupId: 'other', groupName: 'Other' })).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)));
   }
 
   if (path === '/catalog/tags') {

@@ -22,6 +22,7 @@ import { mergeCatalogFacets, tagsFromCatalogFacets } from "../lib/catalog-facets
 import { CatalogInspectError, inspectCatalogLink } from "../lib/catalog-inspector";
 import {
   findCatalogShelfByLegacyName,
+  getCatalogGroupCategoryNames,
   getCatalogShelfCategoryNames,
   groupCatalogCategories,
 } from "../lib/catalog-shelves";
@@ -146,6 +147,23 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
       return;
     }
     conditions.push(inArray(catalogItemsTable.category, shelfCategoryNames));
+  } else if (parsed.data.groupId) {
+    const storedCategories = await db
+      .selectDistinct({ name: catalogItemsTable.category })
+      .from(catalogItemsTable);
+    const groupCategoryNames = getCatalogGroupCategoryNames(
+      parsed.data.groupId,
+      storedCategories.map(({ name }) => name),
+    );
+    if (!groupCategoryNames) {
+      res.status(400).json({ error: "The selected group is not available." });
+      return;
+    }
+    if (!groupCategoryNames.length) {
+      res.json(GetCatalogItemsResponse.parse([]));
+      return;
+    }
+    conditions.push(inArray(catalogItemsTable.category, groupCategoryNames));
   } else if (parsed.data.category) {
     const shelf = findCatalogShelfByLegacyName(parsed.data.category);
     conditions.push(inArray(

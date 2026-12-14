@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
-import { Check, ChevronLeft, ChevronRight, CloudOff, ExternalLink, Images, LayoutGrid, List, Plus, RotateCw, SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, CloudOff, ExternalLink, Images, LayoutGrid, List, Plus, RotateCw, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import {
   getGetCatalogItemsQueryKey,
   useGetCatalogCategories,
@@ -76,13 +76,14 @@ export default function CatalogPage() {
   const [search, setSearch] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.search : initialBrowseState?.search ?? '');
   const [selectedShelfId, setSelectedShelfId] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.selectedShelfId : initialBrowseState?.selectedShelfId ?? '');
   const [legacyCategory, setLegacyCategory] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.legacyCategory : initialBrowseState?.legacyCategory ?? '');
+  const [selectedGroupId, setSelectedGroupId] = useState((initialUrlState.hasCatalogParams ? initialUrlState.state.selectedGroupId : initialBrowseState?.selectedGroupId) ?? '');
   const [selectedTags, setSelectedTags] = useState<string[]>(initialUrlState.hasCatalogParams ? initialUrlState.state.selectedTags : initialBrowseState?.selectedTags ?? []);
   const [page, setPage] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.page : initialBrowseState?.page ?? 0);
-  const latestBrowseState = useRef({ search, selectedShelfId, legacyCategory, selectedTags, page });
+  const latestBrowseState = useRef({ search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page });
   const restoredScroll = useRef(false);
   const params = useMemo(
-    () => getCatalogItemsQueryParams({ search, selectedShelfId, legacyCategory, selectedTags, page }, pageSize),
-    [search, selectedShelfId, legacyCategory, selectedTags, page],
+    () => getCatalogItemsQueryParams({ search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page }, pageSize),
+    [search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page],
   );
   const itemsQuery = useGetCatalogItems(params, { query: { queryKey: getGetCatalogItemsQueryKey(params) } });
   const categoriesQuery = useGetCatalogCategories();
@@ -96,24 +97,45 @@ export default function CatalogPage() {
   const selectedShelf = categories.find((category) => category.id === selectedShelfId)
     ?? (legacyCategory ? categories.find((category) => [category.name, ...category.legacyNames].includes(legacyCategory)) : undefined);
   const selectedShelfName = selectedShelf?.name ?? legacyCategory;
+  const groups = useMemo(() => {
+    const byId = new Map<string, { id: string; name: string; count: number; shelves: typeof categories }>();
+    for (const category of categories) {
+      const group = byId.get(category.groupId) ?? { id: category.groupId, name: category.groupName, count: 0, shelves: [] };
+      group.count += category.count;
+      group.shelves.push(category);
+      byId.set(category.groupId, group);
+    }
+    return [...byId.values()];
+  }, [categories]);
+  const selectedGroup = groups.find((group) => group.id === selectedGroupId);
+  const activeGroupId = selectedShelf?.groupId ?? selectedGroup?.id ?? '';
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    if (activeGroupId) setExpandedGroups((current) => current.has(activeGroupId) ? current : new Set(current).add(activeGroupId));
+  }, [activeGroupId]);
+  const toggleGroup = (groupId: string) => setExpandedGroups((current) => {
+    const next = new Set(current);
+    if (next.has(groupId)) next.delete(groupId); else next.add(groupId);
+    return next;
+  });
 
   useEffect(() => {
     if (categoriesQuery.isLoading || !legacyCategory) return;
     const resolvedState = resolveLegacyCatalogShelf(
-      { search, selectedShelfId, legacyCategory, selectedTags, page },
+      { search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page },
       categories,
     );
     if (resolvedState.selectedShelfId) {
       setSelectedShelfId(resolvedState.selectedShelfId);
       setLegacyCategory('');
     }
-  }, [categoriesQuery.isLoading, categories, legacyCategory, search, selectedShelfId, selectedTags, page]);
+  }, [categoriesQuery.isLoading, categories, legacyCategory, search, selectedShelfId, selectedGroupId, selectedTags, page]);
 
   useEffect(() => {
-    latestBrowseState.current = { search, selectedShelfId, legacyCategory, selectedTags, page };
-    saveCatalogBrowseState({ search, selectedShelfId, legacyCategory, selectedTags, page, scrollY: window.scrollY });
-    writeCatalogUrl({ search, selectedShelfId, legacyCategory, selectedTags, page }, 'replace');
-  }, [search, selectedShelfId, legacyCategory, selectedTags, page]);
+    latestBrowseState.current = { search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page };
+    saveCatalogBrowseState({ search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page, scrollY: window.scrollY });
+    writeCatalogUrl({ search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page }, 'replace');
+  }, [search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page]);
 
   useEffect(() => {
     const restoreFromUrl = () => {
@@ -121,6 +143,7 @@ export default function CatalogPage() {
       setSearch(state.search);
       setSelectedShelfId(state.selectedShelfId);
       setLegacyCategory(state.legacyCategory);
+      setSelectedGroupId(state.selectedGroupId ?? '');
       setSelectedTags(state.selectedTags);
       setPage(state.page);
     };
@@ -176,33 +199,39 @@ export default function CatalogPage() {
   }, [paneOpen]);
 
   const applyFilters = (next: Partial<CatalogUrlState>) => {
-    const state = { search, selectedShelfId, legacyCategory, selectedTags, page: 0, ...next };
+    const state = { search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page: 0, ...next };
     updateFiltersInHistory(state);
     setSearch(state.search);
     setSelectedShelfId(state.selectedShelfId);
     setLegacyCategory(state.legacyCategory);
+    setSelectedGroupId(state.selectedGroupId ?? '');
     setSelectedTags(state.selectedTags);
     setPage(state.page);
   };
+  const chooseGroup = (groupId: string) => {
+    applyFilters({ selectedGroupId: groupId, selectedShelfId: '', legacyCategory: '' });
+    if (groupId) setExpandedGroups((current) => new Set(current).add(groupId));
+    window.scrollTo({ top: 0 });
+  };
   const chooseShelf = (shelfId: string) => {
-    applyFilters({ selectedShelfId: shelfId, legacyCategory: '' });
+    applyFilters({ selectedShelfId: shelfId, legacyCategory: '', selectedGroupId: '' });
     if (window.matchMedia('(max-width: 839px)').matches) setPaneOpen(false);
     window.scrollTo({ top: 0 });
   };
   const goToPage = (nextPage: number) => {
-    const nextState = getCatalogPageState({ search, selectedShelfId, legacyCategory, selectedTags, page }, nextPage);
+    const nextState = getCatalogPageState({ search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page }, nextPage);
     updateFiltersInHistory(nextState);
     setPage(nextState.page);
     window.scrollTo({ top: 0 });
   };
 
-  const hasShelf = Boolean(selectedShelfId || legacyCategory);
+  const hasShelf = Boolean(selectedShelfId || legacyCategory || selectedGroupId);
   const hasFilters = Boolean(search.trim() || hasShelf || selectedTags.length);
   const filterCount = (hasShelf ? 1 : 0) + selectedTags.length;
   const knownTotal = search.trim() || selectedTags.length
     ? undefined
     : hasShelf
-      ? selectedShelf?.count
+      ? (selectedShelf ?? (selectedShelfId || legacyCategory ? undefined : selectedGroup))?.count
       : totalCount;
   const rangeStart = page * pageSize + 1;
   const rangeEnd = page * pageSize + visibleItems.length;
@@ -218,7 +247,7 @@ export default function CatalogPage() {
     <>
       <AppBar
         search={search}
-        onSearchChange={(value) => { writeCatalogUrl({ search: value, selectedShelfId, legacyCategory, selectedTags, page: 0 }, 'replace'); setSearch(value); setPage(0); }}
+        onSearchChange={(value) => { writeCatalogUrl({ search: value, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page: 0 }, 'replace'); setSearch(value); setPage(0); }}
       />
       <div className="browse">
         <div className={`scrim${paneOpen ? ' open' : ''}`} onClick={() => setPaneOpen(false)} aria-hidden />
@@ -232,13 +261,33 @@ export default function CatalogPage() {
             <button type="button" className={`nav-item state${!hasShelf ? ' active' : ''}`} aria-current={!hasShelf ? 'true' : undefined} onClick={() => chooseShelf('')} data-testid="filter-category-all">
               <span>All items</span><span className="nav-count">{totalCount ?? ''}</span>
             </button>
-            {categoriesQuery.isLoading && Array.from({ length: 8 }, (_, index) => <div key={index} className="skeleton skeleton-nav" data-testid="skeleton-categories" />)}
-            {categories.map((category) => (
-              <button type="button" key={category.id} className={`nav-item state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
-                onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
-                <span>{category.name}</span><span className="nav-count">{category.count}</span>
-              </button>
-            ))}
+            {categoriesQuery.isLoading && Array.from({ length: 6 }, (_, index) => <div key={index} className="skeleton skeleton-nav" data-testid="skeleton-categories" />)}
+            {groups.map((group) => {
+              const expanded = expandedGroups.has(group.id);
+              const groupSelected = selectedGroup?.id === group.id && !selectedShelfId && !legacyCategory;
+              return (
+                <div className="nav-group" key={group.id}>
+                  <div className="nav-group-row">
+                    <button type="button" className={`nav-item state${groupSelected ? ' active' : ''}${activeGroupId === group.id && !groupSelected ? ' contains-active' : ''}`} aria-current={groupSelected ? 'true' : undefined} onClick={() => chooseGroup(group.id)} data-testid={`filter-group-${group.id}`}>
+                      <span>{group.name}</span><span className="nav-count">{group.count}</span>
+                    </button>
+                    <button type="button" className="icon-btn state nav-expand" aria-expanded={expanded} aria-controls={`group-${group.id}`} aria-label={`${expanded ? 'Hide' : 'Show'} shelves in ${group.name}`} onClick={() => toggleGroup(group.id)} data-testid={`toggle-group-${group.id}`}>
+                      <ChevronDown size={20} />
+                    </button>
+                  </div>
+                  {expanded && (
+                    <div className="nav-sublist" id={`group-${group.id}`} role="group" aria-label={group.name}>
+                      {group.shelves.map((category) => (
+                        <button type="button" key={category.id} className={`nav-item nav-subitem state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
+                          onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
+                          <span>{category.name}</span><span className="nav-count">{category.count}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </nav>
           <hr className="divider" />
           <h2 className="pane-heading">Tags</h2>
@@ -254,8 +303,11 @@ export default function CatalogPage() {
         <main className="browse-main">
           <div className="results-header">
             <div>
-              <h1 className="results-title t-headline-s">{selectedShelfName || 'All items'}</h1>
-              <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">{resultMeta}</p>
+              <h1 className="results-title t-headline-s">{selectedShelfName || selectedGroup?.name || 'All items'}</h1>
+              <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">
+                {selectedShelf && <><button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)}>{selectedShelf.groupName}</button> · </>}
+                {resultMeta}
+              </p>
             </div>
             <div className="results-actions">
               <button type="button" className="btn btn-outlined filters-toggle" onClick={() => setPaneOpen(true)} aria-controls="filter-pane" aria-expanded={paneOpen} data-testid="button-open-filters">
@@ -283,8 +335,8 @@ export default function CatalogPage() {
                 </button>
               )}
               {hasShelf && (
-                <button type="button" className="chip chip-input state" onClick={() => applyFilters({ selectedShelfId: '', legacyCategory: '' })} aria-label={`Remove category ${selectedShelfName}`} data-testid="chip-category">
-                  <span>{selectedShelfName}</span><X size={16} />
+                <button type="button" className="chip chip-input state" onClick={() => applyFilters({ selectedShelfId: '', legacyCategory: '', selectedGroupId: '' })} aria-label={`Remove ${selectedShelfName || selectedGroup?.name}`} data-testid="chip-category">
+                  <span>{selectedShelfName || selectedGroup?.name}</span><X size={16} />
                 </button>
               )}
               {selectedTags.map((tag) => (
@@ -292,7 +344,7 @@ export default function CatalogPage() {
                   <span>{prettyTag(tag)}</span><X size={16} />
                 </button>
               ))}
-              <button type="button" className="btn btn-text" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedTags: [] })} data-testid="filter-clear-tags">Clear all</button>
+              <button type="button" className="btn btn-text" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedGroupId: '', selectedTags: [] })} data-testid="filter-clear-tags">Clear all</button>
             </div>
           )}
 
@@ -309,7 +361,7 @@ export default function CatalogPage() {
               <h2 className="t-title-l">{hasFilters ? 'No matches' : 'Nothing here yet'}</h2>
               <p>{hasFilters ? 'Try a different search, category, or tag combination.' : 'Be the first to add a find to the collection.'}</p>
               <div className="state-actions">
-                {hasFilters && <button className="btn btn-tonal" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedTags: [] })} data-testid="button-clear-filters">Clear filters</button>}
+                {hasFilters && <button className="btn btn-tonal" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedGroupId: '', selectedTags: [] })} data-testid="button-clear-filters">Clear filters</button>}
                 {!isStaticSite && !hasFilters && <Link className="btn" href="/contribute" data-testid="link-first-contribution"><Plus size={18} /> Add an archive</Link>}
               </div>
             </div>

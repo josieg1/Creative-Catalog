@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import {
   findCatalogShelfByLegacyName,
+  getCatalogGroupCategoryNames,
   getCatalogShelfCategoryNames,
+  getCatalogShelfGroup,
   groupCatalogCategories,
 } from "./catalog-shelves";
 
@@ -46,7 +48,41 @@ describe("catalog shelf identifiers", () => {
         name: "Creative & Digital Tools",
         count: 5,
         legacyNames: ["Creative Tools"],
+        groupId: "tools-directories",
+        groupName: "Tools & Directories",
       }],
     );
+  });
+});
+
+describe("catalog shelf groups", () => {
+  test("puts known and custom shelves in their groups, and unlisted shelves in Other", () => {
+    assert.equal(getCatalogShelfGroup("Posters").id, "print-paper");
+    assert.equal(getCatalogShelfGroup("light installations").id, "art-space-stage");
+    assert.equal(getCatalogShelfGroup("A Brand New Shelf").id, "other");
+  });
+
+  test("orders categories by group, then name", () => {
+    const ordered = groupCatalogCategories([
+      { name: "Tools", count: 1 },
+      { name: "Typography", count: 1 },
+      { name: "Posters", count: 1 },
+      { name: "Ephemera", count: 1 },
+      { name: "Unsorted Things", count: 1 },
+    ]).map(({ name, groupId }) => `${groupId}/${name}`);
+    assert.deepEqual(ordered, [
+      "print-paper/Ephemera",
+      "print-paper/Posters",
+      "design-type/Typography",
+      "tools-directories/Tools",
+      "other/Unsorted Things",
+    ]);
+  });
+
+  test("lists the stored categories in a group and rejects unknown groups", () => {
+    const stored = ["Posters", "Signs", "Typography", "Mystery Shelf"];
+    assert.deepEqual(getCatalogGroupCategoryNames("print-paper", stored), ["Posters", "Signs"]);
+    assert.deepEqual(getCatalogGroupCategoryNames("other", stored), ["Mystery Shelf"]);
+    assert.equal(getCatalogGroupCategoryNames("not-a-group", stored), null);
   });
 });

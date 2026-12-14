@@ -1,4 +1,4 @@
-import type { CatalogItem } from '@workspace/api-client-react';
+import type { CatalogCategory, CatalogItem } from '@workspace/api-client-react';
 
 /**
  * Read-only stand-in for the catalog API, used by the static GitHub Pages build.
@@ -6,18 +6,29 @@ import type { CatalogItem } from '@workspace/api-client-react';
  * the server's filtering, ordering and paging so the pages behave the same.
  */
 
-type Snapshot = { exportedAt: string; source: string; items: CatalogItem[] };
+type Snapshot = {
+  exportedAt: string;
+  source: string;
+  items: CatalogItem[];
+  /** Shelves as GET /catalog/categories returns them. */
+  categories?: CatalogCategory[];
+  /** Category names grouped under each shelf id. */
+  shelfCategoryNames?: Record<string, string[]>;
+};
+
+const normalizeLabel = (value: string) => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en');
 
 const READ_ONLY_MESSAGE = 'This is a read-only copy of the catalog. Changes can only be made in the full app.';
 
 export function filterCatalogItems(
   items: CatalogItem[],
-  params: { category?: string; tags?: string[]; search?: string; limit?: number; offset?: number },
+  params: { categories?: string[]; tags?: string[]; search?: string; limit?: number; offset?: number },
 ): CatalogItem[] {
+  const categories = params.categories?.map(normalizeLabel);
   const search = params.search?.trim().toLowerCase();
   const tags = params.tags ?? [];
   const matches = items.filter((item) => {
-    if (params.category && item.category !== params.category) return false;
+    if (categories && !categories.includes(normalizeLabel(item.category))) return false;
     if (tags.length && !tags.every((tag) => item.tags.includes(tag))) return false;
     if (!search) return true;
     const haystack = [
@@ -62,8 +73,18 @@ function route(snapshot: Snapshot, method: string, url: URL): Response {
   if (path === '/catalog/items') {
     const q = url.searchParams;
     const toNumber = (value: string | null) => (value == null ? undefined : Number(value));
+    const shelfId = q.get('shelfId');
+    const legacyCategory = q.get('category');
+    let categories: string[] | undefined;
+    if (shelfId) {
+      categories = snapshot.shelfCategoryNames?.[shelfId];
+      if (!categories) return json({ error: 'The selected shelf is not available.' }, 400);
+    } else if (legacyCategory) {
+      const shelf = snapshot.categories?.find((candidate) => [candidate.name, ...candidate.legacyNames].some((name) => normalizeLabel(name) === normalizeLabel(legacyCategory)));
+      categories = shelf ? snapshot.shelfCategoryNames?.[shelf.id] ?? [shelf.name, ...shelf.legacyNames] : [legacyCategory];
+    }
     return json(filterCatalogItems(items, {
-      category: q.get('category') ?? undefined,
+      categories,
       tags: q.getAll('tags'),
       search: q.get('search') ?? undefined,
       limit: toNumber(q.get('limit')),
@@ -78,9 +99,10 @@ function route(snapshot: Snapshot, method: string, url: URL): Response {
   }
 
   if (path === '/catalog/categories') {
+    if (snapshot.categories) return json(snapshot.categories);
     const counts = new Map<string, number>();
     for (const item of items) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-    return json([...counts].map(([name, count]) => ({ name, count })).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)));
+    return json([...counts].map(([name, count]) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name, count, legacyNames: [] })).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)));
   }
 
   if (path === '/catalog/tags') {

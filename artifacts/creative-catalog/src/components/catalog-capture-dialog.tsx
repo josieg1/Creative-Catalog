@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, Link } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
+import { GroupBox, Sheet, SheetRow } from '@workspace/creative-catalog-design-system/components/ui/sheet';
 import {
   getGetCatalogCategoriesQueryKey,
   getGetCatalogItemQueryKey,
@@ -259,66 +260,64 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                 <Link href="/contribute" className="btn btn-text" onClick={() => changeOpen(false)} data-testid="link-manual-entry">
                   Enter manually
                 </Link>
-                <button className="btn" type="submit" disabled={inspectMutation.isPending || !url.trim()} data-testid="button-inspect-link">
+                <button className="btn cc-button--framed" type="submit" disabled={inspectMutation.isPending || !url.trim()} data-testid="button-inspect-link">
                   {inspectMutation.isPending ? 'Reading…' : 'Continue'}
                 </button>
               </div>
             </form>
           ) : (
-            <form className="capture-review-form" onSubmit={save} data-testid="form-review-capture">
+            <form className="capture-review-form" onSubmit={save} data-density="-1" data-testid="form-review-capture">
               <div className="capture-source" data-testid="text-preview-source">
                 <span>Source</span>
                 <span>{preview.sourceUrl}</span>
               </div>
               {values.imageUrl.trim() && (
-                <div className="capture-image-preview" data-testid="preview-thumbnail">
-                  <img src={values.imageUrl.trim()} alt="" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
-                  <span>Suggested image</span>
-                </div>
-              )}
-              <div className="capture-fields">
-                <div className="form-field span-2">
-                  <label htmlFor="review-source-url">Source URL *</label>
-                  <input id="review-source-url" type="url" required value={values.sourceUrl} onChange={(event) => updateField('sourceUrl', event.target.value)} data-testid="input-review-source-url" />
-                </div>
-                <div className="form-field span-2">
-                  <label htmlFor="review-title">Title *</label>
-                  <input id="review-title" required maxLength={180} value={values.title} onChange={(event) => updateField('title', event.target.value)} data-testid="input-review-title" />
-                </div>
-                <div className="form-field">
-                  <label htmlFor="review-category">Category *</label>
-                  <input id="review-category" list="capture-category-options" required maxLength={80} value={values.category} onChange={(event) => updateField('category', event.target.value)} data-testid="input-review-category" />
-                  <datalist id="capture-category-options">{(categoriesQuery.data ?? []).map((category) => <option value={category.name} key={category.name} />)}</datalist>
-                  {categoriesQuery.isLoading && <span className="field-hint" role="status" data-testid="status-categories-loading">Loading categories…</span>}
-                  {categoriesQuery.isError && <span className="field-hint" role="status" data-testid="status-categories-error">Category suggestions are unavailable; you can still type one.</span>}
-                </div>
-                {(categoriesQuery.data ?? []).length > 0 && (
-                  <div className="span-2"><ShelfPicker mainShelf={values.category} value={extraShelves} onChange={setExtraShelves} shelves={categoriesQuery.data ?? []} idPrefix="capture" /></div>
-                )}
-                <div className="form-field span-2">
-                  <label htmlFor="review-description">Description</label>
-                  <textarea id="review-description" maxLength={1000} value={values.description} onChange={(event) => updateField('description', event.target.value)} data-testid="input-review-description" />
-                  <span className="field-hint" data-testid="text-description-count">{values.description.length}/1000</span>
-                </div>
-                <div className="form-field">
-                  <label htmlFor="review-image-url">Thumbnail URL</label>
-                  <input id="review-image-url" type="url" value={values.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="Optional" data-testid="input-review-image-url" />
-                </div>
-                <div className="span-2"><CatalogFacetEditor value={facets} onChange={setFacets} idPrefix="capture" /></div>
-                {!owner && (
-                  <div className="form-field span-2">
-                    <label htmlFor="capture-contributor">Your name *</label>
-                    <input id="capture-contributor" value={contributor} onChange={(event) => setContributor(event.target.value)} required maxLength={100} autoComplete="name" data-testid="input-capture-contributor" />
-                    <span className="field-hint">Required so the owner can review your suggestion.</span>
+                <figure className="cc-stack" data-space="tight" style={{ margin: '0 0 var(--space-group)' }} data-testid="preview-thumbnail">
+                  <div className="capture-image-preview" style={{ margin: 0 }}>
+                    <img src={values.imageUrl.trim()} alt="" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
                   </div>
+                  <figcaption className="field-hint">Suggested image</figcaption>
+                </figure>
+              )}
+              <Sheet label="Review captured details">
+                <SheetRow label="Source URL *" htmlFor="review-source-url">
+                  <input id="review-source-url" className="cc-input" type="url" required value={values.sourceUrl} onChange={(event) => updateField('sourceUrl', event.target.value)} data-testid="input-review-source-url" />
+                </SheetRow>
+                <SheetRow label="Title *" htmlFor="review-title">
+                  <input id="review-title" className="cc-input" required maxLength={180} value={values.title} onChange={(event) => updateField('title', event.target.value)} data-testid="input-review-title" />
+                </SheetRow>
+                <SheetRow
+                  label="Category *"
+                  htmlFor="review-category"
+                  hint={categoriesQuery.isLoading ? 'Loading categories…' : categoriesQuery.isError ? 'Category suggestions are unavailable; you can still type one.' : undefined}
+                >
+                  <input id="review-category" className="cc-input" list="capture-category-options" required maxLength={80} value={values.category} onChange={(event) => updateField('category', event.target.value)} data-testid="input-review-category" />
+                  <datalist id="capture-category-options">{(categoriesQuery.data ?? []).map((category) => <option value={category.name} key={category.name} />)}</datalist>
+                </SheetRow>
+                <SheetRow label="Thumbnail URL" htmlFor="review-image-url">
+                  <input id="review-image-url" className="cc-input" type="url" value={values.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="Optional" data-testid="input-review-image-url" />
+                </SheetRow>
+                <SheetRow label="Description" htmlFor="review-description">
+                  <textarea id="review-description" className="cc-textarea" maxLength={1000} value={values.description} onChange={(event) => updateField('description', event.target.value)} data-testid="input-review-description" />
+                  <span className="field-hint" data-testid="text-description-count">{values.description.length}/1000</span>
+                </SheetRow>
+                {!owner && (
+                  <SheetRow label="Your name *" htmlFor="capture-contributor" hint="Required so the owner can review your suggestion.">
+                    <input id="capture-contributor" className="cc-input" value={contributor} onChange={(event) => setContributor(event.target.value)} required maxLength={100} autoComplete="name" data-testid="input-capture-contributor" />
+                  </SheetRow>
                 )}
-                <div className="form-field span-2">
-                  <span className="field-label">Tags <span className="label-optional">Optional</span></span>
-                  <div className="tag-field"><TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="capture" /></div>
-                  {tagsQuery.isLoading && <span className="field-hint" role="status" data-testid="status-tags-loading">Loading shared tag suggestions…</span>}
-                  {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-tags-error">Tag suggestions are unavailable; you can still add your own.</span>}
+                <div style={{ gridColumn: '1 / -1' }} className="cc-stack" data-space="group">
+                  {(categoriesQuery.data ?? []).length > 0 && (
+                    <ShelfPicker mainShelf={values.category} value={extraShelves} onChange={setExtraShelves} shelves={categoriesQuery.data ?? []} idPrefix="capture" />
+                  )}
+                  <CatalogFacetEditor value={facets} onChange={setFacets} idPrefix="capture" />
+                  <GroupBox legend="Tags (optional)" dotted>
+                    <div className="tag-field"><TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="capture" /></div>
+                    {tagsQuery.isLoading && <span className="field-hint" role="status" data-testid="status-tags-loading">Loading shared tag suggestions…</span>}
+                    {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-tags-error">Tag suggestions are unavailable; you can still add your own.</span>}
+                  </GroupBox>
                 </div>
-              </div>
+              </Sheet>
               {sessionQuery.isLoading && <p className="field-hint" role="status" data-testid="status-capture-owner-check">Checking owner session…</p>}
               {sessionQuery.isError && (
                 <div className="capture-alert" role="alert" data-testid="status-capture-owner-error">
@@ -331,7 +330,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                 <button type="button" className="btn btn-text" onClick={() => { setPreview(null); setSaveError(''); }} data-testid="button-back-to-url">
                   <PixelIcon name="arrowLeft" /> Change link
                 </button>
-                <button className="btn" type="submit" disabled={saving || sessionQuery.isLoading || sessionQuery.isError} data-testid="button-save-captured-item">
+                <button className="btn cc-button--framed" type="submit" disabled={saving || sessionQuery.isLoading || sessionQuery.isError} data-testid="button-save-captured-item">
                   {saving ? 'Sending…' : owner ? 'Add to catalog' : 'Send for review'}
                 </button>
               </div>

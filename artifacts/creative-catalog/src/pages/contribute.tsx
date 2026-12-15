@@ -20,6 +20,7 @@ import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/ca
 import { TagPicker } from '@/components/catalog-tags';
 import { ShelfPicker } from '@/components/shelf-picker';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
+import { GroupBox, Sheet, SheetActions, SheetRow } from '@workspace/creative-catalog-design-system/components/ui/sheet';
 
 type FormValues = {
   title: string;
@@ -154,54 +155,50 @@ export default function ContributePage() {
 
       {!sessionQuery.isLoading && !sessionQuery.isError && receipt === null && (
         <form className="form-surface" style={{ marginTop: 0 }} onSubmit={submit} data-testid="form-contribute">
-          <div className="form-field">
-            <label htmlFor="title">Title *</label>
-            <input id="title" value={values.title} onChange={(event) => updateField('title', event.target.value)} required maxLength={180} placeholder="Name of the archive or resource" data-testid="input-title" />
-          </div>
-          <div className="form-field">
-            <label htmlFor="source-url">Source URL *</label>
-            <input id="source-url" type="url" value={values.sourceUrl} onChange={(event) => updateField('sourceUrl', event.target.value)} required placeholder="https://" data-testid="input-source-url" />
-            <span className="field-hint">A direct link to the collection or source page.</span>
-          </div>
-          <div className="form-field">
-            <label htmlFor="category">Category *</label>
-            <input id="category" list="category-options" value={values.category} onChange={(event) => updateField('category', event.target.value)} required maxLength={80} placeholder="Choose or name a category" data-testid="input-category" />
-            <datalist id="category-options">{(categoriesQuery.data ?? []).map((category) => <option value={category.name} key={category.name} />)}</datalist>
-            {categoriesQuery.isLoading && <span className="field-hint" role="status">Loading category suggestions…</span>}
-            {categoriesQuery.isError && <span className="field-hint" role="status">Category suggestions are unavailable; you can still type one.</span>}
-          </div>
-          {(categoriesQuery.data ?? []).length > 0 && (
-            <ShelfPicker mainShelf={values.category} value={extraCategories} onChange={setExtraCategories} shelves={categoriesQuery.data ?? []} idPrefix="contribute" />
-          )}
-          <div className="form-field">
-            <span className="field-label">Tags <span className="label-optional">Optional</span></span>
-            <div className="tag-field"><TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="contribute" /></div>
-            {tagsQuery.isError && <span className="field-hint" role="status">Shared tag suggestions are unavailable; you can still add your own.</span>}
-          </div>
-          <div className="form-field">
-            <label htmlFor="image-url">Thumbnail image URL <span className="label-optional">Optional</span></label>
-            <input id="image-url" type="url" value={values.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="https://" data-testid="input-image-url" />
-          </div>
-          <div className="form-field">
-            <label htmlFor="description">Description <span className="label-optional">Optional</span></label>
-            <textarea id="description" value={values.description} onChange={(event) => updateField('description', event.target.value)} maxLength={1000} placeholder="A concise description of the resource" data-testid="input-description" />
-            <span className="field-hint" style={{ textAlign: 'right' }}>{values.description.length}/1000</span>
-          </div>
-          <CatalogFacetEditor value={facets} onChange={setFacets} idPrefix="contribute" />
-          {!owner && (
-            <div className="form-field">
-              <label htmlFor="contributor">Your name *</label>
-              <input id="contributor" value={values.contributor} onChange={(event) => updateField('contributor', event.target.value)} required maxLength={100} autoComplete="name" aria-invalid={Boolean(error && !values.contributor.trim())} data-testid="input-contributor" />
-              <span className="field-hint">Required so the owner can review your suggestion.</span>
+          <Sheet label={owner ? 'Add to the catalog' : 'Suggest a find'}>
+            <SheetRow label="Title *" htmlFor="title">
+              <input id="title" className="cc-input" value={values.title} onChange={(event) => updateField('title', event.target.value)} required maxLength={180} placeholder="Name of the archive or resource" data-testid="input-title" />
+            </SheetRow>
+            <SheetRow label="Source URL *" htmlFor="source-url" hint="A direct link to the collection or source page.">
+              <input id="source-url" className="cc-input" type="url" value={values.sourceUrl} onChange={(event) => updateField('sourceUrl', event.target.value)} required placeholder="https://" data-testid="input-source-url" />
+            </SheetRow>
+            <SheetRow
+              label="Category *"
+              htmlFor="category"
+              hint={categoriesQuery.isLoading ? 'Loading category suggestions…' : categoriesQuery.isError ? 'Category suggestions are unavailable; you can still type one.' : undefined}
+            >
+              <input id="category" className="cc-input" list="category-options" value={values.category} onChange={(event) => updateField('category', event.target.value)} required maxLength={80} placeholder="Choose or name a category" data-testid="input-category" />
+              <datalist id="category-options">{(categoriesQuery.data ?? []).map((category) => <option value={category.name} key={category.name} />)}</datalist>
+            </SheetRow>
+            <SheetRow label="Thumbnail URL" htmlFor="image-url" hint="Optional">
+              <input id="image-url" className="cc-input" type="url" value={values.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="https://" data-testid="input-image-url" />
+            </SheetRow>
+            <SheetRow label="Description" htmlFor="description" hint={`${values.description.length}/1000 · Optional`}>
+              <textarea id="description" className="cc-textarea" value={values.description} onChange={(event) => updateField('description', event.target.value)} maxLength={1000} placeholder="A concise description of the resource" data-testid="input-description" />
+            </SheetRow>
+            {!owner && (
+              <SheetRow label="Your name *" htmlFor="contributor" hint="Required so the owner can review your suggestion.">
+                <input id="contributor" className="cc-input" value={values.contributor} onChange={(event) => updateField('contributor', event.target.value)} required maxLength={100} autoComplete="name" aria-invalid={Boolean(error && !values.contributor.trim())} data-testid="input-contributor" />
+              </SheetRow>
+            )}
+            <div style={{ gridColumn: '1 / -1' }} className="cc-stack" data-space="group">
+              {(categoriesQuery.data ?? []).length > 0 && (
+                <ShelfPicker mainShelf={values.category} value={extraCategories} onChange={setExtraCategories} shelves={categoriesQuery.data ?? []} idPrefix="contribute" />
+              )}
+              <GroupBox legend="Tags (optional)" dotted>
+                <div className="tag-field"><TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="contribute" /></div>
+                {tagsQuery.isError && <span className="field-hint" role="status">Shared tag suggestions are unavailable; you can still add your own.</span>}
+              </GroupBox>
+              <CatalogFacetEditor value={facets} onChange={setFacets} idPrefix="contribute" />
+              {error && <p className="form-error" role="alert" data-testid="text-submit-error">{error}</p>}
             </div>
-          )}
-          {error && <p className="form-error" role="alert" data-testid="text-submit-error">{error}</p>}
-          <div className="form-actions">
-            <Link href="/" className="btn btn-text" data-testid="link-cancel-contribution">Cancel</Link>
-            <button className="btn" type="submit" disabled={isSaving || sessionQuery.isFetching} data-testid="button-submit-contribution">
-              {isSaving ? 'Sending…' : owner ? 'Add to catalog' : 'Send for review'}
-            </button>
-          </div>
+            <SheetActions>
+              <Link href="/" className="btn btn-text" data-testid="link-cancel-contribution">Cancel</Link>
+              <button className="btn cc-button--framed" type="submit" disabled={isSaving || sessionQuery.isFetching} data-testid="button-submit-contribution">
+                {isSaving ? 'Sending…' : owner ? 'Add to catalog' : 'Send for review'}
+              </button>
+            </SheetActions>
+          </Sheet>
         </form>
       )}
     </main>

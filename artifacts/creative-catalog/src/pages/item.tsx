@@ -20,6 +20,7 @@ import { TagList, TagPicker } from '@/components/catalog-tags';
 import { ItemThumbnail, isGifUrl, sourceHost } from '@/components/catalog-media';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import { ShelfPicker } from '@/components/shelf-picker';
+import { CategoryIcon } from '@workspace/creative-catalog-design-system/components/ui/category-icon';
 import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
 import { isStaticSite } from '@/lib/static-site';
 
@@ -262,11 +263,11 @@ export default function ItemPage() {
         </div>
         <div>
           <p className="detail-overline t-label-l">
-            <Link href={shelfHref(item.category)} className="detail-shelf" data-testid="link-item-shelf">{item.category}</Link>
+            <Link href={shelfHref(item.category)} className="detail-shelf" data-testid="link-item-shelf"><CategoryIcon shelf={item.category} className="pixel-icon--sm" />{item.category}</Link>
             {(item.extraCategories ?? []).length > 0 && <>
               <span className="detail-also-on"> · also on </span>
               {(item.extraCategories ?? []).map((name, index) => (
-                <span key={name}>{index > 0 && ', '}<Link href={shelfHref(name)} className="detail-shelf" data-testid="link-item-extra-shelf">{name}</Link></span>
+                <span key={name}>{index > 0 && ', '}<Link href={shelfHref(name)} className="detail-shelf" data-testid="link-item-extra-shelf"><CategoryIcon shelf={name} className="pixel-icon--sm" />{name}</Link></span>
               ))}
             </>}
           </p>

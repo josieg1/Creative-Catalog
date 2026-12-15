@@ -10,3 +10,7 @@ description: Single-colour pixel-art icons on a 21 px grid, mostly from Streamli
 - **Sizing (responsive):** no size is baked in. Icons fill `var(--icon-size)` from `styles.css`, which steps up at 600px and 1200px: `--icon-size-sm` 16/16/18px, `--icon-size` 18/20/22px, `--icon-size-lg` 40/44/48px, `--icon-size-xl` 64/72/84px. Use the `pixel-icon--sm|lg|xl` classes or set `--icon-size` on a parent component; pass `size` only for a fixed one-off.
 - **Adding icons:** map a name to a Streamline id in `STREAMLINE` (browse https://icon-sets.iconify.design/streamline-pixel/) or describe its pixels in `CUSTOM`, then run `pnpm icons`.
 - **Representative use:** Catalog app bar search, layout toggle, filter panel, item actions, dialogs, pagination and feedback states.
+
+## Full library
+
+`src/components/ui/pixel-icons.tsx` (generated) exports all 662 Streamline Pixel icons, one named export each (`px` + the Streamline id in PascalCase, e.g. `pxMusicVinylRecord` for `music-vinyl-record`). Pass one as `<PixelIcon icon={pxMusicVinylRecord} />`. Apps bundle only the icons they import. The preview's "Pixel icon library" page lists and searches them and shows the import line for each. Shelf and group pairings live in `category-icon` (see category-icon.md).

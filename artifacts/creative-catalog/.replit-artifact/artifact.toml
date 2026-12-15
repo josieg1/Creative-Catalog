@@ -19,6 +19,16 @@ build = [ "pnpm", "--filter", "@workspace/creative-catalog", "run", "build" ]
 serve = "static"
 publicDir = "artifacts/creative-catalog/dist/public"
 
+# The design system's style guide is built into dist/public/design-system (see the build script)
+# and served at /design-system/; its pages use hash links, so only its index needs a rewrite.
+[[services.production.rewrites]]
+from = "/design-system"
+to = "/design-system/index.html"
+
+[[services.production.rewrites]]
+from = "/design-system/*"
+to = "/design-system/index.html"
+
 [[services.production.rewrites]]
 from = "/*"
 to = "/index.html"

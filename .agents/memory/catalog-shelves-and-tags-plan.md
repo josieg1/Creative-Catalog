@@ -47,6 +47,7 @@ Run from the Shell against the development database. Every script previews by de
 2. **Add the new shelves** (after Josie approves; see Decisions).
     - Add each to `catalogShelfDefinitions` and its group in `catalogShelfGroupDefinitions` (`artifacts/api-server/src/lib/catalog-shelves.ts`).
     - Add match words for each in `shelfTerms` (`artifacts/api-server/src/lib/catalog-shelf-sort.ts`) so `shelves:sort` fills them.
+    - Pair each new shelf with a pixel icon in `shelfIcons` (`artifacts/creative-catalog-design-system/src/components/ui/category-icon.tsx`); browse the library at `/design-system/#page=pixel-icon-library`.
     - Candidates so far, from the first 60 entries:
 
       | Proposed shelf | Group | Examples on the live site |

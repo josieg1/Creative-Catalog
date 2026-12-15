@@ -42,15 +42,22 @@ export const pixelIconNames = Object.keys(ICONS) as PixelIconName[];
 /** Names of icons that come from Streamline (the rest are original). */
 export const streamlineIconNames: readonly PixelIconName[] = ["bin","book","bookmark","cloudOff","edit","image","info","link","list","loading","notFound","refresh","save","search","searchRemove","sliders"];
 
-type PixelIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'dangerouslySetInnerHTML'> & {
+type PixelIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'dangerouslySetInnerHTML'> & ({
+  /** A short name from the UI set. */
   name: PixelIconName;
+  icon?: never;
+} | {
+  /** Any icon from the full library: an export of components/ui/pixel-icons (e.g. pxMusicVinylRecord). */
+  icon: string;
+  name?: never;
+}) & {
   /** Fixed size (px or any CSS length). Omit to use the responsive var(--icon-size) from CSS. */
   size?: number | string;
   /** Accessible label. Omit for decorative icons next to visible text. */
   title?: string;
 };
 
-export function PixelIcon({ name, size, title, className, style, ...rest }: PixelIconProps) {
+export function PixelIcon({ name, icon, size, title, className, style, ...rest }: PixelIconProps) {
   const sized: CSSProperties | undefined = size == null
     ? style
     : { ...style, ['--icon-size' as string]: typeof size === 'number' ? `${size}px` : size };
@@ -64,7 +71,7 @@ export function PixelIcon({ name, size, title, className, style, ...rest }: Pixe
       aria-label={title}
       focusable="false"
       {...rest}
-      dangerouslySetInnerHTML={{ __html: ICONS[name] }}
+      dangerouslySetInnerHTML={{ __html: icon ?? (name ? ICONS[name] : '') }}
     />
   );
 }

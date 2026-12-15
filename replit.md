@@ -24,7 +24,12 @@ The hard rules, in short:
 
   Always use the font variables (`--font-display`, `--font-ui`, `--font-mono` …). Never use the small Redaction cuts.
 - **Geometry:** square corners with the 2px pixel notch (`--notch`), dashed ASCII rules, `>` markers and `[ ]` brackets. No rounded corners and no drop shadows.
-- **Icons:** Streamline Pixel, through `PixelIcon` from `@workspace/creative-catalog-design-system/components/ui/pixel-icon`. Never use Lucide. Size icons with `--icon-size` or the `pixel-icon--sm|lg|xl` classes, never fixed pixels. Keep the "Icons by Streamline, CC BY 4.0" credit.
+- **Icons:** Streamline Pixel only; never use Lucide.
+  - `PixelIcon` (`…/components/ui/pixel-icon`) for the UI's short names.
+  - Any of the 662 library icons from `…/components/ui/pixel-icons`, as `<PixelIcon icon={pxMusicVinylRecord} />`. Browse them at `/design-system/#page=pixel-icon-library`.
+  - Every shelf and group has its own icon in `…/components/ui/category-icon` (`<CategoryIcon shelf groupId />`). It shows in the sidebar, the results heading, the listing pills and the item page. **When you add a shelf, pair it with an icon there.**
+  - Use icons generously where they help recognition. Size them with `--icon-size` or the `pixel-icon--sm|lg|xl` classes, never fixed pixels.
+  - Keep the "Icons by Streamline, CC BY 4.0" credit.
 - **Interaction (the ASCII grammar):**
   - Hover on a boxed control inverts it (reverse video). Hover on a text action shows `[ brackets ]`.
   - Selected is reverse video plus a `> ` caret.
@@ -38,13 +43,16 @@ The hard rules, in short:
 
 Where the styles live:
 
-- **Tokens:** `tokens.json` in the design system is the source of truth for its tokens. `pnpm tokens` regenerates `src/index.css` and `src/generated/tokens.tsx` from it; never hand-edit generated files.
-- **The app's styles:** `artifacts/creative-catalog/src/app.css`. It mirrors the design system's tokens and interaction rules, because app components don't import design-system components yet. When you change a rule, change the design system first, then `app.css`. New ASCII-grammar rules go in the grammar blocks at the end of each file.
+- **Tokens:** `tokens.json` in the design system is the single source for colours (light and dark), fonts and radius. `pnpm tokens` regenerates its `src/index.css`; never hand-edit generated files.
+- **The site's theme:** the site's `src/index.css` imports the design system's `styles.css`, so token changes reach the site automatically. Dark mode follows the device through the design system's `.dark` class, set in the site's `index.html`.
+- **The site's own stylesheet:** `artifacts/creative-catalog/src/app.css` holds no colour or font values. It aliases the tokens to the role names its components use (`--md-surface: hsl(var(--background))`) and lays out the site, including the ASCII interaction rules for the site's own classes. New grammar rules go in the grammar blocks at the end of `app.css` and of the design system's `src/preview/catalog.css`.
 - **Shadcn kit:** `artifacts/creative-catalog/src/components/ui/*` is Replit's scaffolded shadcn kit. Only a few files are used; build new UI from design-system components or the app's classes, not new kit components.
+
+**The style guide is part of the site.** The site's build also builds it into `dist/public/design-system`, so it's published at `/design-system/` and linked from the sidebar credit line.
 
 **Enforcement:** `pnpm run typecheck` ends with `pnpm run check:design` (`scripts/check-design.mjs`). It fails on:
 
-- hard-coded colours;
+- hard-coded colours, including any colour value in `app.css`;
 - `rounded-*`, `shadow-*`, `transition`, `duration-*`, `ease-*` and `animate-*` classes;
 - Lucide imports;
 - raw font families;

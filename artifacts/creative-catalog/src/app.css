@@ -1,115 +1,70 @@
 /*
- * Creative Catalog — Material 3 styling.
- * Strict grayscale (white canvas in light mode, black in dark mode) following the device appearance.
- * Token names follow the Material 3 color roles so the palette can be swapped in one place.
+ * Creative Catalog — site styles.
+ * Every colour, font and icon size comes from the design system
+ * (@workspace/creative-catalog-design-system, imported by index.css). This file only gives the
+ * design system's tokens the role names the site's components use (Material 3 colour roles,
+ * font roles) and lays out the site. Change a value in the design system's tokens.json, never here.
+ * Dark mode follows the device: index.html sets the design system's .dark class before first paint.
  */
 
 :root {
   color-scheme: light dark;
 
-  /* Strict grayscale roles from the Creative Catalog design system (tokens.json). */
-  --md-primary: #111111;
-  --md-on-primary: #ffffff;
-  --md-primary-container: #111111;
-  --md-on-primary-container: #ffffff;
-  --md-secondary-container: #eaeaea;
-  --md-on-secondary-container: #111111;
-  --md-error: #414141;
-  --md-on-error: #ffffff;
-  --md-error-container: #f1f1f1;
-  --md-on-error-container: #111111;
+  /* Colour roles → design-system tokens (light and dark both come from tokens.json). */
+  --md-primary: hsl(var(--primary));
+  --md-on-primary: hsl(var(--primary-foreground));
+  --md-primary-container: hsl(var(--primary));
+  --md-on-primary-container: hsl(var(--primary-foreground));
+  --md-secondary-container: hsl(var(--secondary));
+  --md-on-secondary-container: hsl(var(--secondary-foreground));
+  --md-error: hsl(var(--destructive));
+  --md-on-error: hsl(var(--destructive-foreground));
+  --md-error-container: hsl(var(--secondary));
+  --md-on-error-container: hsl(var(--secondary-foreground));
 
-  --md-surface: #ffffff;
-  --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f7f7f7;
-  --md-surface-container: #f5f5f5;
-  --md-surface-container-high: #f0f0f0;
-  --md-surface-container-highest: #e8e8e8;
-  --md-on-surface: #111111;
-  --md-on-surface-variant: #505050;
-  --md-outline: #757575;
-  --md-outline-variant: #d4d4d4;
-  --md-scrim: rgba(0, 0, 0, 0.32);
+  --md-surface: hsl(var(--background));
+  --md-surface-container-lowest: hsl(var(--background));
+  --md-surface-container-low: hsl(var(--sidebar));
+  --md-surface-container: hsl(var(--muted));
+  --md-surface-container-high: hsl(var(--secondary));
+  --md-surface-container-highest: hsl(var(--sidebar-accent));
+  --md-on-surface: hsl(var(--foreground));
+  --md-on-surface-variant: hsl(var(--muted-foreground));
+  --md-outline: hsl(var(--input));
+  --md-outline-variant: hsl(var(--border));
+  --md-inverse-surface: hsl(var(--foreground));
+  --md-inverse-on-surface: hsl(var(--background));
+  --md-scrim: rgb(0 0 0 / 0.4); /* design-check-ignore: the scrim stays black in both themes */
 
-  /* Pixel geometry: everything is square; corners get a 2px notch (see "Pixel geometry" below)
-     to echo the open corners of the pixel icons. */
-  --md-shape-xs: 0;
-  --md-shape-s: 0;
-  --md-shape-m: 0;
-  --md-shape-l: 0;
-  --md-shape-xl: 0;
-  --md-shape-full: 0;
+  /* Pixel geometry: everything is square (the design system's radius is 0); corners get a 2px
+     notch to echo the open corners of the pixel icons. */
+  --md-shape-xs: var(--radius);
+  --md-shape-s: var(--radius);
+  --md-shape-m: var(--radius);
+  --md-shape-l: var(--radius);
+  --md-shape-xl: var(--radius);
+  --md-shape-full: var(--radius);
   --px: 2px;
   --notch: polygon(var(--px) 0, calc(100% - var(--px)) 0, 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, 0 calc(100% - var(--px)), 0 var(--px));
   --ascii-rule: repeating-linear-gradient(90deg, var(--md-outline) 0 4px, transparent 4px 8px);
 
-  --md-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
-  --md-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
-  --md-elevation-3: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+  /* No drop shadows: "elevation" is a hairline. */
+  --md-elevation-1: 0 0 0 1px var(--md-outline-variant);
+  --md-elevation-2: 0 0 0 1px var(--md-outline-variant);
+  --md-elevation-3: 0 0 0 1px var(--md-outline);
 
-  --md-ease: cubic-bezier(0.2, 0, 0, 1);
-  --md-font: 'Red Hat Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* Type: Redaction (MCKL) only for large headlines and the wordmark; the Red Hat family for everything else.
-     Red Hat Text = reading text (default), Red Hat Display = titles and interface, Red Hat Mono = small info. */
-  --font-display: 'Redaction 20', Georgia, serif;
-  --font-accent: 'Redaction 70', Georgia, serif;
-  --font-ui: 'Red Hat Display', system-ui, sans-serif;
-  --font-mono: 'Red Hat Mono', ui-monospace, monospace;
+  --md-ease: steps(1, end);
+
+  /* Font roles → design-system fonts. Redaction only for large headlines and the wordmark;
+     Red Hat Text for reading, Red Hat Display for titles and interface, Red Hat Mono for small info. */
+  --md-font: var(--app-font-text);
+  --font-display: var(--app-font-display);
+  --font-accent: var(--app-font-accent);
+  --font-ui: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
 
   --app-bar-height: 64px;
-  --pane-width: 288px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --md-primary: #f5f5f5;
-    --md-on-primary: #000000;
-    --md-primary-container: #f5f5f5;
-    --md-on-primary-container: #000000;
-    --md-secondary-container: #252525;
-    --md-on-secondary-container: #f5f5f5;
-    --md-error: #dedede;
-    --md-on-error: #000000;
-    --md-error-container: #252525;
-    --md-on-error-container: #f5f5f5;
-
-    --md-surface: #000000;
-    --md-surface-container-lowest: #000000;
-    --md-surface-container-low: #0a0a0a;
-    --md-surface-container: #101010;
-    --md-surface-container-high: #171717;
-    --md-surface-container-highest: #252525;
-    --md-on-surface: #f5f5f5;
-    --md-on-surface-variant: #c2c2c2;
-    --md-outline: #7a7a7a;
-    --md-outline-variant: #333333;
-    --md-scrim: rgba(0, 0, 0, 0.6);
-
-    --md-elevation-1: 0 0 0 1px #333333;
-    --md-elevation-2: 0 0 0 1px #333333;
-    --md-elevation-3: 0 0 0 1px #4a4a4a, 0 6px 16px rgba(0, 0, 0, 0.6);
-
-    /* shadcn/Tailwind variables used by dialogs, toasts and tooltips */
-    --background: 0 0% 0%;
-    --foreground: 0 0% 96%;
-    --border: 0 0% 20%;
-    --card: 0 0% 6%;
-    --card-foreground: 0 0% 96%;
-    --popover: 0 0% 9%;
-    --popover-foreground: 0 0% 96%;
-    --primary: 0 0% 96%;
-    --primary-foreground: 0 0% 0%;
-    --secondary: 0 0% 15%;
-    --secondary-foreground: 0 0% 96%;
-    --muted: 0 0% 9%;
-    --muted-foreground: 0 0% 76%;
-    --accent: 0 0% 15%;
-    --accent-foreground: 0 0% 96%;
-    --destructive: 0 0% 87%;
-    --destructive-foreground: 0 0% 0%;
-    --input: 0 0% 48%;
-    --ring: 0 0% 100%;
-  }
+  --pane-width: 304px;
 }
 
 /* ---------- Base ---------- */
@@ -523,15 +478,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 }
 
 /* ---------- Pixel icons ---------- */
-/* Responsive icon sizing (mirrors the design system's styles.css): icons fill var(--icon-size),
-   which steps up with screen width; components pick a step with --icon-size or a modifier class. */
-:root { --icon-size-sm: 16px; --icon-size: 18px; --icon-size-lg: 40px; --icon-size-xl: 64px; }
-@media (min-width: 600px) { :root { --icon-size-sm: 16px; --icon-size: 20px; --icon-size-lg: 44px; --icon-size-xl: 72px; } }
-@media (min-width: 1200px) { :root { --icon-size-sm: 18px; --icon-size: 22px; --icon-size-lg: 48px; --icon-size-xl: 84px; } }
-.pixel-icon { display: inline-block; flex: none; width: var(--icon-size); height: var(--icon-size); shape-rendering: crispEdges; vertical-align: middle; }
-.pixel-icon--sm { --icon-size: var(--icon-size-sm); }
-.pixel-icon--lg { --icon-size: var(--icon-size-lg); }
-.pixel-icon--xl { --icon-size: var(--icon-size-xl); }
+/* Pixel icon sizing (--icon-size steps, .pixel-icon, --sm/--lg/--xl) comes from the design system. */
 /* Per-component steps */
 .chip, .tag-search, .tag-group-toggle, .text-link, .nav-expand, .capture-progress-label { --icon-size: var(--icon-size-sm); }
 .pane-credit { margin: 24px 16px 0; color: var(--md-on-surface-variant); font-family: var(--font-mono); font-size: 11px; line-height: 16px; letter-spacing: 0; }
@@ -754,3 +701,13 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 .detail-shelf { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
 @media (hover: hover) { .detail-shelf:hover { background: var(--ink); color: var(--paper); border-bottom-color: transparent; } }
 .detail-also-on { text-transform: none; letter-spacing: 0; }
+
+/* Category icons: every shelf and group carries its pixel icon (pairings live in the design
+   system's components/ui/category-icon). Sizes derive from the responsive --icon-size steps. */
+.nav-item .category-icon { margin: -2px 8px 0 0; --icon-size: var(--icon-size-sm); }
+.nav-subitem .category-icon { opacity: 0.85; }
+.results-title { display: flex; align-items: center; gap: 14px; }
+.results-title-icon { --icon-size: calc(var(--icon-size-lg) * 0.75); flex: none; }
+.meta-pill .category-icon, .detail-shelf .category-icon { --icon-size: calc(var(--icon-size-sm) * 0.75); margin: -2px 5px 0 0; }
+.shelf-picker .category-icon { margin: -2px 6px 0 0; }
+.shelf-picker-group-name { display: inline-flex; align-items: center; }

@@ -98,8 +98,11 @@ export default function CatalogPage() {
   const selectedShelf = categories.find((category) => category.id === selectedShelfId)
     ?? (legacyCategory ? categories.find((category) => [category.name, ...category.legacyNames].includes(legacyCategory)) : undefined);
   const selectedShelfName = selectedShelf?.name ?? legacyCategory;
+  // Older API servers send shelves without group info; show them as a flat list instead.
+  const hasGroups = categories.length > 0 && categories.every((category) => Boolean(category.groupId));
   const groups = useMemo(() => {
     const byId = new Map<string, { id: string; name: string; count: number; shelves: typeof categories }>();
+    if (!hasGroups) return [];
     for (const category of categories) {
       const group = byId.get(category.groupId) ?? { id: category.groupId, name: category.groupName, count: 0, shelves: [] };
       group.count += category.count;
@@ -107,9 +110,9 @@ export default function CatalogPage() {
       byId.set(category.groupId, group);
     }
     return [...byId.values()];
-  }, [categories]);
-  const selectedGroup = groups.find((group) => group.id === selectedGroupId);
-  const activeGroupId = selectedShelf?.groupId ?? selectedGroup?.id ?? '';
+  }, [categories, hasGroups]);
+  const selectedGroup = selectedGroupId ? groups.find((group) => group.id === selectedGroupId) : undefined;
+  const activeGroupId = (hasGroups ? selectedShelf?.groupId : undefined) ?? selectedGroup?.id ?? '';
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => new Set());
   useEffect(() => {
     if (activeGroupId) setExpandedGroups((current) => current.has(activeGroupId) ? current : new Set(current).add(activeGroupId));
@@ -263,9 +266,15 @@ export default function CatalogPage() {
               <span>All items</span><span className="nav-count">{totalCount ?? ''}</span>
             </button>
             {categoriesQuery.isLoading && Array.from({ length: 6 }, (_, index) => <div key={index} className="skeleton skeleton-nav" data-testid="skeleton-categories" />)}
+            {!hasGroups && categories.map((category) => (
+              <button type="button" key={category.id ?? category.name} className={`nav-item state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
+                onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
+                <span>{category.name}</span><span className="nav-count">{category.count}</span>
+              </button>
+            ))}
             {groups.map((group) => {
               const expanded = expandedGroups.has(group.id);
-              const groupSelected = selectedGroup?.id === group.id && !selectedShelfId && !legacyCategory;
+              const groupSelected = Boolean(selectedGroup) && selectedGroup?.id === group.id && !selectedShelfId && !legacyCategory;
               return (
                 <div className="nav-group" key={group.id}>
                   <div className="nav-group-row">
@@ -310,7 +319,7 @@ export default function CatalogPage() {
             <div>
               <h1 className="results-title t-headline-s">{selectedShelfName || selectedGroup?.name || 'All items'}</h1>
               <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">
-                {selectedShelf && <><button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)}>{selectedShelf.groupName}</button> · </>}
+                {selectedShelf?.groupId && hasGroups && <><button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)}>{selectedShelf.groupName}</button> · </>}
                 {resultMeta}
               </p>
             </div>

@@ -347,6 +347,8 @@
   height: var(--icon-size);
   shape-rendering: crispEdges;
   vertical-align: middle;
+  /* Decorative: clicks go to the control around the icon. */
+  pointer-events: none;
 }
 .pixel-icon--sm { --icon-size: var(--icon-size-sm); }
 .pixel-icon--lg { --icon-size: var(--icon-size-lg); }

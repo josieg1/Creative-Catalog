@@ -13,6 +13,12 @@ function lazyPage(load: () => Promise<ComponentType>) {
 
 const PixelIconLibraryDemo = lazyPage(() => import('./demos/pixel-icon-library').then(({ PixelIconLibraryDemo }) => PixelIconLibraryDemo));
 const CategoryIconsDemo = lazyPage(() => import('./demos/category-icons').then(({ CategoryIconsDemo }) => CategoryIconsDemo));
+const GuiDesktopDemo = lazyPage(() => import('./demos/gui-desktop').then(({ GuiDesktopDemo }) => GuiDesktopDemo));
+const GuiWindowsDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiWindowsDemo }) => GuiWindowsDemo));
+const GuiMenusDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiMenusDemo }) => GuiMenusDemo));
+const GuiControlsDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiControlsDemo }) => GuiControlsDemo));
+const GuiAlertsDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiAlertsDemo }) => GuiAlertsDemo));
+const GuiStatesDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiStatesDemo }) => GuiStatesDemo));
 const ButtonDemo = lazyPage(() => import('./demos/button').then(({ ButtonDemo }) => ButtonDemo));
 const TextFieldDemo = lazyPage(() => import('./demos/text-field').then(({ TextFieldDemo }) => TextFieldDemo));
 const TagsDemo = lazyPage(() => import('./demos/tags').then(({ TagsDemo }) => TagsDemo));
@@ -98,6 +104,17 @@ export const NAV_GROUPS: NavGroup[] = [
       description: 'The pixel icon paired with every shelf and shelf group.',
       Page: CategoryIconsDemo,
     }],
+  },
+  {
+    name: 'Desktop GUI',
+    entries: [
+      { id: 'gui-desktop', name: 'Desktop', description: 'A working desktop scene: shelf icons, windows, a property sheet, menus and an alert.', Page: GuiDesktopDemo },
+      { id: 'gui-windows', name: 'Windows', description: 'Title tabs, pinstriped title bars, close, zoom and collapse boxes; front and back windows.', Page: GuiWindowsDemo },
+      { id: 'gui-menus', name: 'Menus', description: 'Menu bar, pull-down and pop-up menus with pointer and keyboard control.', Page: GuiMenusDemo },
+      { id: 'gui-controls', name: 'Controls and sheets', description: 'Property sheets, choice buttons, tabs, fields, checkboxes, radios and buttons.', Page: GuiControlsDemo },
+      { id: 'gui-alerts', name: 'Alerts and scrolling', description: 'System 7 alerts and dithered scroll bars.', Page: GuiAlertsDemo },
+      { id: 'gui-states', name: 'Interaction states', description: 'How the desktop layer reacts: press, selection, focus, default, unavailable.', Page: GuiStatesDemo },
+    ],
   },
   {
     name: 'Layout',

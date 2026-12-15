@@ -557,3 +557,30 @@ figure.cc-library-cell { cursor: default; }
 .cc-category-group { display: flex; align-items: center; gap: 8px; }
 .cc-category-sample { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .cc-category-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--color-border); font: 500 12px/16px var(--app-font-mono); }
+
+/* Desktop GUI pages */
+.cc-gui-scene { border: 1px solid var(--color-foreground); }
+.cc-gui-desk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 112px; min-height: 620px; }
+.cc-gui-windows { position: relative; min-height: 620px; }
+.cc-gui-win { position: absolute; }
+.cc-gui-win--list { width: min(560px, calc(100% - 40px)); height: 300px; }
+.cc-gui-win--sheet { width: min(520px, calc(100% - 40px)); }
+.cc-gui-win--static { position: relative; }
+.cc-gui-list-body { max-height: 240px; }
+.cc-gui-icons { border-left: 0; }
+.cc-gui-alert-wrap { position: absolute; left: 50%; top: 140px; transform: translateX(-50%); width: min(440px, calc(100% - 32px)); }
+.cc-gui-inline { display: inline-flex; align-items: center; gap: 6px; }
+.cc-gui-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.cc-gui-stage { position: relative; min-height: 330px; border: 1px solid var(--color-foreground); }
+.cc-gui-reopen { position: absolute; right: 16px; bottom: 16px; }
+.cc-gui-menu-stage { border: 1px solid var(--color-foreground); background: var(--color-background); min-height: 300px; }
+.cc-gui-menu-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; padding: 60px 18px 18px; }
+.cc-gui-pad { display: grid; gap: 18px; padding: 18px; border: 1px solid var(--color-foreground); background: var(--gui-desktop); }
+.cc-gui-two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+.cc-gui-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cc-gui-scrollbox { height: 200px; }
+.cc-gui-lines { margin: 0; padding: 6px 10px 6px 34px; font: 13px/20px var(--app-font-sans); }
+.cc-gui-states { background: var(--color-background); border: 1px solid var(--color-foreground); }
+.cc-gui-states td { padding: 8px; vertical-align: middle; }
+.cc-gui-show-focus { outline: 1px dotted var(--color-foreground); outline-offset: -4px; }
+@media (max-width: 760px) { .cc-gui-desk { grid-template-columns: minmax(0, 1fr); } .cc-gui-icons { grid-auto-flow: column; overflow-x: auto; justify-content: start; } .cc-gui-windows { min-height: 680px; } }

@@ -105,6 +105,7 @@ licence — wherever the icons ship (the site's sidebar and the preview carry it
 - `components/ui/pixel-icon` — the `PixelIcon` component and the short names the UI uses
   (`<PixelIcon name="search" />`), plus a few original glyphs (close, plus, chevrons, arrows, grid)
   drawn on Streamline's pixel pitch because the free set lacks them.
+- Icons are decorative and ignore the pointer (`pointer-events: none` on `.pixel-icon`), so clicks always land on the control around them; `PixelIcon` keeps its artwork between renders.
 - `components/ui/pixel-icons` — the whole library, 662 icons, one named export each
   (`pxMusicVinylRecord` …), used as `<PixelIcon icon={pxMusicVinylRecord} />`. Apps bundle only what
   they import. Browse and search them on the preview's "Pixel icon library" page.
@@ -138,6 +139,56 @@ Inputs keep a hard 1px rule that turns to ink on hover and gains the dashed focu
 outline; the caret is a block where the browser supports `caret-shape`. Text
 selection is reverse video. Do not add hover colors, shadows or transitions outside
 these rules; if a new control needs a state, pick the row above that fits it.
+
+## Desktop GUI layer
+
+A classic desktop vocabulary that the site will move toward. It's led by Xerox Star/GlobalView:
+
+- property sheets;
+- choice buttons whose chosen option is filled black;
+- labelled title tabs;
+- flat icons on a dithered desktop.
+
+From System 6/7 it takes window chrome: pinstriped title bars, close/zoom/collapse boxes, menus, alerts and scroll bars. It is strict grayscale; grays are 1-pixel dither patterns of the ink colour.
+
+- **Styles:** `src/gui.css`, exported as `./gui.css`. A consumer imports it after `styles.css`, and wraps a GUI area in an element with the `gui` class (classic focus, no transitions).
+- **Components:** `components/ui/gui`.
+  - Windows: `GuiWindow`.
+  - Menus: `GuiMenuBar`, `GuiMenu`, `GuiPopupButton`.
+  - Buttons and choices: `GuiButton`, `GuiChoices`, `GuiMultiChoices`, `GuiTabs`.
+  - Fields: `GuiRow` inside `.gui-sheet`, `GuiInput`, `GuiCheckbox`, `GuiRadio`.
+  - Other: `GuiAlert`, `GuiDesktopIcon`, `GuiList`.
+  - Scroll areas: the `gui-scroll` class.
+- **Style guide:** the "Desktop GUI" group. "Desktop" is a working scene built from catalog content.
+
+How the layer reacts. This is the classic GUI grammar: controls react to press and selection, not to hover.
+
+| State | Look |
+|---|---|
+| Rest | Paper fill, 1px ink rule |
+| Hover | Nothing changes on controls; only menu rows and list rows follow the pointer |
+| Pressed | Inverted while the pointer, Space or Return is down |
+| Selected | Stays inverted: chosen choice buttons, tabs, list rows, desktop icons (icon tile and label) |
+| Focus | 1px dotted rectangle just inside the control |
+| Default button | A heavier inner frame; answers Return |
+| Unavailable | Dotted rule, dithered gray fields, gray text; nothing reacts |
+| Front window | Pinstriped title bar, live boxes and commands; windows behind are flat, gray and boxless |
+| Open icon | An icon whose window is open has a dithered tile |
+| Choosing | The chosen menu row blinks twice (60ms steps) before the menu closes; no blink with reduced motion |
+
+Keyboard:
+
+- **Menus:** ↓ opens; ↑ ↓ Home End move; ← → switch menus; Return or Space chooses; Esc closes and returns focus to the title.
+- **Choice groups and tabs:** arrows move and choose, skipping unavailable options, and wrap round.
+- **Lists:** ↑ ↓ select; Return opens.
+- **Desktop icons:** Return opens; Space selects; Shift- or ⌘-click adds to the selection; double-click opens.
+
+Rules:
+
+- **Shadows:** the 2px hard offset shadow (`--gui-shadow`) is the only shadow in the system, for windows, menus and alerts.
+- **Round shapes:** radio buttons are the only round control.
+- **Sizes and icons:** keep control heights on `--gui-control-height` (24px). Icons come from the pixel library.
+- **Two grammars for now:** the site still uses the ASCII grammar above (hover inverts), and the GUI layer uses the classic one (press inverts). When a part of the site moves to GUI components, it takes the classic grammar with them, so don't mix the two inside one control group.
 
 ## Editing and maintaining the design system
 

@@ -48,6 +48,14 @@ Where the styles live:
 - **The site's own stylesheet:** `artifacts/creative-catalog/src/app.css` holds no colour or font values. It aliases the tokens to the role names its components use (`--md-surface: hsl(var(--background))`) and lays out the site, including the ASCII interaction rules for the site's own classes. New grammar rules go in the grammar blocks at the end of `app.css` and of the design system's `src/preview/catalog.css`.
 - **Shadcn kit:** `artifacts/creative-catalog/src/components/ui/*` is Replit's scaffolded shadcn kit. Only a few files are used; build new UI from design-system components or the app's classes, not new kit components.
 
+**Design direction: a classic desktop GUI.** The design system has a desktop GUI layer, Xerox Star/GlobalView-led with System 6/7 window chrome, in grayscale:
+
+- styles in `gui.css`;
+- components in `components/ui/gui`: windows, menus, property sheets with choice buttons and tabs, alerts, desktop icons and lists;
+- classic reactions: press inverts, selections fill black, dotted focus, a chosen menu row blinks.
+
+The site is meant to move toward it one area at a time. See `AGENTS.md` → "Desktop GUI layer" and the style guide's Desktop GUI pages. When moving an area, use those components rather than restyling the old ones.
+
 **The style guide is part of the site.** The site's build also builds it into `dist/public/design-system`, so it's published at `/design-system/` and linked from the sidebar credit line.
 
 **Enforcement:** `pnpm run typecheck` ends with `pnpm run check:design` (`scripts/check-design.mjs`). It fails on:

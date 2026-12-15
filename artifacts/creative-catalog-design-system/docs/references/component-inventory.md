@@ -31,6 +31,7 @@ The inventory includes reusable primitives and catalog-specific compositions fou
 | 12 | Feedback and loading states | [feedback-states](components/feedback-states.md) | Button, semantic status roles | `pages/catalog.tsx:82-90, 218-231`; `pages/contribute.tsx:81, 117-120` | 4 | implemented |
 | 13 | Pagination | [pagination](components/pagination.md) | Button, navigation landmark | `pages/catalog.tsx:250-260` | 4 | implemented |
 | 14 | Pixel icons | [pixel-icon](components/pixel-icon.md) | `@iconify-json/streamline-pixel` (dev, generator only); CC BY 4.0 credit | Every catalog icon: search, layout toggle, filters, actions, dialogs, pagination, feedback | 5 | implemented |
+| 15 | Desktop GUI layer | [gui](components/gui.md) | `src/gui.css` (exported `./gui.css`), Pixel icons, Category icons | Not yet used by the site: the style guide's Desktop GUI pages; the site adopts it part by part | 6 | implemented |
 
 ### Chunk gates
 

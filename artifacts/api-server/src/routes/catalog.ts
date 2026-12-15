@@ -3,6 +3,8 @@ import { Router, type IRouter } from "express";
 import {
   CreateCatalogItemBody,
   CreateCatalogItemResponse,
+  CreateCatalogSubmissionBody,
+  CreateCatalogSubmissionResponse,
   DeleteCatalogItemParams,
   GetCatalogCategoriesResponse,
   GetCatalogItemParams,
@@ -17,9 +19,10 @@ import {
   UpdateCatalogItemParams,
   UpdateCatalogItemResponse,
 } from "@workspace/api-zod";
-import { catalogItemsTable, db } from "@workspace/db";
+import { catalogItemsTable, catalogSubmissionsTable, db } from "@workspace/db";
 import { mergeCatalogFacets, tagsFromCatalogFacets } from "../lib/catalog-facets";
 import { CatalogInspectError, inspectCatalogLink } from "../lib/catalog-inspector";
+import { requireOwner, requireSameOrigin } from "../lib/owner-auth";
 import {
   findCatalogShelfByLegacyName,
   getCatalogGroupCategoryNames,
@@ -61,6 +64,9 @@ function cleanExtraShelves(extra: string[] | undefined, mainShelf: string): stri
 const inspectionRateWindowMs = 60_000;
 const inspectionRateLimit = 8;
 const inspectionRateBuckets = new Map<string, { count: number; resetAt: number }>();
+const submissionRateWindowMs = 60 * 60 * 1000;
+const submissionRateLimit = 12;
+const submissionRateBuckets = new Map<string, { count: number; resetAt: number }>();
 
 function allowLinkInspection(clientIp: string): boolean {
   const now = Date.now();
@@ -74,6 +80,22 @@ function allowLinkInspection(clientIp: string): boolean {
     return true;
   }
   if (bucket.count >= inspectionRateLimit) return false;
+  bucket.count += 1;
+  return true;
+}
+
+function allowCatalogSubmission(clientIp: string): boolean {
+  const now = Date.now();
+  for (const [key, bucket] of submissionRateBuckets) {
+    if (bucket.resetAt <= now) submissionRateBuckets.delete(key);
+  }
+
+  const bucket = submissionRateBuckets.get(clientIp);
+  if (!bucket || bucket.resetAt <= now) {
+    submissionRateBuckets.set(clientIp, { count: 1, resetAt: now + submissionRateWindowMs });
+    return true;
+  }
+  if (bucket.count >= submissionRateLimit) return false;
   bucket.count += 1;
   return true;
 }
@@ -215,7 +237,76 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
   res.json(GetCatalogItemsResponse.parse(items));
 });
 
-router.post("/catalog/items", async (req, res): Promise<void> => {
+router.post("/catalog/submissions", requireSameOrigin, async (req, res): Promise<void> => {
+  if (!allowCatalogSubmission(req.ip || req.socket.remoteAddress || "unknown")) {
+    res.status(429).json({ error: "Please wait before sending another catalog suggestion." });
+    return;
+  }
+
+  const parsed = CreateCatalogSubmissionBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const contributor = parsed.data.contributor.trim();
+  if (!contributor) {
+    res.status(400).json({ error: "Enter your name so the owner can review your suggestion." });
+    return;
+  }
+  if (parsed.data.dateStart != null && parsed.data.dateEnd != null && parsed.data.dateStart > parsed.data.dateEnd) {
+    res.status(400).json({ error: "The start year must be earlier than or equal to the end year." });
+    return;
+  }
+
+  const signals = {
+    sourceUrl: parsed.data.sourceUrl,
+    title: parsed.data.title,
+    description: parsed.data.description,
+  };
+  const facets = mergeCatalogFacets(
+    {
+      topics: parsed.data.topics,
+      mediums: parsed.data.mediums,
+      formats: parsed.data.formats,
+      periods: parsed.data.periods,
+      dateStart: parsed.data.dateStart,
+      dateEnd: parsed.data.dateEnd,
+      places: parsed.data.places,
+      creators: parsed.data.creators,
+      sourceType: parsed.data.sourceType,
+      collectionType: parsed.data.collectionType,
+    },
+    signals,
+    parsed.data.category,
+    parsed.data.tags ?? [],
+  );
+  const tags = parsed.data.tags === undefined
+    ? tagsFromCatalogFacets(facets, parsed.data.category, parsed.data.sourceUrl)
+    : parsed.data.tags;
+  const [submission] = await db
+    .insert(catalogSubmissionsTable)
+    .values({
+      title: parsed.data.title,
+      sourceUrl: parsed.data.sourceUrl,
+      category: parsed.data.category,
+      extraCategories: cleanExtraShelves(parsed.data.extraCategories, parsed.data.category),
+      imageUrl: parsed.data.imageUrl ?? null,
+      description: parsed.data.description ?? null,
+      contributor,
+      tags,
+      ...facets,
+    })
+    .returning({
+      id: catalogSubmissionsTable.id,
+      status: catalogSubmissionsTable.status,
+      createdAt: catalogSubmissionsTable.createdAt,
+    });
+
+  res.status(201).json(CreateCatalogSubmissionResponse.parse(submission));
+});
+
+router.post("/catalog/items", requireOwner, requireSameOrigin, async (req, res): Promise<void> => {
   const parsed = CreateCatalogItemBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -287,7 +378,7 @@ router.get("/catalog/items/:id", async (req, res): Promise<void> => {
   res.json(GetCatalogItemResponse.parse(item));
 });
 
-router.patch("/catalog/items/:id", async (req, res): Promise<void> => {
+router.patch("/catalog/items/:id", requireOwner, requireSameOrigin, async (req, res): Promise<void> => {
   const params = UpdateCatalogItemParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -339,7 +430,7 @@ router.patch("/catalog/items/:id", async (req, res): Promise<void> => {
   res.json(UpdateCatalogItemResponse.parse(item));
 });
 
-router.delete("/catalog/items/:id", async (req, res): Promise<void> => {
+router.delete("/catalog/items/:id", requireOwner, requireSameOrigin, async (req, res): Promise<void> => {
   const params = DeleteCatalogItemParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });

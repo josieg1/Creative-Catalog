@@ -5,6 +5,7 @@
   "scripts": {
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "test:owner-review": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/owner-auth.test.ts ../artifacts/api-server/src/routes/owner-review.test.ts",
     "test:catalog-pagination": "pnpm --filter @workspace/creative-catalog exec tsx --test src/lib/catalog-pagination.test.ts && pnpm --filter @workspace/creative-catalog exec tsx --test ../../artifacts/api-server/src/routes/catalog.pagination.test.ts",
     "export:static-catalog": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/export-static-catalog.ts",
     "thumbnails:backfill": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/backfill-thumbnails.ts",

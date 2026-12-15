@@ -90,13 +90,15 @@ Fix what it reports. Only add a `design-check-ignore` comment with a stated reas
 - Each shelf has a stable ID. To rename a shelf, keep its ID and add the old name to `legacyNames`.
 - An entry has one main shelf (`category`) plus optional extra shelves (`extraCategories`). Shelf and group filters, and their counts, include the extra shelves; group totals count each entry once.
 - Tags are `group:value` slugs (topic, medium, format, era, place, creator, source, source-type, collection-type) and drive the filters. Each entry's facet columns hold the full values.
+- Guest suggestions are stored separately from published catalog rows. Only owner approval creates a public catalog entry; declined suggestions stay out of every public browse, detail, filter, and count response.
 - Data clean-ups ship as scripts that preview first. They are never run at startup.
 
 ## Product
 
 - **Browse:** an image wall, grid or list, 48 per page. Shelves are in six selectable groups, with tag filters and search.
 - **Entries:** each entry page shows its main shelf, its "also on" shelves and its details, and can be edited (including thumbnail refresh).
-- **Adding:** paste a link, review the details it finds, then save.
+- **Adding:** guests can paste a link or use the manual form to suggest an entry; every guest suggestion waits for owner review. The signed-in owner can create entries directly.
+- **Owner review:** only the configured owner can access the `/admin` review inbox or create, edit, and delete published entries. The sign-in page is public. Owner credentials come from `CATALOG_OWNER_EMAIL` and `CATALOG_OWNER_PASSWORD`; `SESSION_SECRET` signs the short-lived browser session. The static build stays read-only.
 
 ## User preferences
 

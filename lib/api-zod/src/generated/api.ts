@@ -79,7 +79,7 @@ export const GetCatalogItemsResponse = zod.array(GetCatalogItemsResponseItem)
 
 
 /**
- * @summary Contribute a catalog item
+ * @summary Create a catalog item as the owner
  */
 export const createCatalogItemBodyTitleMax = 180;
 
@@ -185,6 +185,96 @@ export const CreateCatalogItemResponse = zod.object({
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().nullish(),
   "contributor": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Submit a catalog item for owner review
+ */
+export const createCatalogSubmissionBodyOneTitleMax = 180;
+
+export const createCatalogSubmissionBodyOneCategoryMax = 80;
+
+export const createCatalogSubmissionBodyOneExtraCategoriesItemMax = 80;
+
+export const createCatalogSubmissionBodyOneExtraCategoriesMax = 6;
+
+export const createCatalogSubmissionBodyOneDescriptionMax = 1000;
+
+export const createCatalogSubmissionBodyOneContributorMax = 100;
+
+export const createCatalogSubmissionBodyOneTagsItemMin = 3;
+export const createCatalogSubmissionBodyOneTagsItemMax = 60;
+
+
+export const createCatalogSubmissionBodyOneTagsItemRegExp = new RegExp('^(topic|medium|format|era|place|creator|source|source-type|collection-type):[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const createCatalogSubmissionBodyOneTagsMax = 12;
+
+export const createCatalogSubmissionBodyOneTopicsItemMax = 80;
+
+export const createCatalogSubmissionBodyOneTopicsMax = 12;
+
+export const createCatalogSubmissionBodyOneMediumsItemMax = 80;
+
+export const createCatalogSubmissionBodyOneMediumsMax = 12;
+
+export const createCatalogSubmissionBodyOneFormatsItemMax = 80;
+
+export const createCatalogSubmissionBodyOneFormatsMax = 12;
+
+export const createCatalogSubmissionBodyOnePeriodsItemMax = 80;
+
+export const createCatalogSubmissionBodyOnePeriodsMax = 12;
+
+export const createCatalogSubmissionBodyOneDateStartMin = 1000;
+export const createCatalogSubmissionBodyOneDateStartMax = 2100;
+
+export const createCatalogSubmissionBodyOneDateEndMin = 1000;
+export const createCatalogSubmissionBodyOneDateEndMax = 2100;
+
+export const createCatalogSubmissionBodyOnePlacesItemMax = 80;
+
+export const createCatalogSubmissionBodyOnePlacesMax = 12;
+
+export const createCatalogSubmissionBodyOneCreatorsItemMax = 100;
+
+export const createCatalogSubmissionBodyOneCreatorsMax = 12;
+
+export const createCatalogSubmissionBodyOneSourceTypeMax = 80;
+
+export const createCatalogSubmissionBodyOneCollectionTypeMax = 80;
+
+export const createCatalogSubmissionBodyTwoContributorMax = 100;
+
+
+
+export const CreateCatalogSubmissionBody = zod.object({
+  "title": zod.string().min(1).max(createCatalogSubmissionBodyOneTitleMax),
+  "sourceUrl": zod.string().url(),
+  "category": zod.string().min(1).max(createCatalogSubmissionBodyOneCategoryMax),
+  "extraCategories": zod.array(zod.string().min(1).max(createCatalogSubmissionBodyOneExtraCategoriesItemMax)).max(createCatalogSubmissionBodyOneExtraCategoriesMax).optional().describe('Further shelves the item also appears on, besides its main shelf (category).'),
+  "imageUrl": zod.string().url().nullish(),
+  "description": zod.string().max(createCatalogSubmissionBodyOneDescriptionMax).nullish(),
+  "contributor": zod.string().max(createCatalogSubmissionBodyOneContributorMax).nullable(),
+  "tags": zod.array(zod.string().min(createCatalogSubmissionBodyOneTagsItemMin).max(createCatalogSubmissionBodyOneTagsItemMax).regex(createCatalogSubmissionBodyOneTagsItemRegExp)).max(createCatalogSubmissionBodyOneTagsMax).optional(),
+  "topics": zod.array(zod.string().min(1).max(createCatalogSubmissionBodyOneTopicsItemMax)).max(createCatalogSubmissionBodyOneTopicsMax).optional(),
+  "mediums": zod.array(zod.string().min(1).max(createCatalogSubmissionBodyOneMediumsItemMax)).max(createCatalogSubmissionBodyOneMediumsMax).optional(),
+  "formats": zod.array(zod.string().min(1).max(createCatalogSubmissionBodyOneFormatsItemMax)).max(createCatalogSubmissionBodyOneFormatsMax).optional(),
+  "periods": zod.array(zod.string().min(1).max(createCatalogSubmissionBodyOnePeriodsItemMax)).max(createCatalogSubmissionBodyOnePeriodsMax).optional(),
+  "dateStart": zod.number().int().min(createCatalogSubmissionBodyOneDateStartMin).max(createCatalogSubmissionBodyOneDateStartMax).nullish(),
+  "dateEnd": zod.number().int().min(createCatalogSubmissionBodyOneDateEndMin).max(createCatalogSubmissionBodyOneDateEndMax).nullish(),
+  "places": zod.array(zod.string().min(1).max(createCatalogSubmissionBodyOnePlacesItemMax)).max(createCatalogSubmissionBodyOnePlacesMax).optional(),
+  "creators": zod.array(zod.string().min(1).max(createCatalogSubmissionBodyOneCreatorsItemMax)).max(createCatalogSubmissionBodyOneCreatorsMax).optional(),
+  "sourceType": zod.string().max(createCatalogSubmissionBodyOneSourceTypeMax).nullish(),
+  "collectionType": zod.string().max(createCatalogSubmissionBodyOneCollectionTypeMax).nullish()
+}).and(zod.object({
+  "contributor": zod.string().min(1).max(createCatalogSubmissionBodyTwoContributorMax)
+}))
+
+export const CreateCatalogSubmissionResponse = zod.object({
+  "id": zod.number().int(),
+  "status": zod.enum(['pending']),
   "createdAt": zod.coerce.date()
 })
 
@@ -431,6 +521,131 @@ export const DeleteCatalogItemParams = zod.object({
 })
 
 export const DeleteCatalogItemResponse = zod.void()
+
+
+/**
+ * @summary Check whether the current browser has an owner session
+ */
+export const GetOwnerSessionResponse = zod.object({
+  "authenticated": zod.boolean()
+})
+
+
+/**
+ * @summary Sign in to the owner account
+ */
+export const loginOwnerBodyEmailMax = 254;
+
+export const loginOwnerBodyPasswordMax = 1024;
+
+
+
+export const LoginOwnerBody = zod.object({
+  "email": zod.string().email().max(loginOwnerBodyEmailMax),
+  "password": zod.string().min(1).max(loginOwnerBodyPasswordMax)
+})
+
+export const LoginOwnerResponse = zod.object({
+  "authenticated": zod.boolean()
+})
+
+
+/**
+ * @summary End the current owner session
+ */
+export const LogoutOwnerResponse = zod.object({
+  "authenticated": zod.boolean()
+})
+
+
+/**
+ * @summary List submissions waiting for owner review
+ */
+export const getOwnerSubmissionsResponseOneDateStartMin = 1000;
+export const getOwnerSubmissionsResponseOneDateStartMax = 2100;
+
+export const getOwnerSubmissionsResponseOneDateEndMin = 1000;
+export const getOwnerSubmissionsResponseOneDateEndMax = 2100;
+
+
+
+export const GetOwnerSubmissionsResponseItem = zod.object({
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "category": zod.string(),
+  "extraCategories": zod.array(zod.string()).describe('Further shelves the item also appears on, besides its main shelf (category).'),
+  "tags": zod.array(zod.string()),
+  "topics": zod.array(zod.string()),
+  "mediums": zod.array(zod.string()),
+  "formats": zod.array(zod.string()),
+  "periods": zod.array(zod.string()),
+  "dateStart": zod.number().int().min(getOwnerSubmissionsResponseOneDateStartMin).max(getOwnerSubmissionsResponseOneDateStartMax).nullable(),
+  "dateEnd": zod.number().int().min(getOwnerSubmissionsResponseOneDateEndMin).max(getOwnerSubmissionsResponseOneDateEndMax).nullable(),
+  "places": zod.array(zod.string()),
+  "creators": zod.array(zod.string()),
+  "sourceType": zod.string().nullable(),
+  "collectionType": zod.string().nullable(),
+  "imageUrl": zod.string().url().nullish(),
+  "description": zod.string().nullish(),
+  "contributor": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "status": zod.enum(['pending'])
+}))
+export const GetOwnerSubmissionsResponse = zod.array(GetOwnerSubmissionsResponseItem)
+
+
+/**
+ * @summary Approve a pending submission and publish it to the catalog
+ */
+export const ApproveOwnerSubmissionParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const approveOwnerSubmissionResponseDateStartMin = 1000;
+export const approveOwnerSubmissionResponseDateStartMax = 2100;
+
+export const approveOwnerSubmissionResponseDateEndMin = 1000;
+export const approveOwnerSubmissionResponseDateEndMax = 2100;
+
+
+
+export const ApproveOwnerSubmissionResponse = zod.object({
+  "id": zod.number().int(),
+  "title": zod.string(),
+  "sourceUrl": zod.string().url(),
+  "category": zod.string(),
+  "extraCategories": zod.array(zod.string()).describe('Further shelves the item also appears on, besides its main shelf (category).'),
+  "tags": zod.array(zod.string()),
+  "topics": zod.array(zod.string()),
+  "mediums": zod.array(zod.string()),
+  "formats": zod.array(zod.string()),
+  "periods": zod.array(zod.string()),
+  "dateStart": zod.number().int().min(approveOwnerSubmissionResponseDateStartMin).max(approveOwnerSubmissionResponseDateStartMax).nullable(),
+  "dateEnd": zod.number().int().min(approveOwnerSubmissionResponseDateEndMin).max(approveOwnerSubmissionResponseDateEndMax).nullable(),
+  "places": zod.array(zod.string()),
+  "creators": zod.array(zod.string()),
+  "sourceType": zod.string().nullable(),
+  "collectionType": zod.string().nullable(),
+  "imageUrl": zod.string().url().nullish(),
+  "description": zod.string().nullish(),
+  "contributor": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Decline a pending submission
+ */
+export const DeclineOwnerSubmissionParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeclineOwnerSubmissionResponse = zod.object({
+  "id": zod.number().int(),
+  "status": zod.enum(['declined'])
+})
 
 
 /**

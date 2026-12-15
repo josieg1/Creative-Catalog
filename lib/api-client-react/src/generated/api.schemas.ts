@@ -335,6 +335,64 @@ export interface CatalogItemUpdate {
   collectionType?: string | null;
 }
 
+export type CatalogSubmissionInput = CatalogItemInput & {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  contributor: string;
+};
+
+export type CatalogSubmissionReceiptStatus = typeof CatalogSubmissionReceiptStatus[keyof typeof CatalogSubmissionReceiptStatus];
+
+
+export const CatalogSubmissionReceiptStatus = {
+  pending: 'pending',
+} as const;
+
+export interface CatalogSubmissionReceipt {
+  id: number;
+  status: CatalogSubmissionReceiptStatus;
+  createdAt: string;
+}
+
+export type AdminCatalogSubmissionStatus = typeof AdminCatalogSubmissionStatus[keyof typeof AdminCatalogSubmissionStatus];
+
+
+export const AdminCatalogSubmissionStatus = {
+  pending: 'pending',
+} as const;
+
+export type AdminCatalogSubmission = CatalogItem & {
+  status: AdminCatalogSubmissionStatus;
+};
+
+export type CatalogSubmissionDecisionStatus = typeof CatalogSubmissionDecisionStatus[keyof typeof CatalogSubmissionDecisionStatus];
+
+
+export const CatalogSubmissionDecisionStatus = {
+  declined: 'declined',
+} as const;
+
+export interface CatalogSubmissionDecision {
+  id: number;
+  status: CatalogSubmissionDecisionStatus;
+}
+
+export interface OwnerSession {
+  authenticated: boolean;
+}
+
+export interface OwnerLoginInput {
+  /** @maxLength 254 */
+  email: string;
+  /**
+     * @minLength 1
+     * @maxLength 1024
+     */
+  password: string;
+}
+
 export interface CatalogCategory {
   /**
      * Stable identifier; keep this value unchanged when the shelf name changes

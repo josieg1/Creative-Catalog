@@ -754,3 +754,33 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 .detail-shelf { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
 @media (hover: hover) { .detail-shelf:hover { background: var(--ink); color: var(--paper); border-bottom-color: transparent; } }
 .detail-also-on { text-transform: none; letter-spacing: 0; }
+
+/* ---------- Owner review and contribution surfaces ---------- */
+.admin-login { width: min(760px, 100%); margin: 0 auto; }
+.admin-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.admin-heading .form-intro { flex: 1; }
+.admin-notice { display: block; margin: 0 0 20px; padding: 12px 16px; background: var(--md-surface-container-low); }
+.review-list { display: grid; gap: 24px; }
+.review-card { margin: 0; clip-path: var(--notch); }
+.review-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.review-card-heading h2 { margin: 0; overflow-wrap: anywhere; }
+.review-image { width: 100%; aspect-ratio: 4 / 3; margin: 0 0 20px; overflow: hidden; background: var(--md-surface-container-high); }
+.review-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.review-details .info-row { grid-template-columns: 160px minmax(0, 1fr); }
+.review-tags { display: grid; gap: 8px; margin: 16px 0 0; overflow-wrap: anywhere; }
+.review-list-loading { display: grid; gap: 12px; padding: 24px; border: 1px dashed var(--md-outline); }
+.review-skeleton-image { width: 100%; aspect-ratio: 4 / 3; }
+.review-skeleton-line { height: 16px; width: 72%; }
+.review-skeleton-line.short { width: 44%; }
+.admin-loading, .contribute-loading { display: grid; gap: 12px; }
+.admin-skeleton-wide { height: 32px; width: 100%; }
+.admin-skeleton-short { height: 16px; width: 60%; }
+.contribute-loading .skeleton { height: 16px; width: 70%; }
+.contribute-loading .skeleton:first-child { height: 48px; width: 100%; }
+.review-card .detail-overline { margin-top: 0; }
+.review-card .form-actions { margin-top: 24px; padding-top: 16px; background: var(--ascii-rule) top left / 100% 1px no-repeat; }
+@media (max-width: 599px) {
+  .admin-heading { flex-direction: column; }
+  .admin-heading > .btn { align-self: flex-end; }
+  .review-details .info-row { grid-template-columns: 1fr; gap: 2px; }
+}

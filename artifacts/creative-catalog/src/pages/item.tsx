@@ -8,10 +8,12 @@ import {
   getGetCatalogItemsQueryKey,
   getGetCatalogSummaryQueryKey,
   getGetCatalogTagsQueryKey,
+  getGetOwnerSessionQueryKey,
   useDeleteCatalogItem,
   useGetCatalogItem,
   useGetCatalogTags,
   useGetCatalogCategories,
+  useGetOwnerSession,
   useInspectCatalogItem,
   useUpdateCatalogItem,
 } from '@workspace/api-client-react';
@@ -88,6 +90,7 @@ export default function ItemPage() {
   };
   const queryClient = useQueryClient();
   const itemQuery = useGetCatalogItem(id, { query: { queryKey: getGetCatalogItemQueryKey(id), enabled: Number.isFinite(id) && id > 0 } });
+  const sessionQuery = useGetOwnerSession({ query: { enabled: !isStaticSite, queryKey: getGetOwnerSessionQueryKey() } });
   const updateMutation = useUpdateCatalogItem();
   const inspectMutation = useInspectCatalogItem();
   const deleteMutation = useDeleteCatalogItem();
@@ -130,6 +133,7 @@ export default function ItemPage() {
   }, [itemQuery.data]);
 
   const item = itemQuery.data;
+  const isOwner = !isStaticSite && !sessionQuery.isError && !sessionQuery.isFetching && sessionQuery.data?.authenticated === true;
   /** Catalog link for a shelf, by its stable id when known. */
   const shelfHref = (name: string) => {
     const shelf = categoriesQuery.data?.find((category) => category.name === name || category.legacyNames.includes(name));
@@ -150,6 +154,7 @@ export default function ItemPage() {
   const updateRelated = async (updated?: typeof item) => {
     if (updated) queryClient.setQueryData(getGetCatalogItemQueryKey(id), updated);
     await Promise.all([
+      queryClient.invalidateQueries({ queryKey: getGetCatalogItemQueryKey(id) }),
       queryClient.invalidateQueries({ queryKey: getGetCatalogItemsQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getGetCatalogCategoriesQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getGetCatalogSummaryQueryKey() }),
@@ -159,6 +164,7 @@ export default function ItemPage() {
 
   const saveChanges = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!isOwner || isStaticSite) return;
     if (!values.title.trim() || !values.category.trim() || !/^https?:\/\//i.test(values.sourceUrl.trim())) {
       setError('Add a title, category, and a valid http(s) archive link.');
       return;
@@ -184,7 +190,16 @@ export default function ItemPage() {
         await updateRelated(updated);
         setEditing(false);
       },
-      onError: () => setError('That edit did not save. Please try again.'),
+      onError: (mutationError) => {
+        const status = mutationError && typeof mutationError === 'object' ? (mutationError as { status?: number }).status : undefined;
+        if (status === 401 || status === 403) {
+          setEditing(false);
+          setError('Owner sign-in is required to edit this entry. Sign in again to continue.');
+          void queryClient.invalidateQueries({ queryKey: getGetOwnerSessionQueryKey() });
+          return;
+        }
+        setError('That edit did not save. Please try again.');
+      },
     });
   };
 
@@ -206,10 +221,11 @@ export default function ItemPage() {
   };
 
   const removeItem = () => {
-    if (!item || !window.confirm(`Remove “${item.title}” from the collection?`)) return;
+    if (!isOwner || isStaticSite || !item || !window.confirm(`Remove “${item.title}” from the collection?`)) return;
     deleteMutation.mutate({ id }, {
       onSuccess: async () => {
         await Promise.all([
+          queryClient.invalidateQueries({ queryKey: getGetCatalogItemQueryKey(id) }),
           queryClient.invalidateQueries({ queryKey: getGetCatalogItemsQueryKey() }),
           queryClient.invalidateQueries({ queryKey: getGetCatalogCategoriesQueryKey() }),
           queryClient.invalidateQueries({ queryKey: getGetCatalogSummaryQueryKey() }),
@@ -217,7 +233,16 @@ export default function ItemPage() {
         ]);
         setLocation('/');
       },
-      onError: () => setError('This entry could not be removed. Please try again.'),
+      onError: (mutationError) => {
+        const status = mutationError && typeof mutationError === 'object' ? (mutationError as { status?: number }).status : undefined;
+        if (status === 401 || status === 403) {
+          setEditing(false);
+          setError('Owner sign-in is required to remove this entry. Sign in again to continue.');
+          void queryClient.invalidateQueries({ queryKey: getGetOwnerSessionQueryKey() });
+          return;
+        }
+        setError('This entry could not be removed. Please try again.');
+      },
     });
   };
 
@@ -274,14 +299,29 @@ export default function ItemPage() {
           {item.description && <p className="detail-description t-body-l">{item.description}</p>}
           <div className="detail-actions">
             <a href={item.sourceUrl} className="btn" target="_blank" rel="noreferrer" data-testid="link-visit-archive"><PixelIcon name="arrowUpRight" /> Visit archive</a>
-            {!isStaticSite && <>
+            {!isStaticSite && isOwner && <>
               <button className="btn btn-outlined" onClick={() => { setEditing((value) => !value); setError(''); }} aria-expanded={editing} data-testid="button-edit-item">{editing ? <PixelIcon name="close" /> : <PixelIcon name="edit" />}{editing ? 'Close editor' : 'Edit'}</button>
               <button className="btn btn-danger" onClick={removeItem} disabled={deleteMutation.isPending} data-testid="button-delete-item"><PixelIcon name="bin" />{deleteMutation.isPending ? 'Removing…' : 'Remove'}</button>
             </>}
           </div>
+          {!isStaticSite && !isOwner && !sessionQuery.isFetching && !sessionQuery.isError && (
+            <p className="field-hint" data-testid="text-owner-edit-gate">
+              <Link href="/admin" className="text-link" data-testid="link-owner-sign-in">Owner sign-in</Link> is required to edit or remove catalog entries.
+            </p>
+          )}
+          {!isStaticSite && sessionQuery.isFetching && (
+            <p className="field-hint" role="status" aria-live="polite" data-testid="status-owner-controls-loading">Checking owner access before showing edit controls…</p>
+          )}
+          {!isStaticSite && sessionQuery.isError && (
+            <div className="inline-error" role="alert" data-testid="status-owner-controls-error">
+              Owner access could not be checked. Edit and remove controls are hidden.
+              <button type="button" onClick={() => sessionQuery.refetch()} data-testid="button-retry-owner-controls">Retry</button>
+              <Link href="/admin" className="text-link" data-testid="link-owner-sign-in-error">Owner sign-in</Link>
+            </div>
+          )}
           {error && !editing && <p className="form-error" role="alert">{error}</p>}
 
-          {editing && (
+          {editing && isOwner && !isStaticSite && (
             <form className="form-surface" onSubmit={saveChanges} data-testid="form-edit-item">
               <h2 className="t-title-l">Edit entry</h2>
               <div className="form-field"><label htmlFor="edit-title">Title</label><input id="edit-title" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} maxLength={180} required data-testid="input-edit-title" /></div>
@@ -353,7 +393,7 @@ export default function ItemPage() {
               <div className="form-field"><label htmlFor="edit-contributor">Contributor</label><input id="edit-contributor" value={values.contributor} onChange={(e) => setValues({ ...values, contributor: e.target.value })} maxLength={100} data-testid="input-edit-contributor" /></div>
               {error && <p className="form-error" role="alert">{error}</p>}
               <div className="form-actions">
-                <button className="btn btn-text" type="button" onClick={() => { setEditing(false); setError(''); }}>Cancel</button>
+                <button className="btn btn-text" type="button" onClick={() => { setEditing(false); setError(''); }} data-testid="button-cancel-edit">Cancel</button>
                 <button className="btn" type="submit" disabled={updateMutation.isPending} data-testid="button-save-edit"><PixelIcon name="save" />{updateMutation.isPending ? 'Saving…' : 'Save'}</button>
               </div>
             </form>

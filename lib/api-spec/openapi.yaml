@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: catalog
     description: Creative archive catalog
+  - name: owner
+    description: Owner authentication and contribution review
 paths:
   /healthz:
     get:
@@ -96,7 +98,9 @@ paths:
     post:
       operationId: createCatalogItem
       tags: [catalog]
-      summary: Contribute a catalog item
+      summary: Create a catalog item as the owner
+      security:
+        - OwnerCookie: []
       requestBody:
         required: true
         content:
@@ -110,6 +114,34 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CatalogItem"
+        "401":
+          description: Owner authentication required
+        "403":
+          description: Request origin is not allowed
+  /catalog/submissions:
+    post:
+      operationId: createCatalogSubmission
+      tags: [catalog]
+      summary: Submit a catalog item for owner review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatalogSubmissionInput"
+      responses:
+        "201":
+          description: Submission received and waiting for owner review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogSubmissionReceipt"
+        "400":
+          description: Contributor name or submission fields are invalid
+        "429":
+          description: Submission rate limit reached
+        "503":
+          description: Submission service is not configured
   /catalog/inspect:
     post:
       operationId: inspectCatalogLink
@@ -160,6 +192,8 @@ paths:
       operationId: updateCatalogItem
       tags: [catalog]
       summary: Update a catalog item
+      security:
+        - OwnerCookie: []
       parameters:
         - name: id
           in: path
@@ -181,10 +215,16 @@ paths:
                 $ref: "#/components/schemas/CatalogItem"
         "404":
           description: Item not found
+        "401":
+          description: Owner authentication required
+        "403":
+          description: Request origin is not allowed
     delete:
       operationId: deleteCatalogItem
       tags: [catalog]
       summary: Delete a catalog item
+      security:
+        - OwnerCookie: []
       parameters:
         - name: id
           in: path
@@ -196,6 +236,132 @@ paths:
           description: Catalog item deleted
         "404":
           description: Item not found
+        "401":
+          description: Owner authentication required
+        "403":
+          description: Request origin is not allowed
+  /admin/session:
+    get:
+      operationId: getOwnerSession
+      tags: [owner]
+      summary: Check whether the current browser has an owner session
+      responses:
+        "200":
+          description: Session status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnerSession"
+  /admin/login:
+    post:
+      operationId: loginOwner
+      tags: [owner]
+      summary: Sign in to the owner account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OwnerLoginInput"
+      responses:
+        "200":
+          description: Owner signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnerSession"
+        "401":
+          description: Email or password is incorrect
+        "403":
+          description: Request origin is not allowed
+        "429":
+          description: Login rate limit reached
+        "503":
+          description: Owner sign-in is not configured
+  /admin/logout:
+    post:
+      operationId: logoutOwner
+      tags: [owner]
+      summary: End the current owner session
+      responses:
+        "200":
+          description: Owner session ended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnerSession"
+        "403":
+          description: Request origin is not allowed
+  /admin/submissions:
+    get:
+      operationId: getOwnerSubmissions
+      tags: [owner]
+      summary: List submissions waiting for owner review
+      security:
+        - OwnerCookie: []
+      responses:
+        "200":
+          description: Pending submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminCatalogSubmission"
+        "401":
+          description: Owner authentication required
+  /admin/submissions/{id}/approve:
+    post:
+      operationId: approveOwnerSubmission
+      tags: [owner]
+      summary: Approve a pending submission and publish it to the catalog
+      security:
+        - OwnerCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Catalog item created from the approved submission
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogItem"
+        "401":
+          description: Owner authentication required
+        "404":
+          description: Submission not found
+        "409":
+          description: Submission is no longer pending
+  /admin/submissions/{id}/decline:
+    post:
+      operationId: declineOwnerSubmission
+      tags: [owner]
+      summary: Decline a pending submission
+      security:
+        - OwnerCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Submission declined and removed from the pending queue
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogSubmissionDecision"
+        "401":
+          description: Owner authentication required
+        "404":
+          description: Submission not found
+        "409":
+          description: Submission is no longer pending
   /catalog/items/{id}/inspect:
     post:
       operationId: inspectCatalogItem
@@ -265,6 +431,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/CatalogSummary"
 components:
+  securitySchemes:
+    OwnerCookie:
+      type: apiKey
+      in: cookie
+      name: creative_catalog_owner
   schemas:
     HealthStatus:
       type: object
@@ -588,6 +759,64 @@ components:
         collectionType:
           type: [string, "null"]
           maxLength: 80
+    CatalogSubmissionInput:
+      allOf:
+        - $ref: "#/components/schemas/CatalogItemInput"
+        - type: object
+          required: [contributor]
+          properties:
+            contributor:
+              type: string
+              minLength: 1
+              maxLength: 100
+    CatalogSubmissionReceipt:
+      type: object
+      required: [id, status, createdAt]
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          enum: [pending]
+        createdAt:
+          type: string
+          format: date-time
+    AdminCatalogSubmission:
+      allOf:
+        - $ref: "#/components/schemas/CatalogItem"
+        - type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              enum: [pending]
+    CatalogSubmissionDecision:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          enum: [declined]
+    OwnerSession:
+      type: object
+      required: [authenticated]
+      properties:
+        authenticated:
+          type: boolean
+    OwnerLoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 1024
     CatalogCategory:
       type: object
       required: [id, name, count, legacyNames, groupId, groupName]

@@ -7,6 +7,7 @@ import NotFound from '@/pages/not-found';
 import CatalogPage from '@/pages/catalog';
 import ItemPage from '@/pages/item';
 import ContributePage from '@/pages/contribute';
+import AdminPage from '@/pages/admin';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { AppBar } from '@/components/app-bar';
 import { isStaticSite } from '@/lib/static-site';
@@ -24,6 +25,7 @@ function Router() {
         <Route path="/" component={CatalogPage} />
         <Route path="/items/:id" component={ItemPage} />
         {!isStaticSite && <Route path="/contribute" component={ContributePage} />}
+        {!isStaticSite && <Route path="/admin" component={AdminPage} />}
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

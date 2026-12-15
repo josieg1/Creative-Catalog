@@ -20,16 +20,22 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminCatalogSubmission,
   CatalogCategory,
   CatalogItem,
   CatalogItemInput,
   CatalogItemUpdate,
   CatalogLinkInput,
   CatalogLinkPreview,
+  CatalogSubmissionDecision,
+  CatalogSubmissionInput,
+  CatalogSubmissionReceipt,
   CatalogSummary,
   CatalogTag,
   GetCatalogItemsParams,
-  HealthStatus
+  HealthStatus,
+  OwnerLoginInput,
+  OwnerSession
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -238,7 +244,7 @@ export const getCreateCatalogItemUrl = () => {
 }
 
 /**
- * @summary Contribute a catalog item
+ * @summary Create a catalog item as the owner
  */
 export const createCatalogItem = async (catalogItemInput: CatalogItemInput, options?: Parameters<typeof customFetch>[1]): Promise<CatalogItem> => {
 
@@ -271,7 +277,7 @@ return customFetch<CatalogItem>(getCreateCatalogItemUrl(),
 
 export const getCreateCatalogItemMutationKey = () => ['createCatalogItem'] as const;
 
-export const getCreateCatalogItemMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateCatalogItemMutationOptions = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCatalogItem>>, TError,CreateCatalogItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createCatalogItem>>, TError,CreateCatalogItemMutationVariables, TContext> => {
 
@@ -300,13 +306,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateCatalogItemMutationResult = NonNullable<Awaited<ReturnType<typeof createCatalogItem>>>
     export type CreateCatalogItemMutationBody = BodyType<CatalogItemInput>
-    export type CreateCatalogItemMutationError = ErrorType<unknown>
+    export type CreateCatalogItemMutationError = ErrorType<void>
     export type CreateCatalogItemMutationVariables = {data: BodyType<CatalogItemInput>}
 
     /**
- * @summary Contribute a catalog item
+ * @summary Create a catalog item as the owner
  */
-export const useCreateCatalogItem = <TError = ErrorType<unknown>,
+export const useCreateCatalogItem = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCatalogItem>>, TError,CreateCatalogItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createCatalogItem>>,
@@ -315,6 +321,94 @@ export const useCreateCatalogItem = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getCreateCatalogItemMutationOptions(options));
+    }
+
+export const getCreateCatalogSubmissionUrl = () => {
+
+
+
+
+  return `/api/catalog/submissions`
+}
+
+/**
+ * @summary Submit a catalog item for owner review
+ */
+export const createCatalogSubmission = async (catalogSubmissionInput: CatalogSubmissionInput, options?: Parameters<typeof customFetch>[1]): Promise<CatalogSubmissionReceipt> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CatalogSubmissionReceipt>(getCreateCatalogSubmissionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(catalogSubmissionInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCatalogSubmissionMutationKey = () => ['createCatalogSubmission'] as const;
+
+export const getCreateCatalogSubmissionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCatalogSubmission>>, TError,CreateCatalogSubmissionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCatalogSubmission>>, TError,CreateCatalogSubmissionMutationVariables, TContext> => {
+
+const mutationKey = getCreateCatalogSubmissionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCatalogSubmission>>, CreateCatalogSubmissionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCatalogSubmission(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCatalogSubmissionMutationResult = NonNullable<Awaited<ReturnType<typeof createCatalogSubmission>>>
+    export type CreateCatalogSubmissionMutationBody = BodyType<CatalogSubmissionInput>
+    export type CreateCatalogSubmissionMutationError = ErrorType<void>
+    export type CreateCatalogSubmissionMutationVariables = {data: BodyType<CatalogSubmissionInput>}
+
+    /**
+ * @summary Submit a catalog item for owner review
+ */
+export const useCreateCatalogSubmission = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCatalogSubmission>>, TError,CreateCatalogSubmissionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCatalogSubmission>>,
+        TError,
+        CreateCatalogSubmissionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCatalogSubmissionMutationOptions(options));
     }
 
 export const getInspectCatalogLinkUrl = () => {
@@ -643,6 +737,470 @@ export const useDeleteCatalogItem = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getDeleteCatalogItemMutationOptions(options));
+    }
+
+export const getGetOwnerSessionUrl = () => {
+
+
+
+
+  return `/api/admin/session`
+}
+
+/**
+ * @summary Check whether the current browser has an owner session
+ */
+export const getOwnerSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<OwnerSession> => {
+
+  return customFetch<OwnerSession>(getGetOwnerSessionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOwnerSessionQueryKey = () => {
+    return [
+    `/api/admin/session`
+    ] as const;
+    }
+
+
+export const getGetOwnerSessionQueryOptions = <TData = Awaited<ReturnType<typeof getOwnerSession>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOwnerSession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOwnerSessionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnerSession>>> = ({ signal }) => getOwnerSession({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnerSession>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOwnerSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getOwnerSession>>>
+export type GetOwnerSessionQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Check whether the current browser has an owner session
+ */
+
+export function useGetOwnerSession<TData = Awaited<ReturnType<typeof getOwnerSession>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOwnerSession>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOwnerSessionQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getLoginOwnerUrl = () => {
+
+
+
+
+  return `/api/admin/login`
+}
+
+/**
+ * @summary Sign in to the owner account
+ */
+export const loginOwner = async (ownerLoginInput: OwnerLoginInput, options?: Parameters<typeof customFetch>[1]): Promise<OwnerSession> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<OwnerSession>(getLoginOwnerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(ownerLoginInput)
+  }
+);}
+
+
+
+
+
+export const getLoginOwnerMutationKey = () => ['loginOwner'] as const;
+
+export const getLoginOwnerMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginOwner>>, TError,LoginOwnerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof loginOwner>>, TError,LoginOwnerMutationVariables, TContext> => {
+
+const mutationKey = getLoginOwnerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginOwner>>, LoginOwnerMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  loginOwner(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LoginOwnerMutationResult = NonNullable<Awaited<ReturnType<typeof loginOwner>>>
+    export type LoginOwnerMutationBody = BodyType<OwnerLoginInput>
+    export type LoginOwnerMutationError = ErrorType<void>
+    export type LoginOwnerMutationVariables = {data: BodyType<OwnerLoginInput>}
+
+    /**
+ * @summary Sign in to the owner account
+ */
+export const useLoginOwner = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginOwner>>, TError,LoginOwnerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof loginOwner>>,
+        TError,
+        LoginOwnerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLoginOwnerMutationOptions(options));
+    }
+
+export const getLogoutOwnerUrl = () => {
+
+
+
+
+  return `/api/admin/logout`
+}
+
+/**
+ * @summary End the current owner session
+ */
+export const logoutOwner = async ( options?: Parameters<typeof customFetch>[1]): Promise<OwnerSession> => {
+
+  return customFetch<OwnerSession>(getLogoutOwnerUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getLogoutOwnerMutationKey = () => ['logoutOwner'] as const;
+
+export const getLogoutOwnerMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutOwner>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof logoutOwner>>, TError,void, TContext> => {
+
+const mutationKey = getLogoutOwnerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof logoutOwner>>, void> = () => {
+
+
+          return  logoutOwner(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LogoutOwnerMutationResult = NonNullable<Awaited<ReturnType<typeof logoutOwner>>>
+
+    export type LogoutOwnerMutationError = ErrorType<void>
+
+
+    /**
+ * @summary End the current owner session
+ */
+export const useLogoutOwner = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutOwner>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof logoutOwner>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getLogoutOwnerMutationOptions(options));
+    }
+
+export const getGetOwnerSubmissionsUrl = () => {
+
+
+
+
+  return `/api/admin/submissions`
+}
+
+/**
+ * @summary List submissions waiting for owner review
+ */
+export const getOwnerSubmissions = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminCatalogSubmission[]> => {
+
+  return customFetch<AdminCatalogSubmission[]>(getGetOwnerSubmissionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOwnerSubmissionsQueryKey = () => {
+    return [
+    `/api/admin/submissions`
+    ] as const;
+    }
+
+
+export const getGetOwnerSubmissionsQueryOptions = <TData = Awaited<ReturnType<typeof getOwnerSubmissions>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOwnerSubmissions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOwnerSubmissionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOwnerSubmissions>>> = ({ signal }) => getOwnerSubmissions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnerSubmissions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOwnerSubmissionsQueryResult = NonNullable<Awaited<ReturnType<typeof getOwnerSubmissions>>>
+export type GetOwnerSubmissionsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List submissions waiting for owner review
+ */
+
+export function useGetOwnerSubmissions<TData = Awaited<ReturnType<typeof getOwnerSubmissions>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOwnerSubmissions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOwnerSubmissionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getApproveOwnerSubmissionUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/submissions/${id}/approve`
+}
+
+/**
+ * @summary Approve a pending submission and publish it to the catalog
+ */
+export const approveOwnerSubmission = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<CatalogItem> => {
+
+  return customFetch<CatalogItem>(getApproveOwnerSubmissionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getApproveOwnerSubmissionMutationKey = () => ['approveOwnerSubmission'] as const;
+
+export const getApproveOwnerSubmissionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveOwnerSubmission>>, TError,ApproveOwnerSubmissionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveOwnerSubmission>>, TError,ApproveOwnerSubmissionMutationVariables, TContext> => {
+
+const mutationKey = getApproveOwnerSubmissionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveOwnerSubmission>>, ApproveOwnerSubmissionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  approveOwnerSubmission(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveOwnerSubmissionMutationResult = NonNullable<Awaited<ReturnType<typeof approveOwnerSubmission>>>
+
+    export type ApproveOwnerSubmissionMutationError = ErrorType<void>
+    export type ApproveOwnerSubmissionMutationVariables = {id: number}
+
+    /**
+ * @summary Approve a pending submission and publish it to the catalog
+ */
+export const useApproveOwnerSubmission = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveOwnerSubmission>>, TError,ApproveOwnerSubmissionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof approveOwnerSubmission>>,
+        TError,
+        ApproveOwnerSubmissionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveOwnerSubmissionMutationOptions(options));
+    }
+
+export const getDeclineOwnerSubmissionUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/submissions/${id}/decline`
+}
+
+/**
+ * @summary Decline a pending submission
+ */
+export const declineOwnerSubmission = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<CatalogSubmissionDecision> => {
+
+  return customFetch<CatalogSubmissionDecision>(getDeclineOwnerSubmissionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeclineOwnerSubmissionMutationKey = () => ['declineOwnerSubmission'] as const;
+
+export const getDeclineOwnerSubmissionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof declineOwnerSubmission>>, TError,DeclineOwnerSubmissionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof declineOwnerSubmission>>, TError,DeclineOwnerSubmissionMutationVariables, TContext> => {
+
+const mutationKey = getDeclineOwnerSubmissionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof declineOwnerSubmission>>, DeclineOwnerSubmissionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  declineOwnerSubmission(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeclineOwnerSubmissionMutationResult = NonNullable<Awaited<ReturnType<typeof declineOwnerSubmission>>>
+
+    export type DeclineOwnerSubmissionMutationError = ErrorType<void>
+    export type DeclineOwnerSubmissionMutationVariables = {id: number}
+
+    /**
+ * @summary Decline a pending submission
+ */
+export const useDeclineOwnerSubmission = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof declineOwnerSubmission>>, TError,DeclineOwnerSubmissionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof declineOwnerSubmission>>,
+        TError,
+        DeclineOwnerSubmissionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeclineOwnerSubmissionMutationOptions(options));
     }
 
 export const getInspectCatalogItemUrl = (id: number,) => {

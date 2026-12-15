@@ -8,15 +8,20 @@ import {
   getGetCatalogItemsQueryKey,
   getGetCatalogSummaryQueryKey,
   getGetCatalogTagsQueryKey,
+  getGetOwnerSessionQueryKey,
+  getGetOwnerSubmissionsQueryKey,
   useCreateCatalogItem,
+  useCreateCatalogSubmission,
   useGetCatalogCategories,
+  useGetOwnerSession,
   useGetCatalogTags,
   useInspectCatalogLink,
 } from '@workspace/api-client-react';
-import type { CatalogItemInput, CatalogLinkPreview } from '@workspace/api-client-react';
+import type { CatalogItemInput, CatalogLinkPreview, CatalogSubmissionInput } from '@workspace/api-client-react';
 import { TagPicker } from '@/components/catalog-tags';
 import { ShelfPicker } from '@/components/shelf-picker';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
+import { isStaticSite } from '@/lib/static-site';
 import {
   Dialog,
   DialogContent,
@@ -60,7 +65,9 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const inspectMutation = useInspectCatalogLink();
-  const createMutation = useCreateCatalogItem();
+  const createItemMutation = useCreateCatalogItem();
+  const createSubmissionMutation = useCreateCatalogSubmission();
+  const sessionQuery = useGetOwnerSession({ query: { enabled: !isStaticSite, queryKey: getGetOwnerSessionQueryKey() } });
   const categoriesQuery = useGetCatalogCategories({ query: { enabled: open, queryKey: getGetCatalogCategoriesQueryKey() } });
   const tagsQuery = useGetCatalogTags({ query: { enabled: open, queryKey: getGetCatalogTagsQueryKey() } });
   const [url, setUrl] = useState('');
@@ -71,6 +78,10 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
   const [extraShelves, setExtraShelves] = useState<string[]>([]);
   const [urlError, setUrlError] = useState('');
   const [saveError, setSaveError] = useState('');
+  const [contributor, setContributor] = useState('');
+  const [receiptId, setReceiptId] = useState<number | null>(null);
+  const owner = sessionQuery.data?.authenticated === true;
+  const saving = createItemMutation.isPending || createSubmissionMutation.isPending;
 
   const reset = () => {
     setUrl('');
@@ -81,8 +92,11 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
     setExtraShelves([]);
     setUrlError('');
     setSaveError('');
+    setContributor('');
+    setReceiptId(null);
     inspectMutation.reset();
-    createMutation.reset();
+    createItemMutation.reset();
+    createSubmissionMutation.reset();
   };
   const changeOpen = (next: boolean) => {
     if (!next) reset();
@@ -133,6 +147,10 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
       setSaveError('Check the title, category, and source link before adding this find.');
       return;
     }
+    if (!owner && !contributor.trim()) {
+      setSaveError('Add your name so the owner can review this suggestion.');
+      return;
+    }
     if (facets.dateStart != null && facets.dateEnd != null && facets.dateStart > facets.dateEnd) {
       setSaveError('The start year must be earlier than or equal to the end year.');
       return;
@@ -148,20 +166,34 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
       tags,
       ...facets,
     };
-    createMutation.mutate({ data }, {
-      onSuccess: async (item) => {
-        queryClient.setQueryData(getGetCatalogItemQueryKey(item.id), item);
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: getGetCatalogItemsQueryKey() }),
-          queryClient.invalidateQueries({ queryKey: getGetCatalogCategoriesQueryKey() }),
-          queryClient.invalidateQueries({ queryKey: getGetCatalogSummaryQueryKey() }),
-          queryClient.invalidateQueries({ queryKey: getGetCatalogTagsQueryKey() }),
-        ]);
-        reset();
-        onOpenChange(false);
-        setLocation(`/items/${item.id}`);
+    const refreshCatalog = () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: getGetCatalogItemsQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getGetCatalogCategoriesQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getGetCatalogSummaryQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getGetCatalogTagsQueryKey() }),
+    ]);
+    if (owner) {
+      const input = { data };
+      createItemMutation.mutate(input, {
+        onSuccess: async (item) => {
+          queryClient.setQueryData(getGetCatalogItemQueryKey(item.id), item);
+          await refreshCatalog();
+          reset();
+          onOpenChange(false);
+          setLocation(`/items/${item.id}`);
+        },
+        onError: () => setSaveError('This find could not be added just now. Your edits are still here; try again.'),
+      });
+      return;
+    }
+    const submission: CatalogSubmissionInput = { ...data, contributor: contributor.trim() };
+    const input = { data: submission };
+    createSubmissionMutation.mutate(input, {
+      onSuccess: async (receipt) => {
+        setReceiptId(receipt.id);
+        await queryClient.invalidateQueries({ queryKey: getGetOwnerSubmissionsQueryKey() });
       },
-      onError: () => setSaveError('This find could not be added just now. Your edits are still here; try again.'),
+      onError: () => setSaveError('This suggestion could not be sent for review. Your edits are still here; try again.'),
     });
   };
 
@@ -171,15 +203,26 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
         <div className="capture-dialog-inner">
           <DialogHeader className="capture-heading">
             <PixelIcon name="bookmark" className="capture-icon" />
-            <DialogTitle className="capture-title">{preview ? 'Review details' : 'Add to the catalog'}</DialogTitle>
+            <DialogTitle className="capture-title">{preview ? 'Review details' : owner ? 'Add to the catalog' : 'Suggest a find'}</DialogTitle>
             <DialogDescription className="capture-description">
               {preview
-                ? 'These suggestions come from the page’s metadata. Check each field before saving.'
-                : 'Paste a link to an archive or collection. We’ll read the page and suggest its details.'}
+                ? 'These suggestions come from the page’s metadata. Check each field before submitting.'
+                : owner
+                  ? 'Paste a link to an archive or collection. We’ll read the page and suggest its details.'
+                  : 'Paste a link to a useful find. The owner reviews suggestions before they appear in the catalog.'}
             </DialogDescription>
           </DialogHeader>
 
-          {!preview ? (
+          {receiptId !== null ? (
+            <div className="state-panel" role="status" aria-live="polite" data-testid="status-capture-submission">
+              <h2>Suggestion sent for review</h2>
+              <p>This find is awaiting owner review and will not appear in the catalog unless it is approved.</p>
+              <span className="field-hint">Submission #{receiptId}</span>
+              <div className="form-actions">
+                <button type="button" className="btn btn-outlined" onClick={() => changeOpen(false)} data-testid="button-close-submission-receipt">Close</button>
+              </div>
+            </div>
+          ) : !preview ? (
             <form className="capture-url-form" onSubmit={inspect} data-testid="form-inspect-link">
               <div className="form-field">
                 <label htmlFor="capture-url">Source link</label>
@@ -262,6 +305,13 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                   <input id="review-image-url" type="url" value={values.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="Optional" data-testid="input-review-image-url" />
                 </div>
                 <div className="span-2"><CatalogFacetEditor value={facets} onChange={setFacets} idPrefix="capture" /></div>
+                {!owner && (
+                  <div className="form-field span-2">
+                    <label htmlFor="capture-contributor">Your name *</label>
+                    <input id="capture-contributor" value={contributor} onChange={(event) => setContributor(event.target.value)} required maxLength={100} autoComplete="name" data-testid="input-capture-contributor" />
+                    <span className="field-hint">Required so the owner can review your suggestion.</span>
+                  </div>
+                )}
                 <div className="form-field span-2">
                   <span className="field-label">Tags <span className="label-optional">Optional</span></span>
                   <div className="tag-field"><TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="capture" /></div>
@@ -269,16 +319,23 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                   {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-tags-error">Tag suggestions are unavailable; you can still add your own.</span>}
                 </div>
               </div>
+              {sessionQuery.isLoading && <p className="field-hint" role="status" data-testid="status-capture-owner-check">Checking owner session…</p>}
+              {sessionQuery.isError && (
+                <div className="capture-alert" role="alert" data-testid="status-capture-owner-error">
+                  <span>Owner status could not be checked. Retry before submitting.</span>
+                  <button type="button" className="btn btn-text" onClick={() => sessionQuery.refetch()} data-testid="button-retry-capture-owner">Retry</button>
+                </div>
+              )}
               {saveError && <p className="form-error" role="alert" data-testid="status-save-error">{saveError}</p>}
               <div className="form-actions split">
                 <button type="button" className="btn btn-text" onClick={() => { setPreview(null); setSaveError(''); }} data-testid="button-back-to-url">
                   <PixelIcon name="arrowLeft" /> Change link
                 </button>
-                <button className="btn" type="submit" disabled={createMutation.isPending} data-testid="button-save-captured-item">
-                  {createMutation.isPending ? 'Saving…' : 'Add to catalog'}
+                <button className="btn" type="submit" disabled={saving || sessionQuery.isLoading || sessionQuery.isError} data-testid="button-save-captured-item">
+                  {saving ? 'Sending…' : owner ? 'Add to catalog' : 'Send for review'}
                 </button>
               </div>
-              {createMutation.isPending && <p className="capture-status" role="status" data-testid="status-saving-item">Saving…</p>}
+              {saving && <p className="capture-status" role="status" data-testid="status-saving-item">{owner ? 'Saving to catalog…' : 'Sending for review…'}</p>}
             </form>
           )}
         </div>

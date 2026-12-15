@@ -327,13 +327,20 @@ export default function CatalogPage() {
 
         <main className="browse-main">
           <div className="results-header">
-            <div>
+            <div className="results-heading">
+              {selectedShelf?.groupId && hasGroups && (
+                <nav className="results-crumb" aria-label="Breadcrumb">
+                  <button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)} data-testid="button-crumb-group">
+                    <CategoryIcon groupId={selectedShelf.groupId} className="pixel-icon--sm" />{selectedShelf.groupName}
+                  </button>
+                  <span className="results-crumb-sep" aria-hidden="true">/</span>
+                </nav>
+              )}
               <h1 className="results-title t-headline-s">
                 {(selectedShelfName || selectedGroup) && <CategoryIcon shelf={selectedShelfName || null} groupId={selectedShelf?.groupId ?? selectedGroup?.id} className="results-title-icon" />}
                 {selectedShelfName || selectedGroup?.name || 'All items'}
               </h1>
               <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">
-                {selectedShelf?.groupId && hasGroups && <><button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)}>{selectedShelf.groupName}</button> · </>}
                 {resultMeta}
               </p>
             </div>

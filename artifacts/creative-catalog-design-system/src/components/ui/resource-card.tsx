@@ -53,7 +53,6 @@ export function ResourceCard({
       <article className="cc-resource-card cc-resource-card--tile">
         <div className="cc-resource-cover cc-resource-cover--square">{cover}</div>
         <div className="cc-resource-meta">
-          <h3>{item.title}</h3>
           <p className="cc-resource-sub">
             <span className="cc-shelf-pill">
               <CategoryIcon shelf={item.category} groupId={item.groupId} className="pixel-icon--sm" />
@@ -61,6 +60,7 @@ export function ResourceCard({
             </span>
             {metaRest && <span className="cc-resource-rest">{metaRest}</span>}
           </p>
+          <h3>{item.title}</h3>
         </div>
       </article>
     );

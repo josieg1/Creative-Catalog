@@ -513,11 +513,11 @@ export default function CatalogPage() {
                   <span className="tile-media">
                     {item.imageUrl ? <ItemThumbnail item={item} /> : <span className="tile-fallback">{item.title}</span>}
                   </span>
+                  <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}><ListingMeta item={item} /></span>
                   <span className="tile-caption">
                     <span className="tile-title"><span className="title-ink">{item.title}</span></span>
                     {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge">GIF</span>}
                   </span>
-                  <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}><ListingMeta item={item} /></span>
                 </Link>
               ))}
             </div>

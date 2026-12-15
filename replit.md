@@ -26,11 +26,12 @@ The hard rules, in short:
 
   Always use the font variables (`--font-display`, `--font-ui`, `--font-mono` …). Never use the small Redaction cuts.
 - **Geometry:** square corners with the 2px pixel notch (`--notch`), dashed ASCII rules, `>` markers and `[ ]` brackets. No rounded corners and no drop shadows.
-- **Spacing:** an 8-point grid with 4px half steps (Material 3).
-  - **Between components:** multiples of 8. 4, 12 and 20 only inside a component.
-  - **By relationship:** use the rhythm tokens (`--space-related` 8, `--space-group` 16, `--space-inset` 24, `--space-section` 32, `--space-region` 64).
-  - **Breakpoints:** only the window size classes (600, 840, 1200, 1600). Use `--window-margin`, `--window-gutter`, `--pane-spacer` and `--pane-fixed` rather than numbers.
-  - **Primitives:** layout comes from `layout.css` (`.cc-page`, `.cc-panes`, `.cc-feed`, `.cc-stack`, `.cc-cluster`, `.cc-target`).
+- **Spacing & three cooperating grids:**
+  - **12-column grid:** responsive 4 / 8 / 12 columns (`--grid-columns`, `.cc-grid`, `.cc-col-*`) at the Material 3 window size classes (600, 840, 1200, 1600). Use `--window-margin`, `--window-gutter`, `--pane-spacer` and `--pane-fixed` rather than raw numbers.
+  - **24px baseline grid:** `--baseline` (16px body × 1.5 = 3×8pt), headings at `24px / 48px / 72px` multiples, UI labels/hints at `16px / 20px` (no arbitrary fractional line-heights), and `.cc-baseline-rhythm` for reading copy.
+  - **8pt spacing & control sizing:** multiples of 8 between components and regions (4, 12, 20 only inside a single control). Controls sit on exact 8pt heights: tags `24px`, compact buttons/choices/rows `32px`, default buttons/inputs/selects/choices `40px`, large/touch targets `48px`.
+  - **By relationship:** use the rhythm tokens (`--space-related` 8 for eyebrow→heading/intro, `--space-group` 16 for heading→body and sibling controls, `--space-inset` 24 for intro→content and panel padding/gaps, `--space-section` 32, `--space-region` 64).
+  - **Primitives:** layout comes from `layout.css` (`.cc-page`, `.cc-grid`, `.cc-panes`, `.cc-feed`, `.cc-baseline-rhythm`, `.cc-stack`, `.cc-cluster`, `.cc-target`).
   - **Touch targets:** at least 48px.
   - **Enforced:** `check:design` fails off-grid spacing, Tailwind half steps and other breakpoints. See AGENTS.md → "Spacing and layout".
 - **Icons:** Streamline Pixel only; never use Lucide.

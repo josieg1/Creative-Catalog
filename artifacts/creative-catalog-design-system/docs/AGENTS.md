@@ -142,35 +142,44 @@ these rules; if a new control needs a state, pick the row above that fits it.
 
 ## Spacing and layout
 
-Spacing follows Material 3 and an 8-point grid with 4px half steps. Tokens come from `tokens.json` (`spacing`, `layout`) and are generated into `styles.css`; layout primitives are in `layout.css` (export `./layout.css`, import after `styles.css`). Style guide: Layout → Spacing, Window classes and panes, Targets and density.
+Layout uses **three cooperating grids** that share exact 8px multiples so horizontal placement, vertical text rhythm, and UI spacing agree on every pixel. Tokens come from `tokens.json` (`spacing`, `layout`) and are generated into `styles.css`; layout primitives live in `layout.css` (export `./layout.css`, import after `styles.css`). Style guide: Layout → 8pt grid and spacing, 12-column grid and panes, Baseline grid, Targets and density.
 
-**Scale.** `--space-0 … --space-24`: 0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96px. Tailwind's numeric classes give the same values (`p-3` = 12px).
+| Grid | Axis / role | Default | CSS primitive |
+|---|---|---|---|
+| 12-column | Horizontal block placement | 4 / 8 / 12 cols · 8 / 16 / 24px gutter | `--grid-columns`, `.cc-grid`, `.cc-col-*` |
+| Baseline | Vertical text rhythm | 24px (16px body × 1.5 = 3×8pt) | `--baseline`, `.cc-baseline-rhythm` |
+| 8pt spacing | Margins, padding, gaps, control heights | 8, 16, 24, 32, 40, 48, 64, 96px (4px inside controls) | `--space-*`, `.cc-stack`, `.cc-cluster` |
+
+**Scale & element sizing.** `--space-0 … --space-24`: 0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96px. Tailwind's numeric classes give the same values (`p-4` = 16px).
 - Between components and layout regions, use multiples of 8.
-- 4, 12 and 20 are for spacing inside one component: an icon beside its label, a tag's padding.
-- 1px and 2px are only for hairlines, the notch and 1px nudges.
+- 4, 12 and 20 are only for micro-spacing inside a single control (icon beside label, tag padding).
+- 1px and 2px are only for hairlines and the 2px notch.
+- Interactive controls snap to exact 8pt heights: tags/pills `24px`, compact buttons/choices/rows `32px`, default buttons/inputs/selects/choices `40px`, large buttons/touch targets `48px`.
 
-**Rhythm.** Space by relationship (proximity): the closer two things are related, the less space between them. Prefer these names to raw steps.
+**Baseline grid (`--baseline: 24px`).** Body copy is `16px / 24px` (`--baseline`), headings snap to integer multiples (`24px`, `48px` `--baseline-2`, `72px` `--baseline-3`), and UI labels/hints use `16px` or `20px` line-heights rather than arbitrary fractional values (`1.55`, `1.65`, `1.7`).
+
+**Rhythm (space by relationship).** The closer two things are related, the less space between them. Prefer these names to raw steps:
 
 | Token | Value | Between |
 |---|---|---|
 | `--space-tight` | 4px | Parts of one control (icon and label) |
-| `--space-related` | 8px | Items of one set: chips, a label and its field, a title and its meta |
-| `--space-group` | 16px | Components in a group: fields of a form, parts of a card, rows of a sheet |
-| `--space-inset` | 24px | Padding around a whole container: card, panel, dialog, sheet body |
-| `--space-section` | 32px | Groups: sections of a page, a heading and what it introduces |
-| `--space-region` | 64px | Major regions: page header and body, the end of a page |
+| `--space-related` | 8px | Items of one set: eyebrow → heading/intro, chips, label + field, title + meta |
+| `--space-group` | 16px | Components in a group: heading → body, eyebrow → direct demo, form fields, sheet rows |
+| `--space-inset` | 24px | Intro paragraph → live content/table/demo; container padding (card, panel, dialog, sheet); gaps between panels |
+| `--space-section` | 32px | Major page sections, header top padding |
+| `--space-region` | 64px | Major regions: end of page |
 
 For a hero or other large type, step the rhythm up one level rather than inventing values.
 
-**Window size classes.** Layouts change only at these widths. Tailwind's `sm: md: lg: xl:` are remapped to them. Per class, `--window-margin`, `--window-gutter`, `--pane-spacer` and `--pane-fixed` change on their own:
+**Window size classes & 12-column grid.** Layouts change only at these widths. Tailwind's `sm: md: lg: xl:` are remapped to them. Per class, `--grid-columns`, `--window-margin`, `--window-gutter`, `--pane-spacer` and `--pane-fixed` change on their own:
 
-| Class | Width | Margin | Gutter | Pane spacer | Panes |
-|---|---|---|---|---|---|
-| compact | < 600 | 16 | 8 | — | 1 (others stack or slide in) |
-| medium | 600–839 | 24 | 16 | — | 1 |
-| expanded | 840–1199 | 24 | 16 | 24 | 2 |
-| large | 1200–1599 | 24 | 16 | 24 | 2 |
-| extra-large | ≥ 1600 | 32 | 24 | 24 | 2 |
+| Class | Width | Columns | Margin | Gutter | Pane spacer | Panes |
+|---|---|---|---|---|---|---|
+| compact | < 600 | 4 | 16 | 8 | — | 1 (others stack or slide in) |
+| medium | 600–839 | 8 | 24 | 16 | — | 1 |
+| expanded | 840–1199 | 12 | 24 | 16 | 24 | 2 |
+| large | 1200–1599 | 12 | 24 | 16 | 24 | 2 |
+| extra-large | ≥ 1600 | 12 | 32 | 24 | 24 | 2 |
 
 - **Panes:** one flexible pane; any other has a fixed width (`--pane-fixed` 304px, `--pane-supporting` 360px).
 - **Content width:** page content stops growing at `--content-max` (1920px); reading text at `--measure` (68ch).
@@ -180,13 +189,15 @@ For a hero or other large type, step the rhythm up one level rather than inventi
 | Class | Use |
 |---|---|
 | `.cc-page` | Page body with window margins |
+| `.cc-grid` / `.cc-col-2..12` | Responsive 4 / 8 / 12-column layout grid with `--window-gutter` |
 | `.cc-panes` | List–detail; `--supporting` for a right pane, `--split` for equal panes; stacks under 840px |
 | `.cc-feed` | Card grid with the window gutter; set `--feed-min` |
+| `.cc-baseline-rhythm` | Vertical editorial reading flow locked to `--baseline` (24px) |
 | `.cc-stack` / `.cc-cluster` / `.cc-inset` | Column, wrapping row and padding, spaced with `data-space="tight / related / group / inset / section / region"` |
 | `.cc-measure` | Reading line length |
 | `.cc-target` | Invisible hit area of at least `--target-min` (48px on touch screens, 24px with a mouse) around a small control |
 | `[data-density="-1" or "-2"]` | Control heights 4px shorter per step, for dense mouse-driven views. Touch screens ignore it |
-| `.cc-show-grid` | 4px grid overlay while building |
+| `.cc-show-grid` / `.cc-show-baseline` | 8pt spacing grid and 24px baseline overlays while building |
 
 **Enforced by `pnpm run check:design`:**
 - spacing values in the checked CSS that are off the grid;

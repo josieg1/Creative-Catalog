@@ -3,4 +3,5 @@
  * artifacts/creative-catalog-design-system/tokens.json, not here. Site layout lives in app.css. */
 @import "@workspace/creative-catalog-design-system/styles.css";
 @import "@workspace/creative-catalog-design-system/layout.css";
+@import "@workspace/creative-catalog-design-system/controls.css";
 @source "./";

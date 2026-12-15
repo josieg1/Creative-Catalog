@@ -230,7 +230,9 @@ For every phase:
 
 These are already made:
 
-- **Spacing:** an 8-point grid with 4px half steps; the window classes follow Material 3.
+- **Three cooperating grids:** 12-column responsive layout (4 / 8 / 12 cols via `.cc-grid`), 24px vertical baseline (`--baseline` = 16px × 1.5 = 3×8pt), and 8pt spacing/control sizing (`24 / 32 / 40 / 48px` heights; 4px half steps only inside a single control). Window classes follow Material 3.
+- **Vertical rhythm:** 8px eyebrow→heading/intro, 16px heading→body and between sibling controls, 24px intro→demo/content and panel padding/gaps.
+- **Stationary press:** Never use `translate(...)` on `:active`; pressed controls thicken their inner frame or invert in place.
 - **Filter pane:** 304px in every two-pane class.
 - **Icons:**
   - category rows show their icon and drop the `> ` caret;

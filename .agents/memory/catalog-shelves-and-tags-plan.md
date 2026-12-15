@@ -5,7 +5,7 @@ description: Current decisions and rollout status for development cleanup and th
 
 # Catalog shelves and shared tags: rollout status
 
-*Updated 15 Dec 2026. The approved schema and cleanup have been applied to development. Production remains untouched and requires its separate guarded rollout.*
+*Updated 15 Dec 2026. The approved schema and cleanup are applied to development and production; both catalogs now contain the reviewed 962-row dataset.*
 
 ## Goal
 
@@ -34,16 +34,21 @@ The development schema and approved data steps were applied from the Shell after
 
 1. **Schema:** `catalog_items.extra_categories` and its GIN index are present in development. An entry has a main shelf (`category`) plus optional extra shelves.
     - The API, the "Also on" picker in the forms, shelf counts and the production sync script already handle it.
-    - Production needs the same column before `sync:catalog-production` will run.
+    - Production received the same column through Publish before the guarded row sync.
 2. **Descriptions:** safe filler was trimmed. Rows that would become empty or were ambiguous stayed unchanged for review.
 3. **Tags:** shared tags and facet columns now agree. Detailed source/collection types and place/creator values were preserved; near-duplicates and unmapped values remain visible for review.
 4. **Shelves:** Are.na channels now use matching topical shelves, with their general shelf kept as an extra when applicable.
 5. **Legacy tag merge:** do not run `pnpm run tags:merge` as part of this rollout. It folds one-off topics and creator variants against the recorded tag policy.
 
-## Remaining database work
+## Production rollout
 
-- Production remains unchanged. Apply its schema before running the separately approved, guarded `sync:catalog-production` rollout.
+- The guarded production sync replaced its previous 961 catalog rows with the 962 reviewed development rows after separate approval and recovery confirmation.
+- Development and production both have 962 unique catalog rows. The production API now returns the reviewed shelf counts, tags and descriptions.
+
+## Remaining catalog review
+
 - Review preserved unmapped tag values and creator/place near-duplicates before making any further vocabulary changes.
+- Review descriptions left flagged rather than clearing or changing them automatically.
 - Keep future imports aligned with the approved shelf and tag vocabulary.
 
 ## Decisions recorded

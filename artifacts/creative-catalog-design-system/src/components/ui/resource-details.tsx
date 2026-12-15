@@ -42,9 +42,9 @@ export function ResourceDetails({ item, onBack, onEdit, onRemove, onCopyLink }: 
 
   return (
     <article className="cc-resource-detail">
-      <button type="button" className="cc-back-link" onClick={onBack}>
+      <Button type="button" variant="outline" size="sm" className="cc-back-link cc-target" onClick={onBack}>
         <PixelIcon name="arrowLeft" /> Back to catalog
-      </button>
+      </Button>
       <div className="cc-detail-grid">
         <div className="cc-detail-art">
           {item.imageUrl && !imageFailed ? (

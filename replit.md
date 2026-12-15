@@ -102,8 +102,8 @@ Fix what it reports. Only add a `design-check-ignore` comment with a stated reas
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/creative-catalog-design-system run tokens` / `run icons` — regenerate tokens / the pixel icon set
-- Tests: `pnpm run test:catalog-pagination`, `test:catalog-images`, `test:catalog-descriptions`, `test:tag-merge`, `test:shelf-sort`
-- Data scripts (preview by default, `-- --apply` saves; development database first): `descriptions:trim`, `catalog:retag`, `tags:merge`, `shelves:sort`, `thumbnails:backfill`
+- Tests: `pnpm run test:catalog-pagination`, `test:catalog-images`, `test:catalog-descriptions`, `test:tag-merge`, `test:shelf-sort`, `test:catalog-links`
+- Data scripts (preview by default, `-- --apply` saves; development database first): `descriptions:trim`, `catalog:retag`, `tags:merge`, `shelves:sort`, `thumbnails:backfill`, `links:check`
 - Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack

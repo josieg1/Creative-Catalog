@@ -21,6 +21,8 @@
     "test:catalog-retag": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-retag.test.ts",
     "shelves:sort": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/sort-shelves.ts",
     "test:shelf-sort": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-shelf-sort.test.ts",
+    "links:check": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/check-links.ts",
+    "test:catalog-links": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-links.test.ts",
     "check:design": "node scripts/check-design.mjs"
   },
   "private": true,

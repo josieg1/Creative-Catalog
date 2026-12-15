@@ -9,7 +9,7 @@ import {
   useGetCatalogTags,
 } from '@workspace/api-client-react';
 import type { CatalogItem } from '@workspace/api-client-react';
-import { AppBar } from '@/components/app-bar';
+import { AppBar, openFiltersFlag } from '@/components/app-bar';
 import { ItemThumbnail, isGifUrl, sourceHost } from '@/components/catalog-media';
 import { TagList, TagPicker, prettyTag } from '@/components/catalog-tags';
 import { getCatalogBrowseStateForReturn, rememberCatalogItemOrigin, saveCatalogBrowseState } from '@/lib/catalog-browse-history';
@@ -188,7 +188,13 @@ export default function CatalogPage() {
   };
 
   const [view, setView] = useState<ViewMode>(readViewMode);
-  const [paneOpen, setPaneOpen] = useState(false);
+  const [paneOpen, setPaneOpen] = useState(() => {
+    try {
+      if (window.sessionStorage.getItem(openFiltersFlag) !== '1') return false;
+      window.sessionStorage.removeItem(openFiltersFlag);
+      return true;
+    } catch { return false; }
+  });
 
   const changeView = (next: ViewMode) => {
     setView(next);
@@ -250,6 +256,8 @@ export default function CatalogPage() {
   return (
     <>
       <AppBar
+        onOpenFilters={() => setPaneOpen(true)}
+        filtersOpen={paneOpen}
         search={search}
         onSearchChange={(value) => { writeCatalogUrl({ search: value, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page: 0 }, 'replace'); setSearch(value); setPage(0); }}
       />

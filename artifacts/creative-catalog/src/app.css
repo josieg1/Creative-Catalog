@@ -732,3 +732,14 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 .skeleton { background: repeating-linear-gradient(0deg, var(--md-surface-container) 0 2px, var(--md-surface-container-high) 2px 4px); background-size: auto; animation: scan 1.2s steps(4) infinite; }
 @keyframes scan { to { background-position: 0 8px; } }
 [data-state='open'][role='dialog'], [data-state='open'].fixed, [data-state='closed'] { animation: none !important; }
+
+/* Phones: the site icon opens the filters drawer, which slides in from the left.
+   The slide moves in 6 hard steps to stay with the ASCII grammar. */
+@media (max-width: 839px) {
+  .filter-pane { transform: translateX(-100%); visibility: hidden; transition: transform 180ms steps(6), visibility 0s linear 180ms !important; }
+  .filter-pane.open { transform: none; visibility: visible; transition: transform 180ms steps(6), visibility 0s !important; }
+  .scrim { transition: opacity 180ms steps(3) !important; }
+}
+@media (max-width: 839px) and (prefers-reduced-motion: reduce) {
+  .filter-pane, .filter-pane.open, .scrim { transition: none !important; }
+}

@@ -431,8 +431,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
   .detail-grid { gap: 32px; }
 }
 @media (max-width: 839px) {
-  .app-bar { grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding: 0 8px 0 4px; }
-  .app-bar-actions { display: none; }
+  .app-bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 0 8px 0 4px; }
   .brand-name { display: none; }
   .brand { padding: 0 8px; }
   .browse { display: block; }
@@ -636,3 +635,15 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 .meta-rest { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .list-supporting .meta-pill { font-size: 12px; }
 .card-supporting span:first-child { max-width: 70%; }
+
+/* ---------- Add button in the app bar (right) ---------- */
+.app-bar { grid-template-columns: var(--pane-width) minmax(0, 1fr) auto; }
+.app-bar-actions { justify-content: flex-end; }
+.app-bar-add { height: 40px; padding: 0 16px 0 12px; }
+@media (max-width: 839px) {
+  .app-bar { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .app-bar-add { width: 48px; height: 48px; padding: 0; }
+  .app-bar-add-label { display: none; }
+}
+.brand-name { white-space: nowrap; }
+@media (max-width: 1023px) { .brand-name { font-size: 20px; line-height: 24px; } .brand { gap: 10px; } }

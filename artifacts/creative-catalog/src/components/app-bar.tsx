@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
+import CatalogCaptureDialog from '@/components/catalog-capture-dialog';
+import { isStaticSite } from '@/lib/static-site';
 
 type Props = {
   /** Controlled search (catalog page). Without it, submitting searches the catalog. */
@@ -11,6 +13,7 @@ type Props = {
 export function AppBar({ search, onSearchChange }: Props) {
   const [, setLocation] = useLocation();
   const [draft, setDraft] = useState('');
+  const [captureOpen, setCaptureOpen] = useState(false);
   const controlled = search !== undefined && onSearchChange !== undefined;
   const value = controlled ? search : draft;
   const setValue = controlled ? onSearchChange : setDraft;
@@ -44,7 +47,16 @@ export function AppBar({ search, onSearchChange }: Props) {
           </button>
         )}
       </form>
-      <div className="app-bar-actions" />
+      <div className="app-bar-actions">
+        {!isStaticSite && (
+          <>
+            <button type="button" className="btn app-bar-add" onClick={() => setCaptureOpen(true)} data-testid="button-add-to-shelves" aria-label="Add to the catalog">
+              <PixelIcon name="plus" /><span className="app-bar-add-label">Add</span>
+            </button>
+            <CatalogCaptureDialog open={captureOpen} onOpenChange={setCaptureOpen} />
+          </>
+        )}
+      </div>
     </header>
   );
 }

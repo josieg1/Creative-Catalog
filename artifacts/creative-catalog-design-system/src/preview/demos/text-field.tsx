@@ -19,6 +19,11 @@ export function TextFieldDemo() {
           <p className="cc-field-error" id="demo-source-error">This preview shows the invalid field treatment.</p>
         </div>
         <div className="cc-field">
+          <label className="cc-field-label" htmlFor="demo-number">Catalog number <span>Set by the catalog</span></label>
+          <Input id="demo-number" unavailable defaultValue="" />
+          <p className="cc-field-hint">Unavailable fields are dithered: the value is the system’s, not yours to edit.</p>
+        </div>
+        <div className="cc-field">
           <label className="cc-field-label" htmlFor="demo-note">A note about it <span>Optional</span></label>
           <textarea id="demo-note" className="cc-textarea" rows={3} placeholder="What makes this one worth a visit?" />
           <p className="cc-field-hint">A brief note gives the next person context.</p>

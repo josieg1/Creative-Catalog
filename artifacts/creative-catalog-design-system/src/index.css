@@ -14,6 +14,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Tailwind responsive variants follow the window size classes: sm = medium, md = expanded, lg = large, xl = extra-large. */
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 840px;
+  --breakpoint-lg: 1200px;
+  --breakpoint-xl: 1600px;
+
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-border: hsl(var(--border));
@@ -325,6 +331,74 @@
 }
 
 /*
+ * Patterns — the retro texture of the system. Grays are 1-pixel dither patterns of the ink colour,
+ * as on monochrome screens; they follow light and dark mode. Use them for unavailable fields,
+ * gray rules, placeholders and desktop-like surfaces. --shadow-hard is the only shadow: a 2px
+ * offset with no blur, for overlays (menus, pop-ups, dialogs) and windows.
+ */
+:root {
+  --pattern-dither: repeating-conic-gradient(hsl(var(--foreground)) 0 25%, hsl(var(--background)) 0 50%) 0 0 / 2px 2px;
+  --pattern-dither-light: repeating-conic-gradient(hsl(var(--muted-foreground)) 0 25%, hsl(var(--background)) 0 50%) 0 0 / 2px 2px;
+  --pattern-desktop: repeating-conic-gradient(hsl(var(--border)) 0 25%, hsl(var(--muted)) 0 50%) 0 0 / 2px 2px;
+  --pattern-rule-dotted: repeating-linear-gradient(90deg, hsl(var(--foreground)) 0 1px, transparent 1px 2px);
+  --shadow-hard: 2px 2px 0 0 hsl(var(--foreground));
+  --notch: polygon(2px 0, calc(100% - 2px) 0, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0 calc(100% - 2px), 0 2px);
+}
+
+/*
+ * Spacing and layout (Material 3). Every space is a step of the 4px grid (--space-0 … --space-24),
+ * named by relationship where it can be (--space-tight, -related, -group, -section, -region).
+ * Window margins, gutters, pane spacers and the fixed pane width change with the window size class
+ * (compact < 600, medium < 840, expanded < 1200, large < 1600, extra-large). --target-min is 48px
+ * on touch screens, 24px with a mouse. Generated from tokens.json → spacing and layout.
+ */
+:root {
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-tight: 4px;
+  --space-related: 8px;
+  --space-group: 16px;
+  --space-inset: 24px;
+  --space-section: 32px;
+  --space-region: 64px;
+  --window-margin: 16px; --window-gutter: 8px; --pane-spacer: 16px; --pane-fixed: 304px;
+  --pane-supporting: 360px;
+  --content-max: 1920px;
+  --measure: 68ch;
+  --target-coarse: 48px;
+  --target-fine: 24px;
+  --target-min: var(--target-fine);
+  --density: 0;
+  --density-step: 4px;
+}
+@media (min-width: 600px) {
+  :root { --window-margin: 24px; --window-gutter: 16px; --pane-spacer: 24px; --pane-fixed: 304px; }
+}
+@media (min-width: 840px) {
+  :root { --window-margin: 24px; --window-gutter: 16px; --pane-spacer: 24px; --pane-fixed: 304px; }
+}
+@media (min-width: 1200px) {
+  :root { --window-margin: 24px; --window-gutter: 16px; --pane-spacer: 24px; --pane-fixed: 304px; }
+}
+@media (min-width: 1600px) {
+  :root { --window-margin: 32px; --window-gutter: 24px; --pane-spacer: 24px; --pane-fixed: 304px; }
+}
+@media (pointer: coarse) {
+  :root { --target-min: var(--target-coarse); }
+}
+
+/*
  * Pixel icons — responsive sizing. Icons fill var(--icon-size); override the variable on any
  * component (e.g. .chip { --icon-size: var(--icon-size-sm); }) or per breakpoint.
  */
@@ -345,10 +419,15 @@
   flex: none;
   width: var(--icon-size);
   height: var(--icon-size);
-  shape-rendering: crispEdges;
+  /* The art is a 21-pixel grid. Below 21px, crisp edges drop whole rows of pixels (a plus can
+     vanish on 1x screens), so small icons render smoothed; large ones stay crisp. */
+  shape-rendering: auto;
   vertical-align: middle;
+  /* Decorative: clicks go to the control around the icon. */
+  pointer-events: none;
 }
 .pixel-icon--sm { --icon-size: var(--icon-size-sm); }
 .pixel-icon--lg { --icon-size: var(--icon-size-lg); }
 .pixel-icon--xl { --icon-size: var(--icon-size-xl); }
+.pixel-icon--lg, .pixel-icon--xl, .pixel-icon--crisp { shape-rendering: crispEdges; }
 

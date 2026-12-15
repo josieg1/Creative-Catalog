@@ -4,6 +4,8 @@ A shared, image-first index of visual archives, printed matter, tools and Are.na
 
 ## Design system — read before any UI change
 
+> **Taking over the site redesign?** Start with `.agents/memory/site-redesign-guide.md`. It has the plan, the component map, the spacing rules and how to check your work.
+
 The UI has one design system: `artifacts/creative-catalog-design-system`. Its rules live in
 `artifacts/creative-catalog-design-system/docs/AGENTS.md`. Read it (and the relevant
 `docs/references/components/*.md`) before changing anything visual, in the design system
@@ -24,6 +26,13 @@ The hard rules, in short:
 
   Always use the font variables (`--font-display`, `--font-ui`, `--font-mono` …). Never use the small Redaction cuts.
 - **Geometry:** square corners with the 2px pixel notch (`--notch`), dashed ASCII rules, `>` markers and `[ ]` brackets. No rounded corners and no drop shadows.
+- **Spacing:** an 8-point grid with 4px half steps (Material 3).
+  - **Between components:** multiples of 8. 4, 12 and 20 only inside a component.
+  - **By relationship:** use the rhythm tokens (`--space-related` 8, `--space-group` 16, `--space-inset` 24, `--space-section` 32, `--space-region` 64).
+  - **Breakpoints:** only the window size classes (600, 840, 1200, 1600). Use `--window-margin`, `--window-gutter`, `--pane-spacer` and `--pane-fixed` rather than numbers.
+  - **Primitives:** layout comes from `layout.css` (`.cc-page`, `.cc-panes`, `.cc-feed`, `.cc-stack`, `.cc-cluster`, `.cc-target`).
+  - **Touch targets:** at least 48px.
+  - **Enforced:** `check:design` fails off-grid spacing, Tailwind half steps and other breakpoints. See AGENTS.md → "Spacing and layout".
 - **Icons:** Streamline Pixel only; never use Lucide.
   - `PixelIcon` (`…/components/ui/pixel-icon`) for the UI's short names.
   - Any of the 662 library icons from `…/components/ui/pixel-icons`, as `<PixelIcon icon={pxMusicVinylRecord} />`. Browse them at `/design-system/#page=pixel-icon-library`.
@@ -32,7 +41,7 @@ The hard rules, in short:
   - Keep the "Icons by Streamline, CC BY 4.0" credit.
 - **Interaction (the ASCII grammar):**
   - Hover on a boxed control inverts it (reverse video). Hover on a text action shows `[ brackets ]`.
-  - Selected is reverse video plus a `> ` caret.
+  - Selected is reverse video plus a `> ` caret; rows with an icon (category rows) skip the caret.
   - Focus is a 1px dashed outline. Pressed nudges the control 1px. Disabled is a dashed box with muted text.
   - Disclosure is `[+]` / `[-]`. Loading is stepped, never smooth.
   - No easing, fades or zoom. The one exception is the phone filters drawer, which slides in 6 steps.
@@ -47,6 +56,25 @@ Where the styles live:
 - **The site's theme:** the site's `src/index.css` imports the design system's `styles.css`, so token changes reach the site automatically. Dark mode follows the device through the design system's `.dark` class, set in the site's `index.html`.
 - **The site's own stylesheet:** `artifacts/creative-catalog/src/app.css` holds no colour or font values. It aliases the tokens to the role names its components use (`--md-surface: hsl(var(--background))`) and lays out the site, including the ASCII interaction rules for the site's own classes. New grammar rules go in the grammar blocks at the end of `app.css` and of the design system's `src/preview/catalog.css`.
 - **Shadcn kit:** `artifacts/creative-catalog/src/components/ui/*` is Replit's scaffolded shadcn kit. Only a few files are used; build new UI from design-system components or the app's classes, not new kit components.
+
+**Retro feel in everyday UI.** The design system's core controls carry its retro character, drawn from Xerox property sheets:
+
+- choice buttons;
+- tabs;
+- X checkboxes and round radios;
+- pop-up menus and a select;
+- property-sheet layout with group boxes;
+- the framed default button and dithered unavailable fields.
+
+They're styled by `controls.css`, and the patterns and `--shadow-hard` are tokens in `styles.css`. Prefer these to hand-built forms. See `AGENTS.md` → "Patterns and core controls".
+
+**Design direction: a classic desktop GUI.** The design system has a desktop GUI layer, Xerox Star/GlobalView-led with a few System 6/7 details (no pinstriped title bars), in grayscale:
+
+- styles in `gui.css`;
+- components in `components/ui/gui`: windows, menus, property sheets with choice buttons and tabs, alerts, desktop icons and lists;
+- classic reactions: press inverts, selections fill black, dotted focus, a chosen menu row blinks.
+
+The site is meant to move toward it one area at a time. See `AGENTS.md` → "Desktop GUI layer" and the style guide's Desktop GUI pages. When moving an area, use those components rather than restyling the old ones.
 
 **The style guide is part of the site.** The site's build also builds it into `dist/public/design-system`, so it's published at `/design-system/` and linked from the sidebar credit line.
 

@@ -106,7 +106,71 @@ export const tokens = {
     ]
   },
   "radius": "0rem",
-  "spacing": "0.25rem"
+  "spacing": "0.25rem",
+  "space": {
+    "0": "0px",
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "20px",
+    "6": "24px",
+    "8": "32px",
+    "10": "40px",
+    "12": "48px",
+    "16": "64px",
+    "20": "80px",
+    "24": "96px"
+  },
+  "rhythm": {
+    "tight": "4px",
+    "related": "8px",
+    "group": "16px",
+    "inset": "24px",
+    "section": "32px",
+    "region": "64px"
+  },
+  "windowClass": {
+    "compact": {
+      "minWidth": "0px",
+      "margin": "16px",
+      "gutter": "8px",
+      "spacer": "16px",
+      "pane": "304px"
+    },
+    "medium": {
+      "minWidth": "600px",
+      "margin": "24px",
+      "gutter": "16px",
+      "spacer": "24px",
+      "pane": "304px"
+    },
+    "expanded": {
+      "minWidth": "840px",
+      "margin": "24px",
+      "gutter": "16px",
+      "spacer": "24px",
+      "pane": "304px"
+    },
+    "large": {
+      "minWidth": "1200px",
+      "margin": "24px",
+      "gutter": "16px",
+      "spacer": "24px",
+      "pane": "304px"
+    },
+    "extraLarge": {
+      "minWidth": "1600px",
+      "margin": "32px",
+      "gutter": "24px",
+      "spacer": "24px",
+      "pane": "304px"
+    }
+  },
+  "target": {
+    "coarse": "48px",
+    "fine": "24px"
+  }
 } as const;
 
 export type Tokens = typeof tokens;

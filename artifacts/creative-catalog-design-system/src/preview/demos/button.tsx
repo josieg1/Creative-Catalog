@@ -24,6 +24,16 @@ export function ButtonDemo() {
           <Button disabled><PixelIcon name="refresh" /> Saving…</Button>
         </div>
       </section>
+      <section className="cc-demo-panel">
+        <p className="cc-eyebrow">Default action · framed</p>
+        <p className="cc-body-copy">The action Return answers carries a heavier inner frame. Put it last in a row of actions.</p>
+        <div className="cc-demo-row">
+          <Button variant="ghost">Reset</Button>
+          <Button variant="secondary">Cancel</Button>
+          <Button framed>Done</Button>
+          <Button variant="secondary" framed>Save draft</Button>
+        </div>
+      </section>
       <Guidelines items={[
         { kind: 'do', text: 'Use the high-contrast primary treatment for the main action in a flow.' },
         { kind: 'do', text: 'Keep destructive actions visually distinct and separate from the primary action.' },

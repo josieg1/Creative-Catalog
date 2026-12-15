@@ -105,6 +105,7 @@ licence — wherever the icons ship (the site's sidebar and the preview carry it
 - `components/ui/pixel-icon` — the `PixelIcon` component and the short names the UI uses
   (`<PixelIcon name="search" />`), plus a few original glyphs (close, plus, chevrons, arrows, grid)
   drawn on Streamline's pixel pitch because the free set lacks them.
+- Icons are decorative and ignore the pointer (`pointer-events: none` on `.pixel-icon`), so clicks always land on the control around them; `PixelIcon` keeps its artwork between renders.
 - `components/ui/pixel-icons` — the whole library, 662 icons, one named export each
   (`pxMusicVinylRecord` …), used as `<PixelIcon icon={pxMusicVinylRecord} />`. Apps bundle only what
   they import. Browse and search them on the preview's "Pixel icon library" page.
@@ -126,7 +127,7 @@ like a terminal redraw: no easing, fades, zoom or rotating chevrons.
 | State | Boxed control (button, chip, row, toggle) | Text action (link, back, quiet button) |
 |---|---|---|
 | Hover | Reverse video: ink and paper swap | `[ label ]` brackets appear; space is reserved so nothing shifts |
-| Selected | Reverse video; list rows add a `> ` caret | — |
+| Selected | Reverse video; list rows add a `> ` caret, except rows that already have an icon (the name keeps the room) | — |
 | Focus | 1px dashed outline, inset 4px (survives the corner notch) | 1px dashed outline, 2px outside |
 | Pressed | Nudge 1px down and right | — |
 | Disabled | Dashed box, muted ink, no hover | Brackets stay hidden |
@@ -138,6 +139,156 @@ Inputs keep a hard 1px rule that turns to ink on hover and gains the dashed focu
 outline; the caret is a block where the browser supports `caret-shape`. Text
 selection is reverse video. Do not add hover colors, shadows or transitions outside
 these rules; if a new control needs a state, pick the row above that fits it.
+
+## Spacing and layout
+
+Spacing follows Material 3 and an 8-point grid with 4px half steps. Tokens come from `tokens.json` (`spacing`, `layout`) and are generated into `styles.css`; layout primitives are in `layout.css` (export `./layout.css`, import after `styles.css`). Style guide: Layout → Spacing, Window classes and panes, Targets and density.
+
+**Scale.** `--space-0 … --space-24`: 0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96px. Tailwind's numeric classes give the same values (`p-3` = 12px).
+- Between components and layout regions, use multiples of 8.
+- 4, 12 and 20 are for spacing inside one component: an icon beside its label, a tag's padding.
+- 1px and 2px are only for hairlines, the notch and 1px nudges.
+
+**Rhythm.** Space by relationship (proximity): the closer two things are related, the less space between them. Prefer these names to raw steps.
+
+| Token | Value | Between |
+|---|---|---|
+| `--space-tight` | 4px | Parts of one control (icon and label) |
+| `--space-related` | 8px | Items of one set: chips, a label and its field, a title and its meta |
+| `--space-group` | 16px | Components in a group: fields of a form, parts of a card, rows of a sheet |
+| `--space-inset` | 24px | Padding around a whole container: card, panel, dialog, sheet body |
+| `--space-section` | 32px | Groups: sections of a page, a heading and what it introduces |
+| `--space-region` | 64px | Major regions: page header and body, the end of a page |
+
+For a hero or other large type, step the rhythm up one level rather than inventing values.
+
+**Window size classes.** Layouts change only at these widths. Tailwind's `sm: md: lg: xl:` are remapped to them. Per class, `--window-margin`, `--window-gutter`, `--pane-spacer` and `--pane-fixed` change on their own:
+
+| Class | Width | Margin | Gutter | Pane spacer | Panes |
+|---|---|---|---|---|---|
+| compact | < 600 | 16 | 8 | — | 1 (others stack or slide in) |
+| medium | 600–839 | 24 | 16 | — | 1 |
+| expanded | 840–1199 | 24 | 16 | 24 | 2 |
+| large | 1200–1599 | 24 | 16 | 24 | 2 |
+| extra-large | ≥ 1600 | 32 | 24 | 24 | 2 |
+
+- **Panes:** one flexible pane; any other has a fixed width (`--pane-fixed` 304px, `--pane-supporting` 360px).
+- **Content width:** page content stops growing at `--content-max` (1920px); reading text at `--measure` (68ch).
+
+**Primitives (`layout.css`):**
+
+| Class | Use |
+|---|---|
+| `.cc-page` | Page body with window margins |
+| `.cc-panes` | List–detail; `--supporting` for a right pane, `--split` for equal panes; stacks under 840px |
+| `.cc-feed` | Card grid with the window gutter; set `--feed-min` |
+| `.cc-stack` / `.cc-cluster` / `.cc-inset` | Column, wrapping row and padding, spaced with `data-space="tight / related / group / inset / section / region"` |
+| `.cc-measure` | Reading line length |
+| `.cc-target` | Invisible hit area of at least `--target-min` (48px on touch screens, 24px with a mouse) around a small control |
+| `[data-density="-1" or "-2"]` | Control heights 4px shorter per step, for dense mouse-driven views. Touch screens ignore it |
+| `.cc-show-grid` | 4px grid overlay while building |
+
+**Enforced by `pnpm run check:design`:**
+- spacing values in the checked CSS that are off the grid;
+- Tailwind half steps (`p-1.5`) and arbitrary pixel spacing (`gap-[13px]`) in app and design-system code;
+- width breakpoints other than 600, 840, 1200 and 1600 (or one less for `max-width`).
+
+**Icons and the grid.** Pixel icons are 21-pixel art. Below 21px they render smoothed; `.pixel-icon--lg`, `--xl` and `--crisp` keep them crisp.
+
+## Patterns and core controls (the retro feel)
+
+The system's retro character comes from Xerox Star/GlobalView property sheets, not from copying any one system's window chrome. It lives in two places, and both ship with the package.
+
+**Patterns.** These are tokens in `styles.css`, from `scripts/theme-template.css`. They follow light and dark mode.
+
+| Token | What it is | Use it for |
+|---|---|---|
+| `--pattern-dither` | 1px checkerboard of ink, a 50% gray | Strong gray texture |
+| `--pattern-dither-light` | 1px checkerboard of muted ink, a light gray | Unavailable fields, placeholders |
+| `--pattern-desktop` | Quiet checkerboard | Large surfaces behind windows or cards |
+| `--pattern-rule-dotted` | Dotted rule | Menu separators, soft dividers |
+| `--shadow-hard` | 2px offset, no blur | Menus, selects, dialogs and windows. It is the only shadow |
+| `--notch` | The 2px corner notch | Square corners |
+
+**Core controls.** Styles are in `controls.css`, exported as `./controls.css`; import it after `styles.css`.
+
+| Component | File | What it is |
+|---|---|---|
+| `ChoiceGroup`, `MultiChoice` | `components/ui/choice-group` | Xerox choice buttons: one or several of a set, the chosen ones filled black |
+| `Tabs` | `components/ui/tabs` | Property-sheet pages |
+| `Checkbox`, `Radio`, `RadioGroup` | `components/ui/checkbox` | An X for checked, a bar for partly checked; round radios, the one round control |
+| `Menu`, `MenuButton`, `Select` | `components/ui/menu` | Pop-up menus. Rows invert; the chosen row blinks twice; type a letter to jump. Select shows its value and has the hard shadow |
+| `Sheet`, `SheetRow`, `SheetActions`, `GroupBox` | `components/ui/sheet` | Labelled two-column rows that stack on phones; actions on a rule; group boxes with the title on the frame |
+| `Button framed` | `components/ui/button` | The default action (the one Return answers): a heavier inner frame. Put it last |
+| `Input unavailable` | `components/ui/input` | A value set by the system: dithered, not just faded |
+
+These controls follow the ASCII grammar, with one refinement for selectable controls (choices, tabs, checkboxes, radios):
+
+- **Hover** thickens the frame instead of inverting, so hover never looks like "selected".
+- **Pressed** inverts and nudges the control 1px.
+- **Selected** is filled black, or marked with the X or dot.
+- **Focus** is a 1px dashed outline.
+- **Disabled** is a dashed rule.
+- **Menus:** rows invert under the pointer and arrow keys.
+
+For editing an object's properties, use the sheet layout. When to use what:
+
+- **2–6 short options:** choice buttons.
+- **Longer lists:** a `Select`.
+- **Several of a short set:** `MultiChoice` or checkboxes.
+- **Grouping:** wrap related rows in a `GroupBox`.
+
+The Desktop GUI layer (next section) is the reference for desktop chrome: windows, menu bars, desktop icons. Use the core controls above for everyday UI.
+
+## Desktop GUI layer
+
+A classic desktop vocabulary that the site will move toward. It's led by Xerox Star/GlobalView:
+
+- property sheets;
+- choice buttons whose chosen option is filled black;
+- labelled title tabs;
+- flat icons on a dithered desktop.
+
+From System 6/7 it takes only a few details: close/zoom/collapse boxes, menus, alerts and scroll bars. There are no pinstriped title bars, on purpose, so it doesn't read as a System 7 copy; the front window is marked by a black title tab and a heavier rule instead. It is strict grayscale; grays are 1-pixel dither patterns of the ink colour.
+
+- **Styles:** `src/gui.css`, exported as `./gui.css`. A consumer imports it after `styles.css`, and wraps a GUI area in an element with the `gui` class (classic focus, no transitions).
+- **Components:** `components/ui/gui`.
+  - Windows: `GuiWindow`.
+  - Menus: `GuiMenuBar`, `GuiMenu`, `GuiPopupButton`.
+  - Buttons and choices: `GuiButton`, `GuiChoices`, `GuiMultiChoices`, `GuiTabs`.
+  - Fields: `GuiRow` inside `.gui-sheet`, `GuiInput`, `GuiCheckbox`, `GuiRadio`.
+  - Other: `GuiAlert`, `GuiDesktopIcon`, `GuiList`.
+  - Scroll areas: the `gui-scroll` class.
+- **Style guide:** the "Desktop GUI" group. "Desktop" is a working scene built from catalog content.
+
+How the layer reacts. This is the classic GUI grammar: controls react to press and selection, not to hover.
+
+| State | Look |
+|---|---|
+| Rest | Paper fill, 1px ink rule |
+| Hover | Nothing changes on controls; only menu rows and list rows follow the pointer |
+| Pressed | Inverted while the pointer, Space or Return is down |
+| Selected | Stays inverted: chosen choice buttons, tabs, list rows, desktop icons (icon tile and label) |
+| Focus | 1px dotted rectangle just inside the control |
+| Default button | A heavier inner frame; answers Return |
+| Unavailable | Dotted rule, dithered gray fields, gray text; nothing reacts |
+| Front window | Black title tab, heavier rule under the title bar, live boxes and commands; windows behind are flat, gray and boxless |
+| Open icon | An icon whose window is open has a dithered tile |
+| Choosing | The chosen menu row blinks twice (60ms steps) before the menu closes; no blink with reduced motion |
+
+Keyboard:
+
+- **Menus:** ↓ opens; ↑ ↓ Home End move; ← → switch menus; Return or Space chooses; Esc closes and returns focus to the title.
+- **Choice groups and tabs:** arrows move and choose, skipping unavailable options, and wrap round.
+- **Lists:** ↑ ↓ select; Return opens.
+- **Desktop icons:** Return opens; Space selects; Shift- or ⌘-click adds to the selection; double-click opens.
+
+Rules:
+
+- **Shadows:** the 2px hard offset shadow (`--gui-shadow`) is the only shadow in the system, for windows, menus and alerts.
+- **Round shapes:** radio buttons are the only round control.
+- **Sizes and icons:** keep control heights on `--gui-control-height` (24px). Icons come from the pixel library.
+- **Two grammars for now:** the site still uses the ASCII grammar above (hover inverts), and the GUI layer uses the classic one (press inverts). When a part of the site moves to GUI components, it takes the classic grammar with them, so don't mix the two inside one control group.
 
 ## Editing and maintaining the design system
 

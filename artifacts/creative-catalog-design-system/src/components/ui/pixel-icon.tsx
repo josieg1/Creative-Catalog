@@ -6,7 +6,7 @@
 //
 // Sizing is responsive and set in CSS: icons fill a box of var(--icon-size) (defined in styles.css,
 // stepping up with screen width). Pass `size` only for a fixed one-off size.
-import type { CSSProperties, SVGProps } from 'react';
+import { memo, useMemo, type CSSProperties, type SVGProps } from 'react';
 
 const ICONS = {
   arrowLeft: "<path fill=\"currentColor\" d=\"M13.71 7.62h1.52v1.52h-1.52ZM12.19 9.14h1.52v1.52h-1.52ZM10.67 10.67h1.52v1.52h-1.52ZM9.14 12.19h1.52v1.52h-1.52ZM7.62 13.71h1.52v1.52h-1.52ZM6.10 15.24h1.52v1.52h-1.52ZM7.62 15.24h1.52v1.52h-1.52ZM9.14 15.24h1.52v1.52h-1.52ZM10.67 15.24h1.52v1.52h-1.52ZM12.19 15.24h1.52v1.52h-1.52ZM13.71 15.24h1.52v1.52h-1.52ZM15.24 15.24h1.52v1.52h-1.52ZM16.76 15.24h1.52v1.52h-1.52ZM18.29 15.24h1.52v1.52h-1.52ZM19.81 15.24h1.52v1.52h-1.52ZM21.33 15.24h1.52v1.52h-1.52ZM22.86 15.24h1.52v1.52h-1.52ZM24.38 15.24h1.52v1.52h-1.52ZM25.90 15.24h1.52v1.52h-1.52ZM7.62 16.76h1.52v1.52h-1.52ZM9.14 18.29h1.52v1.52h-1.52ZM10.67 19.81h1.52v1.52h-1.52ZM12.19 21.33h1.52v1.52h-1.52ZM13.71 22.86h1.52v1.52h-1.52Z\"/>",
@@ -57,7 +57,11 @@ type PixelIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'dangerouslySet
   title?: string;
 };
 
-export function PixelIcon({ name, icon, size, title, className, style, ...rest }: PixelIconProps) {
+function PixelIconBase({ name, icon, size, title, className, style, ...rest }: PixelIconProps) {
+  // Keep the same artwork object between renders so React never rewrites the SVG's contents unless
+  // the icon changes (a rewrite mid-click would swallow the click).
+  const body = icon ?? (name ? ICONS[name] : '');
+  const html = useMemo(() => ({ __html: body }), [body]);
   const sized: CSSProperties | undefined = size == null
     ? style
     : { ...style, ['--icon-size' as string]: typeof size === 'number' ? `${size}px` : size };
@@ -71,9 +75,10 @@ export function PixelIcon({ name, icon, size, title, className, style, ...rest }
       aria-label={title}
       focusable="false"
       {...rest}
-      dangerouslySetInnerHTML={{ __html: icon ?? (name ? ICONS[name] : '') }}
+      dangerouslySetInnerHTML={html}
     />
   );
 }
 
+export const PixelIcon = memo(PixelIconBase);
 export default PixelIcon;

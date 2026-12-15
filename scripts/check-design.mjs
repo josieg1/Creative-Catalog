@@ -9,6 +9,9 @@
  *    duration-*, ease-* or animate-* classes (the -none variants are fine)
  *  - icons are Streamline Pixel via <PixelIcon>, never lucide-react
  *  - fonts come from the font variables (var(--font-…) / var(--app-font-…))
+ *  - spacing sits on the 4px grid: padding, margin, gap and offsets are multiples of 4px (1px and
+ *    2px only for hairlines, the notch and nudges); no Tailwind half steps (p-1.5) or arbitrary
+ *    px spacing (p-[13px]); width breakpoints are the window size classes (600, 840, 1200, 1600)
  *  - new UI uses design-system components or the app's own classes, not more of the
  *    scaffolded shadcn kit in artifacts/creative-catalog/src/components/ui
  *
@@ -34,12 +37,20 @@ const codeScopes = [
   { dir: app, skip: [`${app}/components/ui/`] },
   { dir: ds, skip: [`${ds}/generated/`] },
 ];
-const cssFiles = [`${app}/app.css`, `${ds}/preview/catalog.css`];
+const cssFiles = [`${app}/app.css`, `${ds}/preview/catalog.css`, `${ds}/gui.css`, `${ds}/controls.css`, `${ds}/layout.css`];
 /** The site's stylesheet only aliases design-system tokens: no colour values at all, even in custom properties. */
 const aliasOnlyCss = new Set([`${app}/app.css`]);
 
 const colour = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b(?![-\w])|\b(?:rgba?|hsla?)\(/;
 const bannedClass = /^(?:[a-z0-9-]+:)*(rounded(?:-(?!none\b)[a-z0-9-]+)?|shadow(?:-(?!none\b)[a-z0-9-/[\].]+)?|transition(?:-[a-z]+)?|duration-\d+|ease-[a-z-]+|animate-(?!none\b)[a-z-]+)$/;
+
+/** Properties whose lengths must sit on the 4px grid. */
+const spacingProperty = /^(?:padding|margin|gap|row-gap|column-gap|inset|top|right|bottom|left|scroll-padding|scroll-margin)(?:-[a-z-]+)?$/;
+/** Window size class edges: compact < 600, medium < 840, expanded < 1200, large < 1600. */
+const windowClassEdges = new Set([599, 600, 839, 840, 1199, 1200, 1599, 1600]);
+const offGrid = (px) => Math.abs(px) > 2 && Math.abs(px) % 4 !== 0;
+/** Tailwind spacing classes with a half step (p-1.5 = 6px) or an arbitrary px/rem value (gap-[13px]). */
+const offGridClass = /^(?:[a-z0-9-]+:)*-?(?:p|px|py|ps|pe|pt|pr|pb|pl|m|mx|my|ms|me|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y|inset|inset-x|inset-y|top|right|bottom|left)-(?:\d+\.5|\[-?[\d.]+(?:px|rem)\])$/;
 
 const problems = [];
 const report = (file, line, rule, text) => problems.push({ file, line, rule, text: text.trim().slice(0, 140) });
@@ -74,6 +85,7 @@ for (const { dir, skip } of codeScopes) {
         if (colour.test(body) && !anchor) report(file, at, "Hard-coded colour: use a token (CSS custom property)", line);
         for (const token of body.split(/\s+/)) {
           if (bannedClass.test(token)) report(file, at, `Class "${token}" breaks square geometry / instant states`, line);
+          if (offGridClass.test(token)) report(file, at, `Class "${token}" is off the 4px grid: use a whole step (p-1 = 4px, p-2 = 8px, p-3 = 12px)`, line);
         }
       }
     });
@@ -85,6 +97,9 @@ for (const file of cssFiles) {
   lines.forEach((line, index) => {
     if (line.includes("design-check-ignore")) return;
     const at = index + 1;
+    for (const [, width] of line.matchAll(/\((?:min|max)-width:\s*(\d+)px\)/g)) {
+      if (!windowClassEdges.has(Number(width))) report(file, at, `Breakpoint ${width}px: use a window size class edge (600, 840, 1200, 1600; max-width one less)`, line);
+    }
     // Colours may only be set as custom-property values (the token layer).
     const declarations = line.replace(/\/\*.*?\*\//g, "").split(";");
     for (const declaration of declarations) {
@@ -95,6 +110,11 @@ for (const file of cssFiles) {
       if (!name.startsWith("--") && colour.test(value)) report(file, at, `Hard-coded colour in "${name}": use a token`, line);
       if (name.startsWith("--") && aliasOnlyCss.has(file) && colour.test(value.replace(/hsl\(var\(--[\w-]+\)\)/g, ""))) {
         report(file, at, `"${name}" sets its own colour: alias a design-system token instead, e.g. hsl(var(--foreground))`, line);
+      }
+      if (spacingProperty.test(name) && !/calc\(/.test(value)) {
+        for (const [, length] of value.replace(/var\([^)]*\)/g, "").matchAll(/(-?\d*\.?\d+)px/g)) {
+          if (offGrid(Number(length))) report(file, at, `"${name}: ${length}px" is off the 4px grid: use a multiple of 4 or a --space-* token`, line);
+        }
       }
       if (name === "font-family" && !/var\(--|inherit|monospace/.test(value)) report(file, at, "font-family must use a font variable (var(--font-…))", line);
     }

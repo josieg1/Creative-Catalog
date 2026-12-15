@@ -1,4 +1,5 @@
 import { lazy, type ComponentType } from 'react';
+import { SpacingDemo, TargetsDensityDemo, WindowClassesDemo } from './demos/spacing';
 import {
   BrandPage,
   ColorsPage,
@@ -13,6 +14,18 @@ function lazyPage(load: () => Promise<ComponentType>) {
 
 const PixelIconLibraryDemo = lazyPage(() => import('./demos/pixel-icon-library').then(({ PixelIconLibraryDemo }) => PixelIconLibraryDemo));
 const CategoryIconsDemo = lazyPage(() => import('./demos/category-icons').then(({ CategoryIconsDemo }) => CategoryIconsDemo));
+const GuiDesktopDemo = lazyPage(() => import('./demos/gui-desktop').then(({ GuiDesktopDemo }) => GuiDesktopDemo));
+const GuiWindowsDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiWindowsDemo }) => GuiWindowsDemo));
+const GuiMenusDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiMenusDemo }) => GuiMenusDemo));
+const GuiControlsDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiControlsDemo }) => GuiControlsDemo));
+const GuiAlertsDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiAlertsDemo }) => GuiAlertsDemo));
+const GuiStatesDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiStatesDemo }) => GuiStatesDemo));
+const ChoiceButtonsDemo = lazyPage(() => import('./demos/controls').then(({ ChoiceButtonsDemo }) => ChoiceButtonsDemo));
+const TabsDemo = lazyPage(() => import('./demos/controls').then(({ TabsDemo }) => TabsDemo));
+const ChecksDemo = lazyPage(() => import('./demos/controls').then(({ ChecksDemo }) => ChecksDemo));
+const MenusDemo = lazyPage(() => import('./demos/controls').then(({ MenusDemo }) => MenusDemo));
+const SheetsDemo = lazyPage(() => import('./demos/controls').then(({ SheetsDemo }) => SheetsDemo));
+const PatternsDemo = lazyPage(() => import('./demos/controls').then(({ PatternsDemo }) => PatternsDemo));
 const ButtonDemo = lazyPage(() => import('./demos/button').then(({ ButtonDemo }) => ButtonDemo));
 const TextFieldDemo = lazyPage(() => import('./demos/text-field').then(({ TextFieldDemo }) => TextFieldDemo));
 const TagsDemo = lazyPage(() => import('./demos/tags').then(({ TagsDemo }) => TagsDemo));
@@ -100,12 +113,43 @@ export const NAV_GROUPS: NavGroup[] = [
     }],
   },
   {
+    name: 'Desktop GUI',
+    entries: [
+      { id: 'gui-desktop', name: 'Desktop', description: 'A working desktop scene: shelf icons, windows, a property sheet, menus and an alert.', Page: GuiDesktopDemo },
+      { id: 'gui-windows', name: 'Windows', description: 'Title tabs, close, zoom and collapse boxes; front and back windows.', Page: GuiWindowsDemo },
+      { id: 'gui-menus', name: 'Menus', description: 'Menu bar, pull-down and pop-up menus with pointer and keyboard control.', Page: GuiMenusDemo },
+      { id: 'gui-controls', name: 'Controls and sheets', description: 'Property sheets, choice buttons, tabs, fields, checkboxes, radios and buttons.', Page: GuiControlsDemo },
+      { id: 'gui-alerts', name: 'Alerts and scrolling', description: 'System 7 alerts and dithered scroll bars.', Page: GuiAlertsDemo },
+      { id: 'gui-states', name: 'Interaction states', description: 'How the desktop layer reacts: press, selection, focus, default, unavailable.', Page: GuiStatesDemo },
+    ],
+  },
+  {
     name: 'Layout',
     entries: [{
+      id: 'spacing',
+      name: 'Spacing',
+      description: 'The 8-point grid with 4px half steps, and spacing by relationship: tight, related, group, inset, section, region.',
+      Page: SpacingDemo,
+    }, {
+      id: 'window-classes',
+      name: 'Window classes and panes',
+      description: 'Material 3 window size classes, margins, gutters, panes and the spacer between them.',
+      Page: WindowClassesDemo,
+    }, {
+      id: 'targets-density',
+      name: 'Targets and density',
+      description: 'Minimum hit areas (48px on touch) and denser control heights for mouse-driven views.',
+      Page: TargetsDensityDemo,
+    }, {
       id: 'spacing-shape',
-      name: 'Spacing and shape',
-      description: 'The compact spacing rhythm, fine rules, and square, pixel-notched edges.',
+      name: 'Shape and states',
+      description: 'Square, pixel-notched edges, fine rules and the ASCII interaction states.',
       Page: LayoutPage,
+    }, {
+      id: 'patterns',
+      name: 'Patterns',
+      description: 'Dither grays, the dotted rule and the one hard shadow.',
+      Page: PatternsDemo,
     }],
   },
   {
@@ -120,6 +164,11 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     name: 'Forms and inputs',
     entries: [
+      { id: 'choice-buttons', name: 'Choice buttons', description: 'One or several of a set, the chosen ones filled black.', Page: ChoiceButtonsDemo },
+      { id: 'tabs', name: 'Tabs', description: 'Property-sheet pages.', Page: TabsDemo },
+      { id: 'checks', name: 'Checkboxes and radios', description: 'An X for checked; round radios.', Page: ChecksDemo },
+      { id: 'menus', name: 'Pop-up menus and select', description: 'Menus that blink on choice; a select that shows its value.', Page: MenusDemo },
+      { id: 'property-sheets', name: 'Property sheets', description: 'Labelled rows, group boxes, unavailable fields and the framed default action.', Page: SheetsDemo },
       {
         id: 'text-field',
         name: 'Text fields',

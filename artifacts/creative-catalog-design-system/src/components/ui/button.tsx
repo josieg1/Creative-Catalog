@@ -21,14 +21,16 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   asChild?: boolean;
   variant?: keyof typeof variantClass;
   size?: keyof typeof sizeClass;
+  /** The default action (the one Return answers): a heavier inner frame. Needs controls.css. */
+  framed?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className = '', variant = 'default', size = 'default', asChild = false, ...props }, ref) => {
+  ({ className = '', variant = 'default', size = 'default', asChild = false, framed = false, ...props }, ref) => {
     const Component = asChild ? Slot : 'button';
     return (
       <Component
-        className={`cc-button ${variantClass[variant]} ${sizeClass[size]} ${className}`.trim()}
+        className={`cc-button ${variantClass[variant]} ${sizeClass[size]}${framed ? ' cc-button--framed' : ''} ${className}`.trim()}
         ref={ref}
         {...props}
       />

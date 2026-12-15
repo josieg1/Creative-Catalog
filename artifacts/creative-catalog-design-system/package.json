@@ -7,6 +7,9 @@
     ".": "./src/generated/tokens.tsx",
     "./tokens": "./src/generated/tokens.tsx",
     "./styles.css": "./src/index.css",
+    "./layout.css": "./src/layout.css",
+    "./controls.css": "./src/controls.css",
+    "./gui.css": "./src/gui.css",
     "./components/*": "./src/components/*.tsx",
     "./lib/*": "./src/lib/*.tsx",
     "./hooks/*": "./src/hooks/*.tsx"

@@ -189,20 +189,8 @@ export function FontsPage() {
 }
 
 export function LayoutPage() {
-  const spaces = [4, 8, 12, 16, 24, 32, 48];
   return (
     <div className="cc-foundation-stack">
-      <section className="cc-foundation-panel">
-        <p className="cc-eyebrow">Spacing · 4px base step</p>
-        <div className="cc-spacing-samples">
-          {spaces.map((space) => (
-            <div key={space}>
-              <span>{space}</span>
-              <i style={{ width: `${space * 2}px` }} />
-            </div>
-          ))}
-        </div>
-      </section>
       <section className="cc-foundation-panel">
         <p className="cc-eyebrow">Shape · pixel geometry</p>
         <div className="cc-shape-samples">

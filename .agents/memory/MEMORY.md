@@ -1,2 +1,3 @@
 - [Catalog imports](catalog-imports.md) — validate Markdown-derived titles against public metadata and prefer specific shelves when channel content supports them.
 - [Catalog shelves and shared tags plan](catalog-shelves-and-tags-plan.md) — rollout status, approved shelf/tag policies, and manual-review exceptions after production sync.
+- [Site redesign guide](site-redesign-guide.md) — take over the site redesign with the expanded design system: rules, spacing (8-point grid, window classes), component map, phased plan, checks. Read before changing any page.

@@ -119,7 +119,7 @@ Fix what it reports. Only add a `design-check-ignore` comment with a stated reas
 ## Gotchas
 
 - Run `pnpm install` after pulling if a workspace package was added (for example, the design system is an app dependency).
-- After an API spec change, run codegen. After a schema change, run `db push` (development) before using the new fields; production needs the same column before `sync:catalog-production`.
+- After an API spec change, run codegen. After a schema change, run `pnpm --filter @workspace/db run push` in development; Replit's Publish flow automatically applies additive schema changes (including `catalog_submissions` and its indexes) to the managed production database without replacing existing `catalog_items` rows. Keep `CATALOG_OWNER_EMAIL`, `CATALOG_OWNER_PASSWORD`, and `SESSION_SECRET` configured in secrets for production owner sign-in.
 - Restart the API workflow after pulling server changes.
 
 ## Pointers

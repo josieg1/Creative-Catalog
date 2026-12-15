@@ -726,7 +726,8 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 .results-crumb .crumb .category-icon { --icon-size: calc(var(--icon-size-sm) * 0.75); margin: -1px 0 0; }
 .results-heading .results-meta { margin: 0; }
 
-/* The headline icon matches the headline's capital height and sits on its baseline: Redaction's
-   capitals are ~0.71em and Streamline's artwork fills ~95% of its box, so the box is 0.745em. */
+/* The headline icon spans the headline's baseline to its ascender line (the top of h, l, d) and sits
+   on the baseline: Redaction 20's ascenders are ~0.765em and Streamline's artwork fills ~95% of its
+   box, so the box is 0.78em (fuller icons reach the line, others sit within a pixel). */
 .results-title { align-items: baseline; gap: 0.4em; }
-.results-title-icon { --icon-size: 0.745em; align-self: baseline; }
+.results-title-icon { --icon-size: 0.78em; align-self: baseline; }

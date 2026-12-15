@@ -1,4 +1,5 @@
 import { defaultCatalogTags } from "./catalog-tags";
+import { canonicalCollectionType, matchCollectionType } from "./catalog-collection-types";
 
 export type CatalogFacetValues = {
   topics: string[];
@@ -36,48 +37,48 @@ const domainRules: DomainRule[] = [
     domain: "movingimagearchive.com",
     category: "Moving Image",
     sourceType: "Digital archive",
-    collectionType: "Film archive",
+    collectionType: "Archive",
     mediums: ["Film", "Video"],
   },
   {
     domain: "constraint.systems",
     category: "Creative Tools",
     sourceType: "Creative tool directory",
-    collectionType: "Creative tool",
+    collectionType: "Tool",
     mediums: ["Digital", "Web"],
   },
   {
     domain: "searchsystem.co",
     category: "Creative Tools",
     sourceType: "Design resource",
-    collectionType: "Creative tool",
+    collectionType: "Tool",
     mediums: ["Digital", "Web"],
   },
   {
     domain: "readymag.com",
     category: "Website Inspiration",
     sourceType: "Design platform",
-    collectionType: "Website gallery",
+    collectionType: "Gallery",
     mediums: ["Digital", "Web"],
   },
   {
     domain: "gallery98.org",
     category: "Website Inspiration",
     sourceType: "Design gallery",
-    collectionType: "Website gallery",
+    collectionType: "Gallery",
     mediums: ["Digital", "Web"],
   },
   {
     domain: "maxibestof.one",
     category: "Website Inspiration",
     sourceType: "Design gallery",
-    collectionType: "Website directory",
+    collectionType: "Directory",
     mediums: ["Digital", "Web"],
   },
   {
     domain: "flickr.com",
     sourceType: "Photo-sharing platform",
-    collectionType: "Photo gallery",
+    collectionType: "Gallery",
     mediums: ["Photography"],
   },
 ];
@@ -127,17 +128,6 @@ const mediumRules: Array<{ medium: string; terms: string[] }> = [
   { medium: "Textile", terms: ["textile", "fabric", "woven", "pattern design"] },
   { medium: "Sound", terms: ["sound", "audio", "music", "recording"] },
   { medium: "Packaging", terms: ["packaging", "package design", "product label"] },
-];
-
-const collectionRules: Array<{ value: string; terms: string[] }> = [
-  { value: "Archive", terms: ["archive", "archival collection", "historic collection"] },
-  { value: "Index", terms: ["index", "indexed", "searchable collection"] },
-  { value: "Directory", terms: ["directory", "list of", "catalog of links"] },
-  { value: "Gallery", terms: ["gallery", "showcase", "selection of sites"] },
-  { value: "Database", terms: ["database", "searchable database"] },
-  { value: "Library", terms: ["library", "reference library", "reading room"] },
-  { value: "Creative tool", terms: ["tool", "generator", "editor", "browser app"] },
-  { value: "Collection", terms: ["collection", "collections", "holdings"] },
 ];
 
 const sourceTypeRules: Array<{ value: string; terms: string[] }> = [
@@ -212,7 +202,7 @@ function tagValue(tag: string, group: string): string | null {
   return tag.slice(group.length + 1).replaceAll("-", " ");
 }
 
-function slug(value: string): string {
+export function slug(value: string): string {
   return value
     .toLowerCase()
     .replace(/&/g, " and ")
@@ -285,19 +275,15 @@ export function inferCatalogFacets(
     .map(({ medium }) => medium);
   const periodsFromText = explicitDates(`${signals.title} ${signals.description ?? ""} ${(signals.keywords ?? []).join(" ")}`);
   const sourceType = domainRule?.sourceType ?? sourceTypeRules.find(({ terms }) => scoreTerms(text, terms) > 0)?.value ?? "Independent website";
-  const collectionType =
-    domainRule?.collectionType ??
-    collectionRules.find(({ terms }) => scoreTerms(text, terms) > 0)?.value ??
-    (category === "Website Inspiration" ? "Website gallery" :
-      category === "Creative Tools" ? "Creative tool" :
-        category === "Moving Image" ? "Film archive" :
-          category === "Ephemera" ? "Print collection" :
-            category === "Compilations" ? "Reference index" : `${category} collection`);
+  const collectionType = canonicalCollectionType(
+    domainRule?.collectionType ?? `${signals.title} ${signals.description ?? ""} ${(signals.keywords ?? []).join(" ")}`,
+    category,
+  );
 
   return {
     topics: uniqueValues([...(signals.keywords ?? []), ...legacyTopics, ...(defaultTopic ? [defaultTopic] : []), ...foundTopics], 8),
     mediums: uniqueValues([...(domainRule?.mediums ?? []), ...foundMediums], 8),
-    formats: uniqueValues([...legacyFormats, ...(defaultFormat ? [defaultFormat] : []), collectionType], 8),
+    formats: uniqueValues([...legacyFormats, ...(defaultFormat ? [defaultFormat] : [])], 8),
     periods: uniqueValues([...legacyPeriods, ...periodsFromText.periods], 8),
     dateStart: periodsFromText.dateStart,
     dateEnd: periodsFromText.dateEnd,
@@ -325,7 +311,10 @@ export function mergeCatalogFacets(
     places: uniqueValues(input.places ?? inferred.places),
     creators: uniqueValues(input.creators ?? inferred.creators),
     sourceType: input.sourceType === undefined ? inferred.sourceType : input.sourceType?.trim() || null,
-    collectionType: input.collectionType === undefined ? inferred.collectionType : input.collectionType?.trim() || null,
+    collectionType: input.collectionType === undefined
+      ? inferred.collectionType
+      // A typed value joins the shared vocabulary when it matches one; otherwise it is kept.
+      : input.collectionType?.trim() ? matchCollectionType(input.collectionType) ?? input.collectionType.trim() : null,
   };
 }
 

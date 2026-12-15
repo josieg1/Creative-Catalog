@@ -37,8 +37,8 @@ export function ResourceCardDemo() {
   return (
     <div className="cc-demo-stack">
       <section className="cc-demo-panel">
-        <p className="cc-eyebrow">Grid view · 4:3 tiles (default browse)</p>
-        <p className="cc-field-hint">Images lead with no text overlaid. Use compact 4:3 thumbnails and a fixed 2-line title slot (40px = 2 × 20px line-height, 2-line clamp) so every image, title, shelf pill, and mono metadata line reads in one glance and aligns on one straight horizontal baseline. Use 4 columns on full desktop (1200px+), 3 on medium desktop (840–1199px), and 2 on phones.</p>
+        <p className="cc-eyebrow">Grid view · square photo tiles (default browse)</p>
+        <p className="cc-field-hint">Images lead with no text overlaid. Place the shelf pill and mono metadata directly beneath each 1:1 square photo, with the full wrapping title right underneath, so every pill sits on one straight horizontal baseline and nothing gets cut off. Use 3 columns on standard desktop (840–1599px), 4 on wide monitors (1600px+), and 2 on phones.</p>
         <div className="cc-feed" style={{ ['--feed-min' as string]: '200px' }}>
           {examples.map((item) => <ResourceCard key={item.title} item={item} variant="tile" />)}
         </div>
@@ -53,8 +53,8 @@ export function ResourceCardDemo() {
 
       <Guidelines items={[
         { kind: 'do', text: 'Let the image lead with titles and shelf pills below it, never overlaid on the artwork.' },
-        { kind: 'do', text: 'Give every Grid tile a fixed 2-line title slot (min-height: 40px, 2-line clamp) so shelf pills align horizontally across every card in a row.' },
-        { kind: 'do', text: 'Use 4 columns on full desktop (1200px+), 3 on medium desktop (840–1199px), and 2 on phones with 4:3 thumbnails and 24px gutters.' },
+        { kind: 'do', text: 'Place the shelf pill and metadata directly beneath each 1:1 photo (above the full wrapping title) so every pill aligns horizontally and no text is truncated.' },
+        { kind: 'do', text: 'Use 3 columns on standard desktop (840–1599px), 4 on wide monitors (1600px+), and 2 on phones with 32px column gutters and 48px desktop row gaps.' },
         { kind: 'do', text: 'Pair every shelf pill with its CategoryIcon and keep era + host in Red Hat Mono.' },
         { kind: 'do', text: 'Use a dithered fallback with the shelf’s CategoryIcon when a source image is missing.' },
         { kind: 'dont', text: 'Split browse into separate Images and Grid modes — use Grid (square tiles) and List only.' },

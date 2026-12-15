@@ -234,7 +234,7 @@ export default function ItemPage() {
     <main className="page">
       {backLink('link-back-catalog-error')}
       <div className="state-panel">
-        <PixelIcon name="searchRemove" size={42} className="state-icon" />
+        <PixelIcon name="searchRemove" className="state-icon pixel-icon--lg" />
         <h2 className="t-title-l">We couldn’t find that entry</h2>
         <p>It may have been removed, or the link may be out of date.</p>
         <button className="btn" onClick={() => itemQuery.refetch()} data-testid="button-retry-item"><PixelIcon name="refresh" /> Try again</button>

@@ -364,14 +364,14 @@ export default function CatalogPage() {
 
           {itemsQuery.isLoading ? <LoadingGrid view={view} /> : itemsQuery.isError ? (
             <div className="state-panel error" role="alert">
-              <PixelIcon name="cloudOff" size={42} className="state-icon" />
+              <PixelIcon name="cloudOff" className="state-icon pixel-icon--lg" />
               <h2 className="t-title-l">Couldn’t load the catalog</h2>
               <p>Check your connection and try again.</p>
               <button className="btn" onClick={() => itemsQuery.refetch()} data-testid="button-retry"><PixelIcon name="refresh" /> Try again</button>
             </div>
           ) : items.length === 0 ? (
             <div className="state-panel">
-              <PixelIcon name="searchRemove" size={42} className="state-icon" />
+              <PixelIcon name="searchRemove" className="state-icon pixel-icon--lg" />
               <h2 className="t-title-l">{hasFilters ? 'No matches' : 'Nothing here yet'}</h2>
               <p>{hasFilters ? 'Try a different search, category, or tag combination.' : 'Be the first to add a find to the collection.'}</p>
               <div className="state-actions">

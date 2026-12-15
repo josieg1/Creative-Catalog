@@ -25,7 +25,7 @@ export function EmptyState({
 }) {
   return (
     <section className="cc-feedback-empty">
-      <PixelIcon name="book" size={42} />
+      <PixelIcon name="book" className="pixel-icon--lg" />
       <h3>{title}</h3>
       <p>{description}</p>
       {actionLabel && <Button onClick={onAction}>{actionLabel}</Button>}

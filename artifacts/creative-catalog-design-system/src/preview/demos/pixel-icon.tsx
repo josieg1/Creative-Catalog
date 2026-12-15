@@ -34,15 +34,15 @@ export function PixelIconDemo() {
   return (
     <div className="cc-demo-stack">
       <section className="cc-demo-panel">
-        <p className="cc-eyebrow">Pixel icons · 21 px grid</p>
+        <p className="cc-eyebrow">Pixel icons · Streamline Pixel</p>
         <p className="cc-body-copy">
-          Single-colour pixel icons that inherit the text colour. Most come from Streamline&rsquo;s free Pixel set;
-          the basics it lacks (marked &ldquo;original&rdquo;) are drawn on the same grid.
+          Single-colour pixel icons that inherit the text colour, used exactly as Streamline publishes its free Pixel set;
+          the basics it lacks (marked &ldquo;original&rdquo;) are drawn on Streamline&rsquo;s pixel pitch.
         </p>
         <div className="cc-icon-grid">
           {pixelIconNames.map((name) => (
             <figure className="cc-icon-cell" key={name}>
-              <PixelIcon name={name} size={42} />
+              <PixelIcon name={name} className="pixel-icon--lg" />
               <figcaption>
                 <code>{name}</code>
                 <span>{usage[name] ?? ''}</span>
@@ -53,18 +53,19 @@ export function PixelIconDemo() {
         </div>
       </section>
       <section className="cc-demo-panel">
-        <p className="cc-eyebrow">Sizes</p>
+        <p className="cc-eyebrow">Responsive sizes</p>
+        <p className="cc-body-copy">
+          Icons have no fixed size: they fill <code>var(--icon-size)</code>, which steps up with screen width
+          (below 600px, 600–1199px, 1200px and up). Resize the window to see them change.
+        </p>
         <div className="cc-icon-sizes">
-          {[21, 42, 63].map((size) => (
-            <span key={size}><PixelIcon name="search" size={size} /><code>{size}px</code></span>
-          ))}
-        </div>
-      </section>
-      <section className="cc-demo-panel">
-        <p className="cc-eyebrow">Weights</p>
-        <div className="cc-icon-sizes">
-          {(['regular', 'bold', 'heavy'] as const).map((weight) => (
-            <span key={weight}><PixelIcon name="edit" size={42} weight={weight} /><code>{weight}{weight === 'bold' ? ' (default)' : ''}</code></span>
+          {([
+            ['pixel-icon--sm', '--icon-size-sm', '16 · 16 · 18px'],
+            ['', '--icon-size', '18 · 20 · 22px'],
+            ['pixel-icon--lg', '--icon-size-lg', '40 · 44 · 48px'],
+            ['pixel-icon--xl', '--icon-size-xl', '64 · 72 · 84px'],
+          ] as const).map(([className, token, steps]) => (
+            <span key={token}><PixelIcon name="search" className={className || undefined} /><code>{token}</code><code>{steps}</code></span>
           ))}
         </div>
       </section>
@@ -76,9 +77,9 @@ export function PixelIconDemo() {
         </p>
       </section>
       <Guidelines items={[
-        { kind: 'do', text: 'Use 21 px (or 42 / 63 px) so every icon pixel lands on a screen pixel.' },
+        { kind: 'do', text: 'Size icons through --icon-size (or the sm / lg / xl modifiers) so they follow the responsive scale.' },
         { kind: 'do', text: 'Pair icons with a visible label, or pass a title when the icon stands alone.' },
-        { kind: 'dont', text: 'Use sizes like 16 or 20 px — one-pixel strokes break up below the 21 px grid.' },
+        { kind: 'dont', text: 'Hard-code a pixel size on an icon unless it truly is a one-off.' },
         { kind: 'dont', text: 'Mix in smooth line icons; add a missing icon to the generator instead.' },
       ]} />
     </div>

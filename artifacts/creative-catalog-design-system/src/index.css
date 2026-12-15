@@ -323,3 +323,32 @@
     inset: -1px;
   }
 }
+
+/*
+ * Pixel icons — responsive sizing. Icons fill var(--icon-size); override the variable on any
+ * component (e.g. .chip { --icon-size: var(--icon-size-sm); }) or per breakpoint.
+ */
+:root {
+  --icon-size-sm: 16px;
+  --icon-size: 18px;
+  --icon-size-lg: 40px;
+  --icon-size-xl: 64px;
+}
+@media (min-width: 600px) {
+  :root { --icon-size-sm: 16px; --icon-size: 20px; --icon-size-lg: 44px; --icon-size-xl: 72px; }
+}
+@media (min-width: 1200px) {
+  :root { --icon-size-sm: 18px; --icon-size: 22px; --icon-size-lg: 48px; --icon-size-xl: 84px; }
+}
+.pixel-icon {
+  display: inline-block;
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  shape-rendering: crispEdges;
+  vertical-align: middle;
+}
+.pixel-icon--sm { --icon-size: var(--icon-size-sm); }
+.pixel-icon--lg { --icon-size: var(--icon-size-lg); }
+.pixel-icon--xl { --icon-size: var(--icon-size-xl); }
+

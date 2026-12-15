@@ -83,7 +83,7 @@ export const NAV_GROUPS: NavGroup[] = [
     entries: [{
       id: 'pixel-icons',
       name: 'Pixel icons',
-      description: 'Streamline Pixel icons (CC BY 4.0) plus original glyphs on the same 21 px grid.',
+      description: 'Streamline Pixel icons (CC BY 4.0), unmodified, with responsive CSS sizing.',
       Page: PixelIconDemo,
     }],
   },

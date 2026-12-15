@@ -286,7 +286,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 /* ---------- Detail page ---------- */
 .page { width: min(1360px, calc(100% - (var(--window-margin) * 2))); margin: 0 auto; padding: var(--space-group) 0 var(--space-region); }
 .page-top { display: flex; align-items: center; margin-bottom: var(--space-group); }
-.btn-back { height: 24px; padding: 0 var(--space-related); gap: var(--space-tight); font-family: var(--font-mono); font-size: 11px; line-height: 16px; letter-spacing: 0.04em; text-transform: uppercase; --icon-size: calc(var(--icon-size-sm) * 0.85); }
+.btn-back { height: 32px; padding: 0 12px; gap: var(--space-tight); font-size: 13px; line-height: 20px; --icon-size: var(--icon-size-sm); }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); align-items: start; padding-top: var(--space-related); }
 .detail-media { position: sticky; top: calc(var(--app-bar-height) + var(--space-inset)); display: grid; place-items: center; min-height: 320px; overflow: hidden; background: var(--md-surface-container); }
 .detail-media img { width: 100%; height: auto; max-height: calc(100dvh - var(--app-bar-height) - 120px); object-fit: contain; display: block; }

@@ -479,4 +479,50 @@ describe("owner-reviewed catalog contributions", { skip: !canRunDatabaseTests },
       ownerCookie = "";
     }
   });
+
+  test("rate limits repeated wrong owner passwords per forwarded IP and resets the bucket on valid login", async () => {
+    const loginFromIp = (forwardedIp: string, password: string) =>
+      fetch(`${baseUrl}/api/admin/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: baseUrl,
+          "X-Forwarded-For": forwardedIp,
+        },
+        body: JSON.stringify({ email: ownerEmail, password }),
+      });
+
+    const lockedIp = "203.0.113.10";
+    const otherIp = "203.0.113.20";
+    const resetIp = "203.0.113.30";
+
+    for (let attempt = 1; attempt <= 5; attempt += 1) {
+      const res = await loginFromIp(lockedIp, `wrong-password-${attempt}`);
+      assert.equal(res.status, 401, `attempt ${attempt} should return 401`);
+    }
+
+    const sixthInvalid = await loginFromIp(lockedIp, "wrong-password-6");
+    assert.equal(sixthInvalid.status, 429);
+    const sixthValidWhileLocked = await loginFromIp(lockedIp, ownerPassword);
+    assert.equal(sixthValidWhileLocked.status, 429);
+
+    const otherIpLogin = await loginFromIp(otherIp, ownerPassword);
+    assert.equal(otherIpLogin.status, 200);
+    assert.deepEqual(await otherIpLogin.json(), { authenticated: true });
+
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      const res = await loginFromIp(resetIp, `wrong-before-reset-${attempt}`);
+      assert.equal(res.status, 401, `pre-reset attempt ${attempt} should return 401`);
+    }
+    const validResetLogin = await loginFromIp(resetIp, ownerPassword);
+    assert.equal(validResetLogin.status, 200);
+    assert.deepEqual(await validResetLogin.json(), { authenticated: true });
+
+    for (let attempt = 1; attempt <= 5; attempt += 1) {
+      const res = await loginFromIp(resetIp, `wrong-after-reset-${attempt}`);
+      assert.equal(res.status, 401, `post-reset attempt ${attempt} should return 401 because bucket cleared`);
+    }
+    const lockedAfterReset = await loginFromIp(resetIp, "wrong-after-reset-6");
+    assert.equal(lockedAfterReset.status, 429);
+  });
 });

@@ -15,7 +15,9 @@
     "descriptions:trim": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/trim-descriptions.ts",
     "test:catalog-descriptions": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-descriptions.test.ts",
     "tags:merge": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/merge-tags.ts",
-    "test:tag-merge": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-tag-merge.test.ts"
+    "test:tag-merge": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-tag-merge.test.ts",
+    "shelves:sort": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/sort-shelves.ts",
+    "test:shelf-sort": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-shelf-sort.test.ts"
   },
   "private": true,
   "dependencies": {

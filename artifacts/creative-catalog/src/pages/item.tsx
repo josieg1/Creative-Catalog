@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import { GroupBox, Sheet, SheetActions, SheetRow } from '@workspace/creative-catalog-design-system/components/ui/sheet';
@@ -87,6 +87,9 @@ export default function ItemPage() {
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
   const [, setLocation] = useLocation();
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [id]);
   const handleBackToCatalog = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!wasOpenedFromCatalog(id)) return;
     event.preventDefault();

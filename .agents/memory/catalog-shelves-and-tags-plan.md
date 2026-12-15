@@ -5,7 +5,7 @@ description: Current decisions and rollout status for development cleanup and th
 
 # Catalog shelves and shared tags: rollout status
 
-*Updated 15 Dec 2026. The approved schema and cleanup are applied to development and production; both catalogs now contain the reviewed 962-row dataset.*
+*Updated 15 Dec 2026. The schema, description cleanup, and shelf changes are in the reviewed 962-row dataset in both environments. The approved vocabulary retag was applied to development only; production was not changed by that step and may lag the latest development tag values.*
 
 ## Goal
 
@@ -39,11 +39,12 @@ The development schema and approved data steps were applied from the Shell after
 3. **Tags:** shared tags and facet columns now agree. Detailed source/collection types and place/creator values were preserved; near-duplicates and unmapped values remain visible for review.
 4. **Shelves:** Are.na channels now use matching topical shelves, with their general shelf kept as an extra when applicable.
 5. **Legacy tag merge:** do not run `pnpm run tags:merge` as part of this rollout. It folds one-off topics and creator variants against the recorded tag policy.
+6. **Reviewed vocabulary retag:** the complete 160-row development preview was reviewed and applied on 15 Dec 2026. The follow-up preview had no proposed changes, and topic, medium, and format tags matched their facet values across all 962 development rows. This step did not write to production.
 
 ## Production rollout
 
 - The guarded production sync replaced its previous 961 catalog rows with the 962 reviewed development rows after separate approval and recovery confirmation.
-- Development and production both have 962 unique catalog rows. The production API now returns the reviewed shelf counts, tags and descriptions.
+- Before the vocabulary retag above, development and production both had 962 unique catalog rows and the production API returned the reviewed shelf counts, tags, and descriptions. The later development-only retag may leave production's tags behind; do not treat production as updated by that task.
 
 ## Remaining catalog review
 

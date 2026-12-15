@@ -26,6 +26,7 @@ import { CategoryIcon } from '@workspace/creative-catalog-design-system/componen
 import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
 import { getCatalogTagFilterHref } from '@/lib/catalog-pagination';
 import { isStaticSite } from '@/lib/static-site';
+import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
 
 type EditValues = {
   title: string;
@@ -101,6 +102,7 @@ export default function ItemPage() {
   const [extraShelves, setExtraShelves] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
+  const [copyStatus, setCopyStatus] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [facets, setFacets] = useState<CatalogFacetFormValues>(emptyFacets);
   const [metadataPreview, setMetadataPreview] = useState<{
@@ -162,6 +164,14 @@ export default function ItemPage() {
       queryClient.invalidateQueries({ queryKey: getGetCatalogSummaryQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getGetCatalogTagsQueryKey() }),
     ]);
+  };
+
+  const copyArchiveUrl = async (sourceUrl: string) => {
+    setCopyStatus('Copying archive link…');
+    const copied = await copyTextToClipboard(sourceUrl);
+    setCopyStatus(copied
+      ? 'Archive link copied.'
+      : 'Could not copy the archive link. Check browser clipboard permissions and try again.');
   };
 
   const saveChanges = (event: FormEvent<HTMLFormElement>) => {
@@ -301,11 +311,13 @@ export default function ItemPage() {
           {item.description && <p className="detail-description t-body-l">{item.description}</p>}
           <div className="detail-actions">
             <a href={item.sourceUrl} className="btn" target="_blank" rel="noreferrer" data-testid="link-visit-archive"><PixelIcon name="arrowUpRight" /> Visit archive</a>
+            <button type="button" className="btn btn-outlined" onClick={() => { void copyArchiveUrl(item.sourceUrl); }} aria-label="Copy archive URL" aria-describedby={copyStatus ? 'status-copy-archive-link' : undefined} data-testid="button-copy-archive-link"><PixelIcon name="link" /> Copy archive link</button>
             {!isStaticSite && isOwner && <>
               <button className="btn btn-outlined" onClick={() => { setEditing((value) => !value); setError(''); }} aria-expanded={editing} data-testid="button-edit-item">{editing ? <PixelIcon name="close" /> : <PixelIcon name="edit" />}{editing ? 'Close editor' : 'Edit'}</button>
               <button className="btn btn-danger" onClick={removeItem} disabled={deleteMutation.isPending} data-testid="button-delete-item"><PixelIcon name="bin" />{deleteMutation.isPending ? 'Removing…' : 'Remove'}</button>
             </>}
           </div>
+          {copyStatus && <p id="status-copy-archive-link" className="field-hint" role="status" aria-live="polite" aria-atomic="true" data-testid="status-copy-archive-link">{copyStatus}</p>}
           {!isStaticSite && sessionQuery.isFetching && (
             <p className="field-hint" role="status" aria-live="polite" data-testid="status-owner-controls-loading">Checking owner access before showing edit controls…</p>
           )}

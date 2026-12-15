@@ -212,7 +212,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .tile { display: flex; flex-direction: column; gap: var(--space-tight); min-width: 0; color: var(--md-on-surface); }
 .tile-link { display: flex; flex-direction: column; gap: var(--space-tight); min-width: 0; color: inherit; }
 .tile-link:focus-visible { outline: none; }
-.tile-actions { display: flex; align-items: center; gap: var(--space-related); padding: var(--space-tight) 2px 0; }
+.tile-actions { display: flex; align-items: center; gap: var(--space-related); margin-top: auto; padding: var(--space-tight) 2px 0; }
 .tile-copy-btn { height: 32px; padding: 0 var(--space-related); gap: var(--space-tight); font-size: 12px; line-height: 16px; --icon-size: var(--icon-size-sm); }
 .copy-feedback { margin: 0 0 var(--space-group); }
 .tile-media { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; margin-bottom: var(--space-tight); overflow: hidden; background: var(--md-surface-container-high); box-shadow: inset 0 0 0 1px var(--md-outline-variant); }

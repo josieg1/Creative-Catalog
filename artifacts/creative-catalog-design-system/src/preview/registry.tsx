@@ -1,5 +1,5 @@
 import { lazy, type ComponentType } from 'react';
-import { SpacingDemo, TargetsDensityDemo, WindowClassesDemo } from './demos/spacing';
+import { BaselineGridDemo, SpacingDemo, TargetsDensityDemo, WindowClassesDemo } from './demos/spacing';
 import {
   BrandPage,
   ColorsPage,
@@ -127,14 +127,19 @@ export const NAV_GROUPS: NavGroup[] = [
     name: 'Layout',
     entries: [{
       id: 'spacing',
-      name: 'Spacing',
-      description: 'The 8-point grid with 4px half steps, and spacing by relationship: tight, related, group, inset, section, region.',
+      name: '8pt grid and spacing',
+      description: 'Three cooperating grids (12-column, 24px baseline, 8pt spacing), element sizing, and rhythm tokens.',
       Page: SpacingDemo,
     }, {
       id: 'window-classes',
-      name: 'Window classes and panes',
-      description: 'Material 3 window size classes, margins, gutters, panes and the spacer between them.',
+      name: '12-column grid and panes',
+      description: 'Responsive 4 / 8 / 12-column layout grid, Material 3 window classes, margins, gutters, and panes.',
       Page: WindowClassesDemo,
+    }, {
+      id: 'baseline-grid',
+      name: 'Baseline grid',
+      description: '24px vertical typographic rhythm (16px body × 1.5 = 3×8pt) for reading flow across headings and copy.',
+      Page: BaselineGridDemo,
     }, {
       id: 'targets-density',
       name: 'Targets and density',

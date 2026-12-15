@@ -69,7 +69,9 @@ export function DesignSystemBrowser() {
   const [selectedId, setSelectedId] = useState(readHashId);
   const [query, setQuery] = useState('');
   const [themeMode, setThemeMode] = useState(readThemeMode);
-  const [showGrid, setShowGrid] = useState(false);
+  const [showColumns, setShowColumns] = useState(false);
+  const [showBaseline, setShowBaseline] = useState(false);
+  const [show8pt, setShow8pt] = useState(false);
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
   const mobileNav = useRef<HTMLDetailsElement>(null);
   const mobileNavSummary = useRef<HTMLElement>(null);
@@ -180,16 +182,35 @@ export function DesignSystemBrowser() {
             )}
           </div>
           <div className="cc-header-controls">
-            <button
-              type="button"
-              className={`cc-theme-option cc-grid-toggle${showGrid ? ' is-active' : ''}`}
-              onClick={() => setShowGrid((value) => !value)}
-              aria-pressed={showGrid}
-              title="Toggle 8-point baseline and responsive column grid overlay on this tab"
-            >
-              <PixelIcon name="grid" className="pixel-icon--sm" />
-              <span className="cc-theme-option-label">8pt grid</span>
-            </button>
+            <div className="cc-theme-control" role="group" aria-label="Grid overlays">
+              <button
+                type="button"
+                className="cc-theme-option"
+                onClick={() => setShowColumns((value) => !value)}
+                aria-pressed={showColumns}
+                title="Toggle responsive 12-column layout grid overlay"
+              >
+                <span className="cc-theme-option-label">12-col</span>
+              </button>
+              <button
+                type="button"
+                className="cc-theme-option"
+                onClick={() => setShowBaseline((value) => !value)}
+                aria-pressed={showBaseline}
+                title="Toggle 24px vertical baseline grid overlay"
+              >
+                <span className="cc-theme-option-label">Baseline</span>
+              </button>
+              <button
+                type="button"
+                className="cc-theme-option"
+                onClick={() => setShow8pt((value) => !value)}
+                aria-pressed={show8pt}
+                title="Toggle 8pt spacing grid overlay"
+              >
+                <span className="cc-theme-option-label">8pt</span>
+              </button>
+            </div>
             <div className="cc-theme-control" role="group" aria-label="Color appearance">
               {([
                 { mode: 'system', label: 'System', icon: <Monitor size={14} aria-hidden="true" /> },
@@ -211,8 +232,8 @@ export function DesignSystemBrowser() {
             </div>
           </div>
         </header>
-        <div className={`cc-page-content${showGrid ? ' cc-show-grid' : ''}`}>
-          {showGrid && (
+        <div className={`cc-page-content${show8pt ? ' cc-show-grid' : ''}${showBaseline ? ' cc-show-baseline' : ''}`}>
+          {showColumns && (
             <div className="cc-col-overlay" aria-hidden="true">
               {Array.from({ length: 12 }, (_, index) => (
                 <span key={index} className="cc-col-overlay-track" data-col={index + 1} />

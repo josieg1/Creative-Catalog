@@ -19,8 +19,13 @@
   --cc-layout-rule: hsl(var(--border));
   --cc-layout-grid: hsl(var(--foreground) / 0.14);
   --cc-layout-grid-minor: hsl(var(--foreground) / 0.05);
+  --cc-layout-baseline: hsl(var(--foreground) / 0.24);
   --cc-layout-col: hsl(var(--foreground) / 0.06);
   --grid-columns: 4;
+  --baseline: 24px;
+  --baseline-half: 12px;
+  --baseline-2: 48px;
+  --baseline-3: 72px;
 }
 @media (min-width: 600px) { :root { --grid-columns: 8; } }
 @media (min-width: 840px) { :root { --grid-columns: 12; } }
@@ -107,9 +112,42 @@
   [data-density] { --density: 0; }
 }
 
-/* ---------- Grid overlay (8px major / 4px minor for checking alignment while building) ---------- */
+/* ---------- Baseline rhythm (24px = 16px body × 1.5 = 3 × 8pt) ---------- */
+.cc-baseline-rhythm {
+  font-size: 16px;
+  line-height: var(--baseline);
+}
+.cc-baseline-rhythm > * { margin-block: 0; }
+.cc-baseline-rhythm > * + * { margin-top: var(--baseline); }
+.cc-baseline-rhythm h1 { font-size: 40px; line-height: var(--baseline-2); }
+.cc-baseline-rhythm h2 { font-size: 24px; line-height: var(--baseline); }
+.cc-baseline-rhythm h3 { font-size: 18px; line-height: var(--baseline); }
+.cc-baseline-rhythm p, .cc-baseline-rhythm li { font-size: 16px; line-height: var(--baseline); }
+.cc-baseline-rhythm small { display: block; font-size: 12px; line-height: var(--baseline); }
+
+/* ---------- Grid overlays (8pt spacing + 24px baseline) ---------- */
 .cc-show-grid {
   background-image:
+    repeating-linear-gradient(0deg, var(--cc-layout-grid) 0 1px, transparent 1px var(--space-2)),
+    repeating-linear-gradient(90deg, var(--cc-layout-grid) 0 1px, transparent 1px var(--space-2)),
+    repeating-linear-gradient(0deg, var(--cc-layout-grid-minor) 0 1px, transparent 1px var(--space-1)),
+    repeating-linear-gradient(90deg, var(--cc-layout-grid-minor) 0 1px, transparent 1px var(--space-1));
+}
+.cc-show-baseline {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 calc(var(--baseline) - 1px),
+      var(--cc-layout-baseline) calc(var(--baseline) - 1px) var(--baseline)
+    );
+}
+.cc-show-grid.cc-show-baseline {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 calc(var(--baseline) - 1px),
+      var(--cc-layout-baseline) calc(var(--baseline) - 1px) var(--baseline)
+    ),
     repeating-linear-gradient(0deg, var(--cc-layout-grid) 0 1px, transparent 1px var(--space-2)),
     repeating-linear-gradient(90deg, var(--cc-layout-grid) 0 1px, transparent 1px var(--space-2)),
     repeating-linear-gradient(0deg, var(--cc-layout-grid-minor) 0 1px, transparent 1px var(--space-1)),

@@ -23,14 +23,18 @@ export function SpacingDemo() {
   return (
     <div className="cc-foundation-stack">
       <section className="cc-foundation-panel">
-        <p className="cc-eyebrow">The 8-point grid system</p>
-        <p className="cc-field-hint">Every dimension, spacing gap, element height, line-height, and column gutter is a multiple of 8px. 4px half steps are reserved strictly for micro-spacing inside a single control (icon + label, tag padding). Turn on “8pt grid” in the top bar to see the live 8px baseline and 4 / 8 / 12-column layout grid on any tab.</p>
-        <div className="cc-grid cc-grid-summary">
-          <div className="cc-col-3 cc-grid-stat"><span>Base unit</span><strong>8px</strong><p>All layout spacing & sizing</p></div>
-          <div className="cc-col-3 cc-grid-stat"><span>Half step</span><strong>4px</strong><p>Inside one control only</p></div>
-          <div className="cc-col-3 cc-grid-stat"><span>Controls</span><strong>32 / 40 / 48</strong><p>Exact 8pt heights</p></div>
-          <div className="cc-col-3 cc-grid-stat"><span>Columns</span><strong>4 / 8 / 12</strong><p>Compact / Medium / Desktop</p></div>
-        </div>
+        <p className="cc-eyebrow">Three cooperating grids · 12-column · 24px baseline · 8pt spacing</p>
+        <p className="cc-field-hint">Horizontal placement, vertical text rhythm, and UI spacing work at different resolutions. The three systems cooperate because every shared unit is a multiple of 8px: gutters are 16px or 24px, the text baseline is 24px (3×8pt), and controls are 32, 40, or 48px. Use the 12-col, Baseline, and 8pt toggles in the top bar to inspect any tab.</p>
+        <table className="cc-window-table">
+          <thead>
+            <tr><th>Grid</th><th>Axis / role</th><th>Default</th><th>CSS primitive</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>12-column</td><td>Horizontal block placement</td><td>4 / 8 / 12 cols · 8 / 16 / 24px gutter</td><td><code>.cc-grid</code>, <code>.cc-col-*</code></td></tr>
+            <tr><td>Baseline</td><td>Vertical text rhythm</td><td>24px (16px body × 1.5 = 3×8pt)</td><td><code>--baseline</code>, <code>.cc-baseline-rhythm</code></td></tr>
+            <tr><td>8pt spacing</td><td>Margins, padding, gaps, control heights</td><td>8, 16, 24, 32, 40, 48, 64, 96px (4px inside controls)</td><td><code>--space-*</code>, <code>.cc-stack</code>, <code>.cc-cluster</code></td></tr>
+          </tbody>
+        </table>
       </section>
 
       <section className="cc-foundation-panel">
@@ -193,16 +197,27 @@ export function WindowClassesDemo() {
             ))}
           </div>
           <div className="cc-grid cc-col-demo">
-            <div className="cc-col-6 cc-col-cell cc-col-cell--span">6 cols · .cc-col-6</div>
-            <div className="cc-col-6 cc-col-cell cc-col-cell--span">6 cols · .cc-col-6</div>
+            <div className="cc-col-6 cc-col-cell cc-col-cell--span">6 cols · halves</div>
+            <div className="cc-col-6 cc-col-cell cc-col-cell--span">6 cols · halves</div>
           </div>
           <div className="cc-grid cc-col-demo">
-            <div className="cc-col-4 cc-col-cell cc-col-cell--span">4 cols · .cc-col-4</div>
-            <div className="cc-col-8 cc-col-cell cc-col-cell--span">8 cols · .cc-col-8</div>
+            <div className="cc-col-4 cc-col-cell cc-col-cell--span">4 cols · thirds</div>
+            <div className="cc-col-4 cc-col-cell cc-col-cell--span">4 cols · thirds</div>
+            <div className="cc-col-4 cc-col-cell cc-col-cell--span">4 cols · thirds</div>
           </div>
           <div className="cc-grid cc-col-demo">
-            <div className="cc-col-3 cc-col-cell cc-col-cell--span">3 cols · .cc-col-3</div>
-            <div className="cc-col-9 cc-col-cell cc-col-cell--span">9 cols · .cc-col-9</div>
+            <div className="cc-col-3 cc-col-cell cc-col-cell--span">3 cols</div>
+            <div className="cc-col-3 cc-col-cell cc-col-cell--span">3 cols</div>
+            <div className="cc-col-3 cc-col-cell cc-col-cell--span">3 cols</div>
+            <div className="cc-col-3 cc-col-cell cc-col-cell--span">3 cols</div>
+          </div>
+          <div className="cc-grid cc-col-demo">
+            <div className="cc-col-4 cc-col-cell cc-col-cell--span">4 cols · sidebar</div>
+            <div className="cc-col-8 cc-col-cell cc-col-cell--span">8 cols · main</div>
+          </div>
+          <div className="cc-grid cc-col-demo">
+            <div className="cc-col-3 cc-col-cell cc-col-cell--span">3 cols · rail</div>
+            <div className="cc-col-9 cc-col-cell cc-col-cell--span">9 cols · content</div>
           </div>
         </div>
       </section>
@@ -242,6 +257,84 @@ export function WindowClassesDemo() {
         { kind: 'do', text: 'Use --window-margin for the page’s side padding and --window-gutter between cards, so both grow with the window.' },
         { kind: 'do', text: 'Keep one flexible pane; give the other a fixed width (--pane-fixed or --pane-supporting).' },
         { kind: 'dont', text: 'Add breakpoints at 768, 1024 or 1280. Use 600, 840, 1200 or 1600 (max-width one less).' },
+      ]} />
+    </div>
+  );
+}
+
+export function BaselineGridDemo() {
+  const [showBaseline, setShowBaseline] = useState(true);
+  const [show8pt, setShow8pt] = useState(false);
+
+  const scale = [
+    { role: 'Display', font: 'Redaction 20', size: '48px', line: '48px (2×)', token: '--baseline-2' },
+    { role: 'Heading 1', font: 'Redaction 20', size: '40px', line: '48px (2×)', token: '--baseline-2' },
+    { role: 'Heading 2', font: 'Red Hat Display', size: '24px', line: '24px (1×)', token: '--baseline' },
+    { role: 'Body', font: 'Red Hat Text', size: '16px', line: '24px (1×)', token: '--baseline' },
+    { role: 'Metadata', font: 'Red Hat Mono', size: '12px', line: '24px (1×)', token: '--baseline' },
+  ];
+
+  return (
+    <div className="cc-foundation-stack">
+      <section className="cc-foundation-panel">
+        <p className="cc-eyebrow">24px baseline grid · 16px body × 1.5 = 3 × 8pt</p>
+        <p className="cc-field-hint">The baseline grid governs vertical reading rhythm. Setting body copy to 16px with a 24px line-height aligns every line of text to an exact 3×8pt interval, so headings (48px = 2×), paragraphs (24px = 1×), and spacing between blocks all lock onto the same vertical grid.</p>
+        <table className="cc-window-table">
+          <thead>
+            <tr><th>Role</th><th>Font</th><th>Size</th><th>Line-height</th><th>Token</th></tr>
+          </thead>
+          <tbody>
+            {scale.map((row) => (
+              <tr key={row.role}>
+                <td>{row.role}</td>
+                <td>{row.font}</td>
+                <td>{row.size}</td>
+                <td>{row.line}</td>
+                <td><code>{row.token}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="cc-foundation-panel">
+        <p className="cc-eyebrow">Live editorial specimen · .cc-baseline-rhythm</p>
+        <div className={`cc-baseline-specimen${showBaseline ? ' cc-show-baseline' : ''}${show8pt ? ' cc-show-grid' : ''}`}>
+          <article className="cc-baseline-rhythm cc-measure">
+            <h1 className="cc-baseline-display">Swiss Typographic Rhythm</h1>
+            <p>Every line of body text sits on a 24px vertical interval. Because 24px is also three steps of the 8pt spacing grid, paragraph margins, card padding, and column gutters all agree on every pixel.</p>
+            <h2>Cooperating with 12 columns and 8pt spacing</h2>
+            <p>Use the 12-column grid for horizontal placement across the page, the 8pt scale for component sizing and internal padding, and the 24px baseline grid wherever sustained reading rhythm matters.</p>
+            <small className="cc-mono">LINE-HEIGHT: 24PX · PARAGRAPH GAP: 24PX · HEADING LINE-HEIGHT: 48PX</small>
+          </article>
+        </div>
+        <div className="cc-cluster" data-space="group">
+          <Checkbox label="Show 24px baseline grid" checked={showBaseline} onChange={(event) => setShowBaseline(event.target.checked)} />
+          <Checkbox label="Also show 8pt spacing grid" checked={show8pt} onChange={(event) => setShow8pt(event.target.checked)} />
+        </div>
+      </section>
+
+      <section className="cc-foundation-panel">
+        <p className="cc-eyebrow">All three grids together · 12-col + 8pt + 24px baseline</p>
+        <p className="cc-field-hint">Three 4-column cards (.cc-col-4) inside .cc-grid, 24px internal padding (3×8pt), 16px internal gap (2×8pt), and 16px/24px baseline text.</p>
+        <div className={`cc-grid cc-triad-demo${showBaseline ? ' cc-show-baseline' : ''}`}>
+          {[
+            { title: '12-column layout', body: 'Each card spans 4 of 12 columns with 8pt gutters between tracks.' },
+            { title: '8pt spacing', body: '24px card padding, 16px title-to-body gap, and 40px action height.' },
+            { title: '24px baseline', body: 'Headings and body copy share a 24px line-height for steady scan flow.' },
+          ].map((card) => (
+            <div key={card.title} className="cc-col-4 cc-triad-card">
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <Guidelines items={[
+        { kind: 'do', text: 'Set body text to 16px / 24px (--baseline) and headings to integer multiples (24px, 48px, 72px) in long-form and editorial views.' },
+        { kind: 'do', text: 'Let 8pt spacing handle compact UI controls (buttons, toolbars, dense tables) where strict baseline locking is less critical than hit-target height.' },
+        { kind: 'dont', text: 'Use arbitrary fractional line-heights (1.65, 1.35) that drift off the 4px/8px rhythm across consecutive paragraphs.' },
       ]} />
     </div>
   );

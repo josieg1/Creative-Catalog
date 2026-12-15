@@ -634,11 +634,19 @@ figure.cc-library-cell { cursor: default; }
 .cc-col-demo { margin-top: var(--space-related); }
 .cc-col-cell { display: grid; place-items: center; min-height: 40px; border: 1px solid var(--color-border); background: var(--color-secondary); color: var(--color-foreground); font: 500 11px/16px var(--app-font-mono); }
 .cc-col-cell--span { background: var(--color-card); border-color: var(--color-foreground); }
+.cc-baseline-specimen { margin: var(--space-group) 0; padding: var(--space-inset); border: 1px solid var(--color-border); background-origin: content-box; background-position: 0 0; }
+.cc-baseline-display { font-family: var(--app-font-serif); font-weight: 700; letter-spacing: -.03em; }
+.cc-baseline-specimen h2 { font-family: var(--app-font-sans); font-weight: 700; }
+.cc-triad-demo { margin-top: var(--space-group); }
+.cc-triad-card { display: flex; flex-direction: column; gap: var(--space-group); padding: var(--space-inset); border: 1px solid var(--color-foreground); background: var(--color-card); }
+.cc-triad-card h3 { margin: 0; font: 700 18px/24px var(--app-font-sans); }
+.cc-triad-card p { margin: 0; color: var(--color-muted-foreground); font: 16px/24px var(--app-font-text); }
 .cc-rhythm-heading { margin: 0; font: 400 28px/32px var(--app-font-display); }
 .cc-rhythm-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border: 1px solid var(--color-foreground); font: 500 12px/1 var(--app-font-sans); }
 .cc-window-table { width: 100%; margin-top: 16px; border-collapse: collapse; font: 12px/16px var(--app-font-mono); }
 .cc-window-table th { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--color-foreground); color: var(--color-muted-foreground); font-weight: 500; text-align: left; }
 .cc-window-table td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+.cc-window-table--wrap td { white-space: normal; }
 .cc-window-table tr[aria-current='true'] td { background: var(--color-foreground); color: var(--color-background); }
 .cc-window-table tr[aria-current='true'] td:first-child { padding-left: 8px; }
 .cc-region-diagram { display: grid; grid-template-columns: 24px 152px 24px minmax(0, 1fr) 24px; height: 208px; margin-top: 16px; border: 1px solid var(--color-foreground); font: 10px/12px var(--app-font-mono); }

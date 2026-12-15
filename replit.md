@@ -144,7 +144,7 @@ Fix what it reports. Only add a `design-check-ignore` comment with a stated reas
 ## User preferences
 
 - Minimal Material-style UI on the grayscale palette, following the design system above.
-- Descriptions say what the site or channel is about, with no filler. That means no restated tags, "Curated by …", block counts, "Opening selections", or generic praise.
+- Descriptions say what the site or channel is about, with no filler. Keep "Curated by …" and block counts on Are.na entries, and drop restated tags, "Opening selections", and generic praise.
 - Tags should be shared across entries so they connect. Reuse existing tags instead of making variants.
 - Are.na channels go on the topical shelves they fit.
 - Data changes are previewed before they're applied.

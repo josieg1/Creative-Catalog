@@ -20,29 +20,29 @@ test("clears descriptions that are only filler", () => {
   assert.equal(trimDescriptionFiller("Visit Website").description, null);
 });
 
-test("removes curation credits and standalone block counts", () => {
+test("keeps curation credits and block counts while removing opening selections", () => {
   const result = trimDescriptionFiller(
-    "A channel of independent typography references. Curated by Josie. 2.3k blocks.",
+    "Curated by Chase Body. 339 blocks. Opening selections include polymono grip sensor; (32) Pinterest; 9eea62185742751.6568c241d2460.png (2800×1575).",
   );
-  assert.equal(result.description, "A channel of independent typography references.");
-  assert.deepEqual(result.removed.map(({ reason }) => reason), ["contributor credit", "block count"]);
+  assert.equal(result.description, "Curated by Chase Body. 339 blocks.");
+  assert.deepEqual(result.removed.map(({ reason }) => reason), ["channel sample"]);
   assert.deepEqual(result.reviewReasons, []);
 });
 
-test("removes trailing credits and count clauses without losing useful subject text", () => {
+test("keeps trailing curation and block-count clauses while trimming contributor credits", () => {
   const result = trimDescriptionFiller(
-    "A channel of hand-painted transit signs, with 2.3k blocks, curated by Josie.",
+    "A channel of hand-painted transit signs, with 2.3k blocks, curated by Josie. Contributed by Josie.",
   );
-  assert.equal(result.description, "A channel of hand-painted transit signs.");
-  assert.equal(result.removed.length, 2);
+  assert.equal(result.description, "A channel of hand-painted transit signs, with 2.3k blocks, curated by Josie.");
+  assert.equal(result.removed.length, 1);
 });
 
-test("keeps mixed block-count sentences unchanged and flags them for manual review", () => {
+test("keeps mixed block-count sentences untouched without flagging them", () => {
   const text = "This channel has 2.3k blocks and documents independent type foundries.";
   const result = trimDescriptionFiller(text);
   assert.equal(result.description, text);
   assert.equal(result.changed, false);
-  assert.match(result.reviewReasons[0] ?? "", /^Ambiguous:/);
+  assert.deepEqual(result.reviewReasons, []);
 });
 
 test("keeps sentence-like text at the end of an opening-item list for manual review", () => {
@@ -55,7 +55,7 @@ test("keeps sentence-like text at the end of an opening-item list for manual rev
 });
 
 test("flags descriptions emptied by filler removal and generic remnants", () => {
-  const empty = trimDescriptionFiller("Curated by Josie. 2.3k blocks.");
+  const empty = trimDescriptionFiller("View Projects");
   assert.equal(empty.description, null);
   assert.ok(empty.reviewReasons.some((reason) => reason.startsWith("No descriptive text remains")));
 

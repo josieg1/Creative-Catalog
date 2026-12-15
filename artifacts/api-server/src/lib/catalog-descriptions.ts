@@ -27,11 +27,8 @@ const fillerRules: FillerRule[] = [
   { reason: 'channel sample', test: /^(selections?|samples?|sampled blocks?|highlights?|picks)\s+(include|includes|including|range|span|feature)\b/i },
   { reason: 'channel sample', test: /^(the|this)\s+(are\.na\s+)?channel\s+(opens|starts|begins|leads)\s+with\b/i },
   { reason: 'channel sample', test: /\b(opening|early|first)\s+(selections?|blocks?)\s+(include|includes|including|range|span|feature|such as)\b/i },
-  { reason: 'channel sample', test: /^((a|an|the|this)\s+)?(public\s+)?are\.na\s+channel\s+(with|of|containing|holding)\s+[\d,]+\s+(blocks?|items?|connections)\b[^.!?]*[.!?]?$/i },
-  { reason: 'block count', test: /^((a|an|the|this)\s+)?(public\s+)?(?:are\.na\s+)?channel\s+(?:(?:has|contains|includes|with|of|containing|holding)\s+)?(?:(?:about|around|approximately|over|nearly|more than)\s+)?\d[\d,]*(?:\.\d+)?\s*(?:k|m|thousand|million)?\+?\s+blocks?(?:\s+(?:on|from)\s+are\.na)?[.!]?$/i },
-  { reason: 'block count', test: /^(?:(?:about|around|approximately|over|nearly|more than)\s+)?\d[\d,]*(?:\.\d+)?\s*(?:k|m|thousand|million)?\+?\s+blocks?[.!]?$/i },
-  // Credits that duplicate the contributor field.
-  { reason: 'contributor credit', test: /^(curated|contributed|added|submitted|shared|found|saved|suggested)\s+by\b/i },
+  // Credits that duplicate the contributor field ("Curated by …" and block counts are kept).
+  { reason: 'contributor credit', test: /^(contributed|added|submitted|shared|found|saved|suggested)\s+by\b/i },
   // Link labels scraped from the source page.
   { reason: 'link label', test: /^(view|visit|see|explore|read|learn|browse|discover)\s+(the\s+)?(projects?|website|site|more|work|collection|archive|gallery|here)[.!]?$/i },
   { reason: 'link label', test: /^(click|tap)\s+(here|through)\b/i },
@@ -40,9 +37,7 @@ const fillerRules: FillerRule[] = [
 /** Padding clauses that trail a real sentence: ", making it a useful reference for…". */
 const sampleClause = /[,;]\s*(with|including|whose)\s+(its\s+|the\s+)?(opening|early|first)\s+(selections?|blocks?|items?|entries)\b[^.!?]*(?=[.!?]?$)/i;
 const fillerClause = /,\s*(making it|which makes it|so it is|so it's)\s+(a\s+|an\s+)?(very\s+)?(useful|helpful|handy|valuable|good|great|rich|solid|excellent)\b[^.!?]*(?=[.!?]?$)/i;
-const blockCountClause = /[,;]\s*(?:with|containing|holding)\s+(?:(?:about|around|approximately|over|nearly)\s+)?\d[\d,]*(?:\.\d+)?\s*(?:k|m|thousand|million)?\+?\s+blocks?(?=[.!?]?$)/i;
-const contributorClause = /[,;]\s*(?:curated|contributed|added|submitted|shared|found|saved|suggested)\s+by\b[^.!?]*(?=[.!?]?$)/i;
-const blockCountAnywhere = /\b\d[\d,]*(?:\.\d+)?\s*(?:k|m|thousand|million)?\+?\s+blocks?\b/i;
+const contributorClause = /[,;]\s*(?:contributed|added|submitted|shared|found|saved|suggested)\s+by\b[^.!?]*(?=[.!?]?$)/i;
 const openingSamplePrefix = /^((its|the|this channel's|the channel's)\s+)?(opening|early|earliest|first|latest|recent|initial|sampled?)\s+(selections?|blocks?|items?|entries|posts?|picks|images|contents?|connections)\b/i;
 const sentenceVerbs = /\b(?:is|are|was|were|has|have|had|includes|include|features|feature|explores|explore|documents|document|creates|create|shows|show|offers|offer|collects|collect|focuses|focus|contains|contain|combines|combine|uses|use|presents|present|brings|bring|maps|map|records|record|follows|follow|draws|draw|captures|capture|looks|look|provides|provide|serves|serve|examines|examine|celebrates|celebrate|illustrates|illustrate|highlights|highlight|reveals|reveal|studies|study)\b/i;
 
@@ -88,22 +83,9 @@ export function trimDescriptionFiller(text: string | null | undefined): TrimmedD
       kept.push(part);
       continue;
     }
-    // Inline block counts can be part of a useful sentence. Keep those sentences
-    // untouched and flag them instead of guessing how to rewrite their grammar.
-    if (blockCountAnywhere.test(sentence) && !blockCountClause.test(sentence)) {
-      const fullCountSentence = fillerRules.some(({ reason, test }) => reason === 'block count' && test.test(sentence));
-      const otherFillerSuffix = [fillerClause, sampleClause, contributorClause].some((pattern) => pattern.test(sentence));
-      if (!fullCountSentence && !otherFillerSuffix) {
-        reviewReasons.push('Ambiguous: a block count appears in a descriptive sentence; left unchanged for manual review.');
-        kept.push(sentence);
-        continue;
-      }
-    }
-
     const clauseRules = [
       { pattern: fillerClause, reason: 'generic praise' },
       { pattern: sampleClause, reason: 'channel sample' },
-      { pattern: blockCountClause, reason: 'block count' },
       { pattern: contributorClause, reason: 'contributor credit' },
     ];
     for (let pass = 0; pass < clauseRules.length; pass += 1) {
@@ -114,12 +96,6 @@ export function trimDescriptionFiller(text: string | null | undefined): TrimmedD
       const ending = /[.!?]$/.test(sentence) ? sentence.slice(-1) : '.';
       removed.push({ sentence: clause.match[0].replace(/^[,;]\s*/, ''), reason: clause.reason });
       sentence = sentence.slice(0, clause.match.index).trimEnd() + ending;
-    }
-    if (blockCountAnywhere.test(sentence) && !blockCountClause.test(sentence)) {
-      const fullCountSentence = fillerRules.some(({ reason, test }) => reason === 'block count' && test.test(sentence));
-      if (!fullCountSentence) {
-        reviewReasons.push('Ambiguous: a block count remains in a descriptive sentence; left unchanged for manual review.');
-      }
     }
     const rule = fillerRules.find(({ test }) => test.test(sentence));
     if (rule) {

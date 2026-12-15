@@ -46,6 +46,22 @@ test("merges years into decades, never drops names, leaves the source group alon
   assert.equal(plan.updates.find((u) => u.row.id === a.id)?.next.periods[0], "1950s");
 });
 
+test("does not collapse detailed source or collection type values", () => {
+  const a = row(["source-type:design-studio", "collection-type:studio-portfolio"], {
+    sourceType: "Design studio",
+    collectionType: "Studio portfolio",
+  });
+  const b = row(["source-type:creative-studio", "collection-type:production-portfolio"], {
+    sourceType: "Creative studio",
+    collectionType: "Production portfolio",
+  });
+  const plan = planTagMerge([a, b], { slug });
+  assert.deepEqual(tagsOf(plan, a), a.tags);
+  assert.deepEqual(tagsOf(plan, b), b.tags);
+  assert.equal(plan.updates.some((update) => update.row.id === a.id || update.row.id === b.id), false);
+  assert.ok(!plan.actions.some((action) => action.group === "source-type" || action.group === "collection-type"));
+});
+
 test("is stable when run twice", () => {
   const rows = [row(["topic:paper-goods"]), row(["topic:Paper-Goods"]), row(["topic:posters"]), row(["topic:poster"])];
   const first = planTagMerge(rows, { slug });

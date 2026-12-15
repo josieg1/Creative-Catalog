@@ -1,4 +1,5 @@
 import { defaultCatalogTags } from "./catalog-tags";
+import { canonicalCatalogValues, catalogTagSlug, inferCatalogTopics } from "./catalog-vocabulary";
 
 export type CatalogFacetValues = {
   topics: string[];
@@ -102,19 +103,6 @@ const categoryRules: Array<{ category: string; terms: string[] }> = [
   { category: "Compilations", terms: ["visual index", "reference library", "online archive", "digital collection", "database of", "collection of links", "research resource", "directory of"] },
 ];
 
-const topicRules: Array<{ topic: string; terms: string[] }> = [
-  { topic: "graphic design", terms: ["graphic design", "poster", "visual identity", "lettering", "typography"] },
-  { topic: "print culture", terms: ["printed matter", "ephemera", "magazine", "flyer", "postcard", "paper goods"] },
-  { topic: "web design", terms: ["website", "web design", "web inspiration", "digital interface", "online portfolio"] },
-  { topic: "visual research", terms: ["archive", "index", "directory", "reference library", "collection"] },
-  { topic: "architecture and interiors", terms: ["architecture", "interior", "building", "furniture"] },
-  { topic: "fashion", terms: ["fashion", "garment", "clothing", "textile"] },
-  { topic: "music", terms: ["music", "album cover", "record sleeve", "sound"] },
-  { topic: "film and moving image", terms: ["film", "cinema", "video", "moving image"] },
-  { topic: "play and childhood", terms: ["toy", "game", "children", "childhood"] },
-  { topic: "travel and transit", terms: ["travel", "transit", "railway", "airline", "transport"] },
-];
-
 const mediumRules: Array<{ medium: string; terms: string[] }> = [
   { medium: "Print", terms: ["print", "printed", "paper", "poster", "magazine", "book", "zine", "flyer"] },
   { medium: "Photography", terms: ["photograph", "photography", "photo archive", "photobook"] },
@@ -213,12 +201,7 @@ function tagValue(tag: string, group: string): string | null {
 }
 
 export function slug(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 50);
+  return catalogTagSlug(value);
 }
 
 function explicitDates(text: string): { periods: string[]; dateStart: number | null; dateEnd: number | null } {
@@ -274,12 +257,20 @@ export function inferCatalogFacets(
   const defaultTags = defaultCatalogTags(category, signals.sourceUrl);
   const defaultTopic = tagValue(defaultTags.find((tag) => tag.startsWith("topic:")) ?? "", "topic");
   const defaultFormat = tagValue(defaultTags.find((tag) => tag.startsWith("format:")) ?? "", "format");
-  const legacyTopics = existingTags.map((tag) => tagValue(tag, "topic")).filter((value): value is string => Boolean(value));
+  const legacyTopics = existingTags
+    .map((tag) => tagValue(tag, "topic"))
+    .filter((value): value is string => Boolean(value))
+    .flatMap((value) => canonicalCatalogValues("topic", value));
   const legacyFormats = existingTags.map((tag) => tagValue(tag, "format")).filter((value): value is string => Boolean(value));
   const legacyPeriods = existingTags.map((tag) => tagValue(tag, "era")).filter((value): value is string => Boolean(value));
-  const foundTopics = topicRules
-    .filter(({ terms }) => scoreTerms(text, terms) > 0)
-    .map(({ topic }) => topic);
+  const foundTopics = inferCatalogTopics([
+    host,
+    signals.title,
+    signals.description ?? "",
+    ...(signals.keywords ?? []),
+    signals.pageText?.slice(0, 5_000) ?? "",
+  ].join(" "));
+  const isArena = /(^|\.)are\.na$/i.test(host);
   const foundMediums = mediumRules
     .filter(({ terms }) => scoreTerms(text, terms) > 0)
     .map(({ medium }) => medium);
@@ -295,9 +286,15 @@ export function inferCatalogFacets(
             category === "Compilations" ? "Reference index" : `${category} collection`);
 
   return {
-    topics: uniqueValues([...(signals.keywords ?? []), ...legacyTopics, ...(defaultTopic ? [defaultTopic] : []), ...foundTopics], 8),
-    mediums: uniqueValues([...(domainRule?.mediums ?? []), ...foundMediums], 8),
-    formats: uniqueValues([...legacyFormats, ...(defaultFormat ? [defaultFormat] : []), collectionType], 8),
+    topics: uniqueValues([
+      ...(signals.keywords ?? []).flatMap((value) => canonicalCatalogValues("topic", value)),
+      ...legacyTopics,
+      ...foundTopics,
+      ...(!isArena && !foundTopics.length && defaultTopic ? canonicalCatalogValues("topic", defaultTopic) : []),
+    ], Number.POSITIVE_INFINITY),
+    mediums: uniqueValues([...(domainRule?.mediums ?? []), ...foundMediums].flatMap((value) => canonicalCatalogValues("medium", value)), 100),
+    formats: uniqueValues([...legacyFormats, ...(defaultFormat ? [defaultFormat] : []), collectionType]
+      .flatMap((value) => canonicalCatalogValues("format", value)), 100),
     periods: uniqueValues([...legacyPeriods, ...periodsFromText.periods], 8),
     dateStart: periodsFromText.dateStart,
     dateEnd: periodsFromText.dateEnd,
@@ -316,9 +313,9 @@ export function mergeCatalogFacets(
 ): CatalogFacetValues {
   const inferred = inferCatalogFacets(signals, category, existingTags);
   return {
-    topics: uniqueValues(input.topics ?? inferred.topics),
-    mediums: uniqueValues(input.mediums ?? inferred.mediums),
-    formats: uniqueValues(input.formats ?? inferred.formats),
+    topics: uniqueValues((input.topics ?? inferred.topics).flatMap((value) => canonicalCatalogValues("topic", value)), Number.POSITIVE_INFINITY),
+    mediums: uniqueValues((input.mediums ?? inferred.mediums).flatMap((value) => canonicalCatalogValues("medium", value)), 100),
+    formats: uniqueValues((input.formats ?? inferred.formats).flatMap((value) => canonicalCatalogValues("format", value)), 100),
     periods: uniqueValues(input.periods ?? inferred.periods),
     dateStart: input.dateStart === undefined ? inferred.dateStart : input.dateStart,
     dateEnd: input.dateEnd === undefined ? inferred.dateEnd : input.dateEnd,
@@ -333,15 +330,15 @@ export function tagsFromCatalogFacets(facets: CatalogFacetValues, category: stri
   const defaults = defaultCatalogTags(category, sourceUrl);
   const source = defaults.find((tag) => tag.startsWith("source:"));
   const tags = [
-    ...facets.topics.slice(0, 2).map((value) => `topic:${slug(value)}`),
-    ...facets.mediums.slice(0, 1).map((value) => `medium:${slug(value)}`),
-    ...facets.formats.slice(0, 2).map((value) => `format:${slug(value)}`),
-    ...facets.periods.slice(0, 1).map((value) => `era:${slug(value)}`),
-    ...facets.places.slice(0, 1).map((value) => `place:${slug(value)}`),
-    ...facets.creators.slice(0, 1).map((value) => `creator:${slug(value)}`),
+    ...facets.topics.flatMap((value) => canonicalCatalogValues("topic", value).map((canonical) => `topic:${slug(canonical)}`)),
+    ...facets.mediums.flatMap((value) => canonicalCatalogValues("medium", value).map((canonical) => `medium:${slug(canonical)}`)),
+    ...facets.formats.flatMap((value) => canonicalCatalogValues("format", value).map((canonical) => `format:${slug(canonical)}`)),
+    ...facets.periods.map((value) => `era:${slug(value)}`),
+    ...facets.places.map((value) => `place:${slug(value)}`),
+    ...facets.creators.map((value) => `creator:${slug(value)}`),
     ...(source ? [source] : []),
     ...(facets.sourceType ? [`source-type:${slug(facets.sourceType)}`] : []),
     ...(facets.collectionType ? [`collection-type:${slug(facets.collectionType)}`] : []),
   ].filter((tag) => tag.length <= 60);
-  return [...new Set(tags)].slice(0, 12);
+  return [...new Set(tags)];
 }

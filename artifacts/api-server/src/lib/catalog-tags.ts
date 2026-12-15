@@ -1,3 +1,5 @@
+import { canonicalCatalogValues, catalogTagSlug } from "./catalog-vocabulary";
+
 const categoryTags: Record<string, { topic: string; format: string }> = {
   "Creative Tools": { topic: "creative-tools", format: "design-tool" },
   Tools: { topic: "creative-tools", format: "creative-tool" },
@@ -20,6 +22,7 @@ const categoryTags: Record<string, { topic: string; format: string }> = {
 };
 
 const sourceAliases: Array<[string, string]> = [
+  ["are.na", "are-na"],
   ["movingimagearchive.com", "moving-image-archive"],
   ["constraint.systems", "constraint-systems"],
   ["gallery98.org", "gallery-98"],
@@ -30,26 +33,21 @@ const sourceAliases: Array<[string, string]> = [
   ["flickr.com", "flickr"],
 ];
 
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 export function defaultCatalogTags(category: string, sourceUrl: string): string[] {
   const defaults = categoryTags[category] ?? {
-    topic: slugify(category) || "visual-culture",
+    topic: catalogTagSlug(category) || "visual-culture",
     format: "archival-collection",
   };
   const hostname = new URL(sourceUrl).hostname.toLowerCase().replace(/^www\./, "");
+  const isArena = /(^|\.)are\.na$/i.test(hostname);
   const source = sourceAliases.find(([domain]) => hostname === domain || hostname.endsWith(`.${domain}`))?.[1]
-    ?? slugify(hostname.split(".")[0] || "web");
+    ?? catalogTagSlug(hostname.split(".")[0] || "web");
 
   return [...new Set([
-    `topic:${defaults.topic}`,
-    `format:${defaults.format}`,
+    ...(!isArena ? canonicalCatalogValues("topic", defaults.topic.replaceAll("-", " ")).map((value) => `topic:${catalogTagSlug(value)}`) : []),
+    ...(isArena
+      ? ["format:are-na-channel"]
+      : canonicalCatalogValues("format", defaults.format.replaceAll("-", " ")).map((value) => `format:${catalogTagSlug(value)}`)),
     `source:${source}`,
   ])];
 }

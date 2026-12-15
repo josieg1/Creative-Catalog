@@ -109,6 +109,15 @@ export function planTagMerge(rows: TagMergeRow[], options: TagMergeOptions): Tag
   const display = new Map<MergeableGroup, Map<string, string>>();
 
   for (const group of mergeableGroups) {
+    // Josie chose to retain detailed source and collection types. Keep their
+    // tag values exactly as stored instead of merging similar labels.
+    if (group === "source-type" || group === "collection-type") {
+      before[group] = new Set(rows.flatMap((row) => row.tags.filter((tag) => tag.startsWith(`${group}:`)))).size;
+      after[group] = before[group];
+      mapping.set(group, new Map());
+      display.set(group, new Map());
+      continue;
+    }
     // Gather every form of every value, and which entries use it.
     const forms = new Map<string, Map<string, number>>();
     const users = new Map<string, Set<number>>();
@@ -239,6 +248,7 @@ export function planTagMerge(rows: TagMergeRow[], options: TagMergeOptions): Tag
     for (const tag of row.tags) {
       const group = mergeableGroups.find((candidate) => tag.startsWith(`${candidate}:`));
       if (!group) { tags.push(tag); continue; }
+      if (group === "source-type" || group === "collection-type") { tags.push(tag); continue; }
       for (const value of translate(group, tagValueOf(tag, group)!)) tags.push(`${group}:${options.slug(value)}`);
     }
     next.tags = [...new Set(tags)];

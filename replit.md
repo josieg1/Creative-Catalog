@@ -62,7 +62,7 @@ Fix what it reports. Only add a `design-check-ignore` comment with a stated reas
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/creative-catalog-design-system run tokens` / `run icons` — regenerate tokens / the pixel icon set
 - Tests: `pnpm run test:catalog-pagination`, `test:catalog-images`, `test:catalog-descriptions`, `test:tag-merge`, `test:shelf-sort`
-- Data scripts (preview by default, `-- --apply` saves; development database first): `descriptions:trim`, `tags:merge`, `shelves:sort`, `thumbnails:backfill`
+- Data scripts (preview by default, `-- --apply` saves; development database first): `descriptions:trim`, `catalog:retag`, `tags:merge`, `shelves:sort`, `thumbnails:backfill`
 - Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack

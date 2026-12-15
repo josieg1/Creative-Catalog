@@ -36,7 +36,7 @@ Run from the Shell against the development database. Every script previews by de
     - The API, the "Also on" picker in the forms, shelf counts and the production sync script already handle it.
     - Production needs the same column before `sync:catalog-production` will run.
 2. **`pnpm run descriptions:trim`** cuts filler from descriptions: restated tags, generic praise, credits, link labels and "Opening selections" lists.
-3. **`pnpm run tags:merge`** merges near-duplicate tags, splits compound tags into shared ones, and folds or drops one-off tags (`--keep-one-offs` keeps them).
+3. **`pnpm run catalog:retag`** previews the shared vocabulary and the matching facet-column changes. It keeps detailed source/collection types and place/creator values; place/creator near-duplicates are review flags. Do not apply it until the preview has been reviewed. The older `pnpm run tags:merge` stays available for legacy normalization, but it must not collapse source-type or collection-type values.
 4. **`pnpm run shelves:sort`** puts Are.na channels on every topical shelf that fits (`--keep-general`, `--all`).
 
 ## To build
@@ -86,19 +86,19 @@ Run from the Shell against the development database. Every script previews by de
     Then spot-check shelves in the app, and publish to production through the guarded `sync:catalog-production`.
 7. **Keep imports in line.** Update `catalog-imports.md` so new entries use the new shelves and the vocabulary.
 
-## Decisions needed from Josie before building
+## Decisions recorded
 
-1. **New shelves:** approve, rename or drop the six proposed shelves.
-2. **Tools vs Creative Tools:** merge them into one shelf?
-3. **Compilations:** keep it as the shelf for mixed inspiration, merge it into Moodboards/Directories, or rename it?
-4. **General shelves as extras:** once an Are.na channel has a topical main shelf, should it also stay on Moodboards/Directories as an extra (`shelves:sort -- --keep-general`)?
-5. **Source type and collection type:** reduce them to a short shared set, or leave them?
-    - Note: an earlier attempt to collapse collection types was reverted at Josie's request, because it wasn't what she meant. Ask before touching them.
-6. **Tag count:** how many topic tags per entry? The proposal is 2–4.
+- Add Logos & Identity, Layout & Grids, Nature & Landscape, Bodies & Faces, Art Direction, Digital Assets, and 3D Assets as separate shelves.
+- Merge Creative Tools into Tools while preserving old shelf links.
+- Keep Compilations and Moodboards/Directories separate.
+- Keep the general shelf as an extra when an Are.na channel gets a topical main shelf.
+- Add every topic supported by the entry's title, address, or reliable description/content evidence; do not enforce a fixed topic count.
+- Keep source-type and collection-type values detailed. Do not merge or drop them.
+- Preserve place and creator values as written; flag near-duplicates for review.
 
 ## Constraints
 
 - **Preview first:** every data change previews by default and needs `--apply`. Run it on the development database before production.
 - **No filler descriptions:** no "Curated by", block counts, "Opening selections", restated tags or generic praise.
-- **No deletions:** never delete entries. Tags dropped by `tags:merge` must appear in its preview.
+- **No deletions:** never delete entries. Any tag removed or split must appear in the preview.
 - **Design rules:** the UI follows the design system's ASCII interaction rules. See `artifacts/creative-catalog-design-system/docs/AGENTS.md`, Interaction section.

@@ -24,6 +24,7 @@ import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/ca
 import { ShelfPicker } from '@/components/shelf-picker';
 import { CategoryIcon } from '@workspace/creative-catalog-design-system/components/ui/category-icon';
 import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
+import { getCatalogTagFilterHref } from '@/lib/catalog-pagination';
 import { isStaticSite } from '@/lib/static-site';
 
 type EditValues = {
@@ -405,7 +406,7 @@ export default function ItemPage() {
           </section>
           <section className="detail-section" aria-label="Tags" data-testid="detail-tags">
             <h2 className="t-title-m">Tags</h2>
-            <TagList tags={item.tags ?? []} testId="item-tags" />
+            <TagList tags={item.tags ?? []} testId="item-tags" getTagHref={getCatalogTagFilterHref} />
           </section>
         </div>
       </div>

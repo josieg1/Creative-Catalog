@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 
 export const tagGroups = ['topic', 'medium', 'format', 'era', 'place', 'creator', 'source', 'source-type', 'collection-type'] as const;
@@ -29,16 +30,39 @@ export function prettyTag(tag: string) {
 const testIdFor = (tag: string) => tag.replace(/[^a-z0-9]+/gi, '-');
 
 /** Read-only tags as assist chips: muted group name, then the value. */
-export function TagList({ tags, testId = 'tag', limit }: { tags: string[]; testId?: string; limit?: number }) {
+export function TagList({
+  tags,
+  testId = 'tag',
+  limit,
+  getTagHref,
+}: {
+  tags: string[];
+  testId?: string;
+  limit?: number;
+  getTagHref?: (tag: string) => string;
+}) {
   if (!tags?.length) return <span className="tag-empty" data-testid={`${testId}-empty`}>No tags yet</span>;
   const shown = limit ? tags.slice(0, limit) : tags;
   return (
     <div className="chip-row" data-testid={`${testId}-list`}>
       {shown.map((tag) => (
-        <span className="chip chip-assist" key={tag} title={prettyTag(tag)} data-testid={`${testId}-${testIdFor(tag)}`}>
-          <span className="chip-group">{tagGroupLabel(splitTag(tag).group)}</span>
-          <span>{tagValue(tag)}</span>
-        </span>
+        getTagHref ? (
+          <Link
+            className="chip chip-assist state"
+            href={getTagHref(tag)}
+            key={tag}
+            title={prettyTag(tag)}
+            data-testid={`${testId}-link-${testIdFor(tag)}`}
+          >
+            <span className="chip-group">{tagGroupLabel(splitTag(tag).group)}</span>
+            <span>{tagValue(tag)}</span>
+          </Link>
+        ) : (
+          <span className="chip chip-assist" key={tag} title={prettyTag(tag)} data-testid={`${testId}-${testIdFor(tag)}`}>
+            <span className="chip-group">{tagGroupLabel(splitTag(tag).group)}</span>
+            <span>{tagValue(tag)}</span>
+          </span>
+        )
       ))}
       {limit && tags.length > limit && <span className="chip chip-assist" aria-label={`${tags.length - limit} more tags`}>+{tags.length - limit}</span>}
     </div>

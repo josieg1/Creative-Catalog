@@ -187,6 +187,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .chip-input { padding: 0 8px 0 12px; color: var(--md-on-surface-variant); }
 .chip-input.selected { padding-left: 12px; padding-right: 8px; }
 .chip-assist { height: 24px; padding: 0 8px; gap: 4px; border-radius: var(--md-shape-xs); background: var(--md-surface-container-high); box-shadow: none; color: var(--md-on-surface-variant); font-size: 12px; line-height: 16px; letter-spacing: 0.5px; cursor: default; }
+.chip-assist[href] { cursor: pointer; }
 .chip-assist .chip-group { opacity: 0.7; }
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -614,13 +615,14 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 
 /* 1 · boxed controls: reverse video */
 @media (hover: hover) {
-  .nav-item:hover, .icon-btn:hover:not(:disabled), button.chip:hover:not(.chip-input), .segmented button[aria-pressed='false']:hover,
+  .nav-item:hover, .icon-btn:hover:not(:disabled), :is(button, a).chip:hover:not(.chip-input), .segmented button[aria-pressed='false']:hover,
   .tag-group-toggle:hover, .facet-editor > summary:hover, .capture-dialog > button[class*='absolute']:hover {
     background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); }
   .nav-item:hover .nav-count, .tag-group-toggle:hover .tag-group-meta, .facet-editor > summary:hover .facet-meta, button.chip:hover .chip-meta { color: inherit; opacity: 1; }
   button.chip.selected:hover { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 }
 .nav-item, .tag-group-toggle, .facet-editor > summary, .capture-dialog > button[class*='absolute'] { border-radius: 0; }
+.chip-assist[href]:active { transform: translate(1px, 1px); }
 
 /* 2 · text actions: brackets (reserved, so nothing shifts) */
 .crumb, .text-link { text-decoration: none; }

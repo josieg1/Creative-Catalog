@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  getCatalogTagFilterHref,
   getCatalogItemsQueryParams,
   getCatalogPageState,
   parseCatalogUrlState,
@@ -95,5 +96,20 @@ describe('catalog page navigation', () => {
     assert.equal(parsed.state.selectedGroupId, undefined);
     assert.deepEqual(getCatalogItemsQueryParams(parsed.state, 48), { shelfId: 'posters', limit: 49, offset: 0 });
     assert.equal(serializeCatalogUrlState(parsed.state), 'shelf=posters');
+  });
+
+  test('detail tag links load the catalog filtered to the linked tag', () => {
+    const href = getCatalogTagFilterHref('topic:graphic-design');
+    assert.equal(href, '/?tags=topic%3Agraphic-design');
+
+    const loaded = parseCatalogUrlState(new URL(href, 'https://catalog.example').search);
+    assert.equal(loaded.hasCatalogParams, true);
+    assert.deepEqual(loaded.state.selectedTags, ['topic:graphic-design']);
+    assert.deepEqual(getCatalogItemsQueryParams(loaded.state, 48), {
+      tags: ['topic:graphic-design'],
+      limit: 49,
+      offset: 0,
+    });
+    assert.equal(serializeCatalogUrlState(loaded.state), 'tags=topic%3Agraphic-design');
   });
 });

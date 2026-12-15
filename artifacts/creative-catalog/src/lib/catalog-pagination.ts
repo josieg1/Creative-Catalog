@@ -45,6 +45,17 @@ export function serializeCatalogUrlState(state: CatalogUrlState): string {
   return params.toString();
 }
 
+export function getCatalogTagFilterHref(tag: string): string {
+  const query = serializeCatalogUrlState({
+    search: '',
+    selectedShelfId: '',
+    legacyCategory: '',
+    selectedTags: [tag],
+    page: 0,
+  });
+  return `/?${query}`;
+}
+
 export function resolveLegacyCatalogShelf(
   state: CatalogUrlState,
   shelves: CatalogShelfOption[],

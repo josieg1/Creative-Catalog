@@ -35,6 +35,8 @@ const codeScopes = [
   { dir: ds, skip: [`${ds}/generated/`] },
 ];
 const cssFiles = [`${app}/app.css`, `${ds}/preview/catalog.css`];
+/** The site's stylesheet only aliases design-system tokens: no colour values at all, even in custom properties. */
+const aliasOnlyCss = new Set([`${app}/app.css`]);
 
 const colour = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b(?![-\w])|\b(?:rgba?|hsla?)\(/;
 const bannedClass = /^(?:[a-z0-9-]+:)*(rounded(?:-(?!none\b)[a-z0-9-]+)?|shadow(?:-(?!none\b)[a-z0-9-/[\].]+)?|transition(?:-[a-z]+)?|duration-\d+|ease-[a-z-]+|animate-(?!none\b)[a-z-]+)$/;
@@ -91,6 +93,9 @@ for (const file of cssFiles) {
       const name = property.trim();
       const value = rest.join(":");
       if (!name.startsWith("--") && colour.test(value)) report(file, at, `Hard-coded colour in "${name}": use a token`, line);
+      if (name.startsWith("--") && aliasOnlyCss.has(file) && colour.test(value.replace(/hsl\(var\(--[\w-]+\)\)/g, ""))) {
+        report(file, at, `"${name}" sets its own colour: alias a design-system token instead, e.g. hsl(var(--foreground))`, line);
+      }
       if (name === "font-family" && !/var\(--|inherit|monospace/.test(value)) report(file, at, "font-family must use a font variable (var(--font-…))", line);
     }
   });

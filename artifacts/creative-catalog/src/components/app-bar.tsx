@@ -87,9 +87,6 @@ export function AppBar({ search, onSearchChange, onOpenFilters, filtersOpen }: P
       <div className="app-bar-actions">
         {!isStaticSite && (
           <>
-            <Link href="/admin" className="btn btn-text" data-testid="link-owner-review">
-              Owner
-            </Link>
             <button type="button" className="btn app-bar-add" onClick={() => setCaptureOpen(true)} data-testid="button-add-to-shelves" aria-label="Add to the catalog">
               <PixelIcon name="plus" /><span className="app-bar-add-label">Add</span>
             </button>

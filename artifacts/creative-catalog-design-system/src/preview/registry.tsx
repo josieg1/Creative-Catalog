@@ -11,6 +11,8 @@ function lazyPage(load: () => Promise<ComponentType>) {
   return lazy(async () => ({ default: await load() }));
 }
 
+const PixelIconLibraryDemo = lazyPage(() => import('./demos/pixel-icon-library').then(({ PixelIconLibraryDemo }) => PixelIconLibraryDemo));
+const CategoryIconsDemo = lazyPage(() => import('./demos/category-icons').then(({ CategoryIconsDemo }) => CategoryIconsDemo));
 const ButtonDemo = lazyPage(() => import('./demos/button').then(({ ButtonDemo }) => ButtonDemo));
 const TextFieldDemo = lazyPage(() => import('./demos/text-field').then(({ TextFieldDemo }) => TextFieldDemo));
 const TagsDemo = lazyPage(() => import('./demos/tags').then(({ TagsDemo }) => TagsDemo));
@@ -85,6 +87,16 @@ export const NAV_GROUPS: NavGroup[] = [
       name: 'Pixel icons',
       description: 'Streamline Pixel icons (CC BY 4.0), unmodified, with responsive CSS sizing.',
       Page: PixelIconDemo,
+    }, {
+      id: 'pixel-icon-library',
+      name: 'Pixel icon library',
+      description: 'All 662 Streamline Pixel icons, searchable, with how to import each one.',
+      Page: PixelIconLibraryDemo,
+    }, {
+      id: 'category-icons',
+      name: 'Category icons',
+      description: 'The pixel icon paired with every shelf and shelf group.',
+      Page: CategoryIconsDemo,
     }],
   },
   {

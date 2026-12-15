@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
+import { CategoryIcon } from '@workspace/creative-catalog-design-system/components/ui/category-icon';
 import {
   getGetCatalogItemsQueryKey,
   useGetCatalogCategories,
@@ -46,7 +47,7 @@ function ListingMeta({ item }: { item: CatalogItem }) {
   const era = item.periods?.[0]
     ?? (item.dateStart != null && item.dateEnd != null && item.dateStart !== item.dateEnd ? `${item.dateStart}–${item.dateEnd}` : item.dateStart ?? item.dateEnd ?? null);
   const rest = [era, sourceHost(item.sourceUrl)].filter(Boolean).join(' · ');
-  return <><span className="meta-pill">{item.category}</span><span className="meta-rest">{rest}</span></>;
+  return <><span className="meta-pill"><CategoryIcon shelf={item.category} className="pixel-icon--sm" />{item.category}</span><span className="meta-rest">{rest}</span></>;
 }
 
 function readViewMode(): ViewMode {
@@ -278,7 +279,7 @@ export default function CatalogPage() {
             {!hasGroups && categories.map((category) => (
               <button type="button" key={category.id ?? category.name} className={`nav-item state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
                 onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
-                <span>{category.name}</span><span className="nav-count">{category.count}</span>
+                <span><CategoryIcon shelf={category.name} groupId={category.groupId} />{category.name}</span><span className="nav-count">{category.count}</span>
               </button>
             ))}
             {groups.map((group) => {
@@ -288,7 +289,7 @@ export default function CatalogPage() {
                 <div className="nav-group" key={group.id}>
                   <div className="nav-group-row">
                     <button type="button" className={`nav-item state${groupSelected ? ' active' : ''}${activeGroupId === group.id && !groupSelected ? ' contains-active' : ''}`} aria-current={groupSelected ? 'true' : undefined} onClick={() => chooseGroup(group.id)} data-testid={`filter-group-${group.id}`}>
-                      <span>{group.name}</span><span className="nav-count">{group.count}</span>
+                      <span><CategoryIcon groupId={group.id} />{group.name}</span><span className="nav-count">{group.count}</span>
                     </button>
                     <button type="button" className="icon-btn state nav-expand" aria-expanded={expanded} aria-controls={`group-${group.id}`} aria-label={`${expanded ? 'Hide' : 'Show'} shelves in ${group.name}`} onClick={() => toggleGroup(group.id)} data-testid={`toggle-group-${group.id}`}>
                       <PixelIcon name="chevronDown" />
@@ -299,7 +300,7 @@ export default function CatalogPage() {
                       {group.shelves.map((category) => (
                         <button type="button" key={category.id} className={`nav-item nav-subitem state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
                           onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
-                          <span>{category.name}</span><span className="nav-count">{category.count}</span>
+                          <span><CategoryIcon shelf={category.name} groupId={category.groupId} />{category.name}</span><span className="nav-count">{category.count}</span>
                         </button>
                       ))}
                     </div>
@@ -320,15 +321,25 @@ export default function CatalogPage() {
           <p className="pane-credit">
             Icons by <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noreferrer">Streamline</a>,{' '}
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+            {' · '}<a href={`${import.meta.env.BASE_URL}design-system/`} data-testid="link-design-system">Design system</a>
           </p>
         </aside>
 
         <main className="browse-main">
           <div className="results-header">
-            <div>
-              <h1 className="results-title t-headline-s">{selectedShelfName || selectedGroup?.name || 'All items'}</h1>
+            <div className="results-heading">
+              {selectedShelf?.groupId && hasGroups && (
+                <nav className="results-crumb" aria-label="Breadcrumb">
+                  <button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)} data-testid="button-crumb-group">
+                    <CategoryIcon groupId={selectedShelf.groupId} className="pixel-icon--sm" />{selectedShelf.groupName}
+                  </button>
+                </nav>
+              )}
+              <h1 className="results-title t-headline-s">
+                {(selectedShelfName || selectedGroup) && <CategoryIcon shelf={selectedShelfName || null} groupId={selectedShelf?.groupId ?? selectedGroup?.id} className="results-title-icon" />}
+                {selectedShelfName || selectedGroup?.name || 'All items'}
+              </h1>
               <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">
-                {selectedShelf?.groupId && hasGroups && <><button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)}>{selectedShelf.groupName}</button> · </>}
                 {resultMeta}
               </p>
             </div>

@@ -22,6 +22,7 @@ import { TagList, TagPicker } from '@/components/catalog-tags';
 import { ItemThumbnail, isGifUrl, sourceHost } from '@/components/catalog-media';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import { ShelfPicker } from '@/components/shelf-picker';
+import { CategoryIcon } from '@workspace/creative-catalog-design-system/components/ui/category-icon';
 import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
 import { isStaticSite } from '@/lib/static-site';
 
@@ -194,7 +195,7 @@ export default function ItemPage() {
         const status = mutationError && typeof mutationError === 'object' ? (mutationError as { status?: number }).status : undefined;
         if (status === 401 || status === 403) {
           setEditing(false);
-          setError('Owner sign-in is required to edit this entry. Sign in again to continue.');
+          setError('Your owner session has ended. Reload this page before trying again.');
           void queryClient.invalidateQueries({ queryKey: getGetOwnerSessionQueryKey() });
           return;
         }
@@ -237,7 +238,7 @@ export default function ItemPage() {
         const status = mutationError && typeof mutationError === 'object' ? (mutationError as { status?: number }).status : undefined;
         if (status === 401 || status === 403) {
           setEditing(false);
-          setError('Owner sign-in is required to remove this entry. Sign in again to continue.');
+          setError('Your owner session has ended. Reload this page before trying again.');
           void queryClient.invalidateQueries({ queryKey: getGetOwnerSessionQueryKey() });
           return;
         }
@@ -287,11 +288,11 @@ export default function ItemPage() {
         </div>
         <div>
           <p className="detail-overline t-label-l">
-            <Link href={shelfHref(item.category)} className="detail-shelf" data-testid="link-item-shelf">{item.category}</Link>
+            <Link href={shelfHref(item.category)} className="detail-shelf" data-testid="link-item-shelf"><CategoryIcon shelf={item.category} className="pixel-icon--sm" />{item.category}</Link>
             {(item.extraCategories ?? []).length > 0 && <>
               <span className="detail-also-on"> · also on </span>
               {(item.extraCategories ?? []).map((name, index) => (
-                <span key={name}>{index > 0 && ', '}<Link href={shelfHref(name)} className="detail-shelf" data-testid="link-item-extra-shelf">{name}</Link></span>
+                <span key={name}>{index > 0 && ', '}<Link href={shelfHref(name)} className="detail-shelf" data-testid="link-item-extra-shelf"><CategoryIcon shelf={name} className="pixel-icon--sm" />{name}</Link></span>
               ))}
             </>}
           </p>
@@ -304,11 +305,6 @@ export default function ItemPage() {
               <button className="btn btn-danger" onClick={removeItem} disabled={deleteMutation.isPending} data-testid="button-delete-item"><PixelIcon name="bin" />{deleteMutation.isPending ? 'Removing…' : 'Remove'}</button>
             </>}
           </div>
-          {!isStaticSite && !isOwner && !sessionQuery.isFetching && !sessionQuery.isError && (
-            <p className="field-hint" data-testid="text-owner-edit-gate">
-              <Link href="/admin" className="text-link" data-testid="link-owner-sign-in">Owner sign-in</Link> is required to edit or remove catalog entries.
-            </p>
-          )}
           {!isStaticSite && sessionQuery.isFetching && (
             <p className="field-hint" role="status" aria-live="polite" data-testid="status-owner-controls-loading">Checking owner access before showing edit controls…</p>
           )}
@@ -316,7 +312,6 @@ export default function ItemPage() {
             <div className="inline-error" role="alert" data-testid="status-owner-controls-error">
               Owner access could not be checked. Edit and remove controls are hidden.
               <button type="button" onClick={() => sessionQuery.refetch()} data-testid="button-retry-owner-controls">Retry</button>
-              <Link href="/admin" className="text-link" data-testid="link-owner-sign-in-error">Owner sign-in</Link>
             </div>
           )}
           {error && !editing && <p className="form-error" role="alert">{error}</p>}

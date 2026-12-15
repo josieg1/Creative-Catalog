@@ -8,7 +8,7 @@ import CatalogPage from '@/pages/catalog';
 import ItemPage from '@/pages/item';
 import ContributePage from '@/pages/contribute';
 import AdminPage from '@/pages/admin';
-import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import { AppBar } from '@/components/app-bar';
 import { isStaticSite } from '@/lib/static-site';
 
@@ -28,6 +28,12 @@ function Router() {
         {!isStaticSite && <Route path="/admin" component={AdminPage} />}
         <Route component={NotFound} />
       </Switch>
+      {!isStaticSite && location !== '/admin' && (
+        <footer className="site-footnote" data-testid="footer-owner-access">
+          <span>* </span>
+          <Link href="/admin" className="text-link" data-testid="link-owner-footnote">Owner sign-in</Link>
+        </footer>
+      )}
     </RoutedErrorBoundary>
   );
 }

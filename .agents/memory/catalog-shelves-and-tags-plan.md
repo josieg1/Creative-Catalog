@@ -50,6 +50,7 @@ The development schema and approved data steps were applied from the Shell after
 - Review preserved unmapped tag values and creator/place near-duplicates before making any further vocabulary changes.
 - Review descriptions left flagged rather than clearing or changing them automatically.
 - Keep future imports aligned with the approved shelf and tag vocabulary.
+- Pair any new shelf with a pixel icon in `shelfIcons` (`artifacts/creative-catalog-design-system/src/components/ui/category-icon.tsx`); browse the library at `/design-system/#page=pixel-icon-library`.
 
 ## Decisions recorded
 

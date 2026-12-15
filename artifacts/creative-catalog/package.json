@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "vite build --config vite.config.ts",
+    "build": "vite build --config vite.config.ts && pnpm run build:design-system",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "build:pages": "PORT=${PORT:-5173} BASE_PATH=${BASE_PATH:-/Creative-Catalog/} VITE_STATIC_SITE=true NODE_ENV=production vite build --config vite.config.ts && cp dist/public/index.html dist/public/404.html && touch dist/public/.nojekyll"
+    "build:pages": "PORT=${PORT:-5173} BASE_PATH=${BASE_PATH:-/Creative-Catalog/} VITE_STATIC_SITE=true NODE_ENV=production vite build --config vite.config.ts && cp dist/public/index.html dist/public/404.html && touch dist/public/.nojekyll",
+    "build:design-system": "cd ../creative-catalog-design-system && PORT=${PORT:-5174} BASE_PATH=/design-system/ pnpm exec vite build --config vite.config.ts --outDir ../creative-catalog/dist/public/design-system --emptyOutDir"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",

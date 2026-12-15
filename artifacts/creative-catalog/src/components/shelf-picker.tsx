@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CatalogCategory } from '@workspace/api-client-react';
+import { CategoryIcon } from '@workspace/creative-catalog-design-system/components/ui/category-icon';
 
 type Props = {
   /** The entry's main shelf; it can't also be an extra shelf. */
@@ -46,13 +47,13 @@ export function ShelfPicker({ mainShelf, value, onChange, shelves, idPrefix }: P
         <div className="shelf-picker-options" id={`${idPrefix}-also-on-options`}>
           {[...groups.values()].map((group) => (
             <div className="shelf-picker-group" key={group.name} role="group" aria-label={group.name}>
-              <span className="shelf-picker-group-name">{group.name}</span>
+              <span className="shelf-picker-group-name"><CategoryIcon groupId={group.shelves[0]?.groupId} className="pixel-icon--sm" />{group.name}</span>
               <div className="chip-row">
                 {group.shelves.map((shelf) => {
                   const on = selected.some((name) => same(name, shelf.name));
                   return (
                     <button type="button" key={shelf.id} className={`chip${on ? ' selected' : ''}`} aria-pressed={on} onClick={() => toggle(shelf.name)} data-testid={`${idPrefix}-also-on-option`}>
-                      {shelf.name}
+                      <CategoryIcon shelf={shelf.name} groupId={shelf.groupId} className="pixel-icon--sm" />{shelf.name}
                     </button>
                   );
                 })}

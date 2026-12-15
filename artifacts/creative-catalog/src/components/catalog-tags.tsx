@@ -122,7 +122,6 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
           ))}
         </div>
       )}
-      {isFilter && <p className="tag-logic" data-testid={`${idPrefix}-filter-logic`}>Results match every tag you select.</p>}
       {tagGroups.map((group) => {
         const groupTags = filtered
           .filter(({ tag }) => splitTag(tag).group === group)

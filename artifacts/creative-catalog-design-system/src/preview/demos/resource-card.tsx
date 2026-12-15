@@ -38,7 +38,7 @@ export function ResourceCardDemo() {
     <div className="cc-demo-stack">
       <section className="cc-demo-panel">
         <p className="cc-eyebrow">Grid view · square tiles (default browse)</p>
-        <p className="cc-field-hint">Images lead with no text overlaid. Reserve a fixed 2-line title slot (40px = 2 × 20px line-height, 2-line clamp) so every shelf pill and mono metadata line sits on one straight horizontal baseline across the row, whether a title is one line or two. Cap desktop grids at 4 columns (1200px+) and 3 columns on medium widths (840–1199px).</p>
+        <p className="cc-field-hint">Images lead with no text overlaid. Reserve a fixed 2-line title slot (40px = 2 × 20px line-height, 2-line clamp) so every shelf pill and mono metadata line sits on one straight horizontal baseline across the row, whether a title is one line or two. Use 3 columns on desktop (840px+) and 2 columns on phones.</p>
         <div className="cc-feed" style={{ ['--feed-min' as string]: '200px' }}>
           {examples.map((item) => <ResourceCard key={item.title} item={item} variant="tile" />)}
         </div>
@@ -54,7 +54,7 @@ export function ResourceCardDemo() {
       <Guidelines items={[
         { kind: 'do', text: 'Let the image lead with titles and shelf pills below it, never overlaid on the artwork.' },
         { kind: 'do', text: 'Give every Grid tile a fixed 2-line title slot (min-height: 40px, 2-line clamp) so shelf pills align horizontally across every card in a row.' },
-        { kind: 'do', text: 'Cap Grid mode to 4 columns on desktop (1200px+) and 3 columns on medium widths (840–1199px) with 24px gutters for breathing room.' },
+        { kind: 'do', text: 'Use 3 columns on desktop (840px+) and 2 columns on phones with 24px gutters so every listing has room to breathe.' },
         { kind: 'do', text: 'Pair every shelf pill with its CategoryIcon and keep era + host in Red Hat Mono.' },
         { kind: 'do', text: 'Use a dithered fallback with the shelf’s CategoryIcon when a source image is missing.' },
         { kind: 'dont', text: 'Split browse into separate Images and Grid modes — use Grid (square tiles) and List only.' },

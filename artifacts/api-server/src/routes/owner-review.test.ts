@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import type { Server } from "node:http";
+import { eq } from "drizzle-orm";
+import {
+  createOwnerSession,
+  ownerSessionCookie,
+  ownerSessionMaxAgeMs,
+} from "../lib/owner-auth";
 
 const canRunDatabaseTests = Boolean(process.env.DATABASE_URL);
 
@@ -229,5 +235,120 @@ describe("owner-reviewed catalog contributions", { skip: !canRunDatabaseTests },
     assert.equal(logout.status, 200);
     ownerCookie = "";
     assert.deepEqual(await (await request("/admin/session")).json(), { authenticated: false });
+  });
+
+  test("rejects expired and tampered owner cookies across all protected routes without modifying the database", async () => {
+    const [pendingSubmission] = await db
+      .insert(catalogSubmissionsTable)
+      .values({
+        title: `${marker}-cookie-pending`,
+        sourceUrl: `https://owner-review.example.test/${marker}-cookie-pending`,
+        category: "Compilations",
+        contributor: "Cookie guard contributor",
+        description: "Pending submission that must stay pending.",
+      })
+      .returning();
+    submissionIds.push(pendingSubmission.id);
+
+    const originalTitle = `${marker}-cookie-item`;
+    const originalDescription = "Published item that must stay unchanged.";
+    const [publishedItem] = await db
+      .insert(catalogItemsTable)
+      .values({
+        title: originalTitle,
+        sourceUrl: `https://owner-review.example.test/${marker}-cookie-item`,
+        category: "Compilations",
+        contributor: "Cookie guard owner",
+        description: originalDescription,
+      })
+      .returning();
+    itemIds.push(publishedItem.id);
+
+    const beforeCount = (await (await request("/catalog/summary")).json() as { totalItems: number }).totalItems;
+
+    const expiredToken = createOwnerSession(Date.now() - ownerSessionMaxAgeMs - 60_000);
+    const validToken = createOwnerSession();
+    const [payload, signature] = validToken.split(".");
+    const tamperedSignature = `${signature[0] === "A" ? "B" : "A"}${signature.slice(1)}`;
+    const tamperedToken = `${payload}.${tamperedSignature}`;
+
+    const invalidCookies = [
+      { label: "expired", cookie: `${ownerSessionCookie}=${expiredToken}` },
+      { label: "tampered", cookie: `${ownerSessionCookie}=${tamperedToken}` },
+    ];
+
+    for (const { label, cookie } of invalidCookies) {
+      const requestWithCookie = (path: string, options: RequestInit = {}) => {
+        const headers = new Headers(options.headers);
+        if (options.method && options.method !== "GET") headers.set("Origin", baseUrl);
+        headers.set("Cookie", cookie);
+        return fetch(`${baseUrl}/api${path}`, { ...options, headers });
+      };
+
+      const sessionRes = await requestWithCookie("/admin/session");
+      assert.equal(sessionRes.status, 200, `${label}: session check status`);
+      assert.deepEqual(await sessionRes.json(), { authenticated: false }, `${label}: session must be unauthenticated`);
+
+      const inboxRes = await requestWithCookie("/admin/submissions");
+      assert.equal(inboxRes.status, 401, `${label}: GET /admin/submissions`);
+
+      const approveRes = await requestWithCookie(`/admin/submissions/${pendingSubmission.id}/approve`, {
+        method: "POST",
+      });
+      assert.equal(approveRes.status, 401, `${label}: POST /admin/submissions/:id/approve`);
+
+      const declineRes = await requestWithCookie(`/admin/submissions/${pendingSubmission.id}/decline`, {
+        method: "POST",
+      });
+      assert.equal(declineRes.status, 401, `${label}: POST /admin/submissions/:id/decline`);
+
+      const createRes = await requestWithCookie("/catalog/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: `${marker}-${label}-unauthorized-create`,
+          sourceUrl: `https://owner-review.example.test/${marker}-${label}-create`,
+          category: "Compilations",
+        }),
+      });
+      assert.equal(createRes.status, 401, `${label}: POST /catalog/items`);
+
+      const editRes = await requestWithCookie(`/catalog/items/${publishedItem.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: `${marker}-${label}-unauthorized-edit`,
+          description: "Must not be saved.",
+        }),
+      });
+      assert.equal(editRes.status, 401, `${label}: PATCH /catalog/items/:id`);
+
+      const deleteRes = await requestWithCookie(`/catalog/items/${publishedItem.id}`, {
+        method: "DELETE",
+      });
+      assert.equal(deleteRes.status, 401, `${label}: DELETE /catalog/items/:id`);
+    }
+
+    const [submissionAfter] = await db
+      .select()
+      .from(catalogSubmissionsTable)
+      .where(eq(catalogSubmissionsTable.id, pendingSubmission.id))
+      .limit(1);
+    assert.ok(submissionAfter);
+    assert.equal(submissionAfter.status, "pending");
+    assert.equal(submissionAfter.reviewedAt, null);
+    assert.equal(submissionAfter.approvedCatalogItemId, null);
+
+    const [itemAfter] = await db
+      .select()
+      .from(catalogItemsTable)
+      .where(eq(catalogItemsTable.id, publishedItem.id))
+      .limit(1);
+    assert.ok(itemAfter);
+    assert.equal(itemAfter.title, originalTitle);
+    assert.equal(itemAfter.description, originalDescription);
+
+    const afterCount = (await (await request("/catalog/summary")).json() as { totalItems: number }).totalItems;
+    assert.equal(afterCount, beforeCount);
   });
 });

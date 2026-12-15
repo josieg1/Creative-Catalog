@@ -70,7 +70,7 @@ function ListingMeta({ item }: { item: CatalogItem }) {
   const era = item.periods?.[0]
     ?? (item.dateStart != null && item.dateEnd != null && item.dateStart !== item.dateEnd ? `${item.dateStart}–${item.dateEnd}` : item.dateStart ?? item.dateEnd ?? null);
   const rest = [era, sourceHost(item.sourceUrl)].filter(Boolean).join(' · ');
-  return <><span className="meta-pill"><CategoryIcon shelf={item.category} className="pixel-icon--sm" />{item.category}</span><span className="meta-rest">{rest}</span></>;
+  return <><span className="meta-pill"><CategoryIcon shelf={item.category} className="pixel-icon--sm" /><span className="meta-pill-label">{item.category}</span></span><span className="meta-rest">{rest}</span></>;
 }
 
 function readViewMode(): ViewMode {

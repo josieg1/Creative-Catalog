@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
+import { GroupBox, Sheet, SheetActions, SheetRow } from '@workspace/creative-catalog-design-system/components/ui/sheet';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetCatalogCategoriesQueryKey,
@@ -264,12 +265,12 @@ export default function ItemPage() {
     </div>
   );
 
-  if (!Number.isFinite(id) || id < 1) return <main className="page">{backLink('link-back-catalog-invalid')}<div className="state-panel error"><h2 className="t-title-l">This entry has an invalid address.</h2></div></main>;
+  if (!Number.isFinite(id) || id < 1) return <main className="page cc-page">{backLink('link-back-catalog-invalid')}<div className="state-panel error"><h2 className="t-title-l">This entry has an invalid address.</h2></div></main>;
   if (itemQuery.isLoading) return (
-    <main className="page" aria-busy="true">
+    <main className="page cc-page" aria-busy="true">
       {backLink('link-back-catalog-loading')}
       <div className="detail-grid">
-        <div className="skeleton" style={{ aspectRatio: '4 / 3', borderRadius: 16 }} />
+        <div className="skeleton" style={{ aspectRatio: '4 / 3' }} />
         <div>
           <div className="skeleton" style={{ height: 16, width: '30%' }} />
           <div className="skeleton" style={{ height: 40, width: '80%', marginTop: 16 }} />
@@ -279,7 +280,7 @@ export default function ItemPage() {
     </main>
   );
   if (itemQuery.isError || !item) return (
-    <main className="page">
+    <main className="page cc-page">
       {backLink('link-back-catalog-error')}
       <div className="state-panel">
         <PixelIcon name="searchRemove" className="state-icon pixel-icon--lg" />
@@ -291,26 +292,28 @@ export default function ItemPage() {
   );
 
   return (
-    <main className="page">
+    <main className="page cc-page">
       {backLink('link-back-catalog')}
       <div className="detail-grid">
         <div className="detail-media">
           <ItemThumbnail item={item} alt={`Thumbnail for ${item.title}`} />
         </div>
-        <div>
-          <p className="detail-overline t-label-l">
-            <Link href={shelfHref(item.category)} className="detail-shelf" data-testid="link-item-shelf"><CategoryIcon shelf={item.category} className="pixel-icon--sm" />{item.category}</Link>
-            {(item.extraCategories ?? []).length > 0 && <>
-              <span className="detail-also-on"> · also on </span>
-              {(item.extraCategories ?? []).map((name, index) => (
-                <span key={name}>{index > 0 && ', '}<Link href={shelfHref(name)} className="detail-shelf" data-testid="link-item-extra-shelf"><CategoryIcon shelf={name} className="pixel-icon--sm" />{name}</Link></span>
-              ))}
-            </>}
-          </p>
-          <h1 className="detail-title" data-testid="text-item-title">{item.title}</h1>
-          {item.description && <p className="detail-description t-body-l">{item.description}</p>}
+        <div className="cc-stack" data-space="inset">
+          <div className="cc-stack" data-space="related">
+            <p className="detail-overline t-label-l">
+              <Link href={shelfHref(item.category)} className="detail-shelf" data-testid="link-item-shelf"><CategoryIcon shelf={item.category} className="pixel-icon--sm" />{item.category}</Link>
+              {(item.extraCategories ?? []).length > 0 && <>
+                <span className="detail-also-on"> · also on </span>
+                {(item.extraCategories ?? []).map((name, index) => (
+                  <span key={name}>{index > 0 && ', '}<Link href={shelfHref(name)} className="detail-shelf" data-testid="link-item-extra-shelf"><CategoryIcon shelf={name} className="pixel-icon--sm" />{name}</Link></span>
+                ))}
+              </>}
+            </p>
+            <h1 className="detail-title" data-testid="text-item-title">{item.title}</h1>
+            {item.description && <p className="detail-description t-body-l cc-measure">{item.description}</p>}
+          </div>
           <div className="detail-actions">
-            <a href={item.sourceUrl} className="btn" target="_blank" rel="noreferrer" data-testid="link-visit-archive"><PixelIcon name="arrowUpRight" /> Visit archive</a>
+            <a href={item.sourceUrl} className="btn cc-button--framed" target="_blank" rel="noreferrer" data-testid="link-visit-archive"><PixelIcon name="arrowUpRight" /> Visit archive</a>
             <button type="button" className="btn btn-outlined" onClick={() => { void copyArchiveUrl(item.sourceUrl); }} aria-label="Copy archive URL" aria-describedby={copyStatus ? 'status-copy-archive-link' : undefined} data-testid="button-copy-archive-link"><PixelIcon name="link" /> Copy archive link</button>
             {!isStaticSite && isOwner && <>
               <button className="btn btn-outlined" onClick={() => { setEditing((value) => !value); setError(''); }} aria-expanded={editing} data-testid="button-edit-item">{editing ? <PixelIcon name="close" /> : <PixelIcon name="edit" />}{editing ? 'Close editor' : 'Edit'}</button>
@@ -330,96 +333,111 @@ export default function ItemPage() {
           {error && !editing && <p className="form-error" role="alert">{error}</p>}
 
           {editing && isOwner && !isStaticSite && (
-            <form className="form-surface" onSubmit={saveChanges} data-testid="form-edit-item">
+            <form className="form-surface" onSubmit={saveChanges} data-density="-1" data-testid="form-edit-item">
               <h2 className="t-title-l">Edit entry</h2>
-              <div className="form-field"><label htmlFor="edit-title">Title</label><input id="edit-title" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} maxLength={180} required data-testid="input-edit-title" /></div>
-              <div className="form-field"><label htmlFor="edit-url">Archive link</label><input id="edit-url" type="url" value={values.sourceUrl} onChange={(e) => setValues({ ...values, sourceUrl: e.target.value })} required data-testid="input-edit-url" /></div>
-              <div className="form-field"><label htmlFor="edit-category">Category</label><input id="edit-category" value={values.category} onChange={(e) => setValues({ ...values, category: e.target.value })} maxLength={80} required data-testid="input-edit-category" /></div>
-              <ShelfPicker mainShelf={values.category} value={extraShelves} onChange={setExtraShelves} shelves={categoriesQuery.data ?? []} idPrefix="edit" />
-              <div className="form-field">
-                <span className="field-label">Tags</span>
-                <div className="tag-field"><TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="edit" /></div>
-                {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-edit-tag-suggestions">Existing tag suggestions are unavailable; you can still add your own.</span>}
-              </div>
-              <CatalogFacetEditor
-                value={facets}
-                onChange={setFacets}
-                idPrefix="edit"
-                onRefreshMetadata={refreshMetadata}
-                refreshingMetadata={inspectMutation.isPending}
-              />
-              {metadataError && <p className="form-error" role="alert" data-testid="status-refresh-metadata-error">{metadataError}</p>}
-              {metadataPreview && (
-                <section className="metadata-review" aria-label="Review refreshed page metadata" data-testid="panel-refresh-metadata">
-                  <h3 className="t-title-s">Review page metadata</h3>
-                  <span className="field-hint">Existing details are included. Edit the lists, then apply them to the form. Nothing is saved until you choose Save.</span>
-                  {metadataPreview.foundImage && (
-                    <div className="found-image">
-                      <div className="found-image-thumb"><img src={metadataPreview.foundImage} alt="" /></div>
-                      <div>
-                        <p className="t-title-s" style={{ margin: 0 }}>{isGifUrl(metadataPreview.foundImage) ? 'GIF thumbnail found' : 'Thumbnail found'}</p>
-                        <p className="field-hint" style={{ margin: '2px 0 8px', overflowWrap: 'anywhere' }}>{metadataPreview.foundImage}</p>
-                        <button type="button" className="btn btn-tonal" onClick={() => { setValues({ ...values, imageUrl: metadataPreview.foundImage ?? values.imageUrl }); setMetadataPreview({ ...metadataPreview, foundImage: null }); }} data-testid="button-use-found-image">Use this thumbnail</button>
+              <Sheet label="Edit entry">
+                <SheetRow label="Title" htmlFor="edit-title">
+                  <input id="edit-title" className="cc-input" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} maxLength={180} required data-testid="input-edit-title" />
+                </SheetRow>
+                <SheetRow label="Archive link" htmlFor="edit-url">
+                  <input id="edit-url" className="cc-input" type="url" value={values.sourceUrl} onChange={(e) => setValues({ ...values, sourceUrl: e.target.value })} required data-testid="input-edit-url" />
+                </SheetRow>
+                <SheetRow label="Category" htmlFor="edit-category">
+                  <input id="edit-category" className="cc-input" value={values.category} onChange={(e) => setValues({ ...values, category: e.target.value })} maxLength={80} required data-testid="input-edit-category" />
+                </SheetRow>
+                <SheetRow label="Thumbnail URL" htmlFor="edit-image">
+                  <input id="edit-image" className="cc-input" type="url" value={values.imageUrl} onChange={(e) => setValues({ ...values, imageUrl: e.target.value })} data-testid="input-edit-image" />
+                </SheetRow>
+                <SheetRow label="Description" htmlFor="edit-description">
+                  <textarea id="edit-description" className="cc-textarea" value={values.description} onChange={(e) => setValues({ ...values, description: e.target.value })} maxLength={1000} data-testid="input-edit-description" />
+                </SheetRow>
+                <SheetRow label="Contributor" htmlFor="edit-contributor">
+                  <input id="edit-contributor" className="cc-input" value={values.contributor} onChange={(e) => setValues({ ...values, contributor: e.target.value })} maxLength={100} data-testid="input-edit-contributor" />
+                </SheetRow>
+                <div style={{ gridColumn: '1 / -1' }} className="cc-stack" data-space="group">
+                  <ShelfPicker mainShelf={values.category} value={extraShelves} onChange={setExtraShelves} shelves={categoriesQuery.data ?? []} idPrefix="edit" />
+                  <GroupBox legend="Tags" dotted>
+                    <div className="tag-field"><TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="edit" /></div>
+                    {tagsQuery.isError && <span className="field-hint" role="status" data-testid="status-edit-tag-suggestions">Existing tag suggestions are unavailable; you can still add your own.</span>}
+                  </GroupBox>
+                  <CatalogFacetEditor
+                    value={facets}
+                    onChange={setFacets}
+                    idPrefix="edit"
+                    onRefreshMetadata={refreshMetadata}
+                    refreshingMetadata={inspectMutation.isPending}
+                  />
+                  {metadataError && <p className="form-error" role="alert" data-testid="status-refresh-metadata-error">{metadataError}</p>}
+                  {metadataPreview && (
+                    <section className="metadata-review" aria-label="Review refreshed page metadata" data-testid="panel-refresh-metadata">
+                      <h3 className="t-title-s">Review page metadata</h3>
+                      <span className="field-hint">Existing details are included. Edit the lists, then apply them to the form. Nothing is saved until you choose Save.</span>
+                      {metadataPreview.foundImage && (
+                        <div className="found-image">
+                          <div className="found-image-thumb"><img src={metadataPreview.foundImage} alt="" /></div>
+                          <div>
+                            <p className="t-title-s" style={{ margin: 0 }}>{isGifUrl(metadataPreview.foundImage) ? 'GIF thumbnail found' : 'Thumbnail found'}</p>
+                            <p className="field-hint" style={{ margin: '2px 0 8px', overflowWrap: 'anywhere' }}>{metadataPreview.foundImage}</p>
+                            <button type="button" className="btn btn-tonal" onClick={() => { setValues({ ...values, imageUrl: metadataPreview.foundImage ?? values.imageUrl }); setMetadataPreview({ ...metadataPreview, foundImage: null }); }} data-testid="button-use-found-image">Use this thumbnail</button>
+                          </div>
+                        </div>
+                      )}
+                      <dl className="metadata-found">
+                        <div><dt>Creators found on page</dt><dd>{metadataPreview.foundCreators.join(', ') || 'None found'}</dd></div>
+                        <div><dt>Places found on page</dt><dd>{metadataPreview.foundPlaces.join(', ') || 'None found'}</dd></div>
+                      </dl>
+                      <div className="form-field">
+                        <label htmlFor="refresh-creators">Creators</label>
+                        <input id="refresh-creators" value={metadataPreview.creators} onChange={(event) => setMetadataPreview({ ...metadataPreview, creators: event.target.value })} maxLength={1200} data-testid="input-refresh-creators" />
                       </div>
-                    </div>
+                      <div className="form-field">
+                        <label htmlFor="refresh-places">Places</label>
+                        <input id="refresh-places" value={metadataPreview.places} onChange={(event) => setMetadataPreview({ ...metadataPreview, places: event.target.value })} maxLength={960} data-testid="input-refresh-places" />
+                      </div>
+                      <div className="form-actions">
+                        <button className="btn btn-text" type="button" onClick={() => setMetadataPreview(null)} data-testid="button-discard-refreshed-metadata">Discard</button>
+                        <button
+                          className="btn btn-tonal"
+                          type="button"
+                          onClick={() => {
+                            setFacets({
+                              ...facets,
+                              creators: parseMetadataInput(metadataPreview.creators, 100),
+                              places: parseMetadataInput(metadataPreview.places, 80),
+                            });
+                            setMetadataPreview(null);
+                            setMetadataError('');
+                          }}
+                          data-testid="button-apply-refreshed-metadata"
+                        >
+                          Apply to form
+                        </button>
+                      </div>
+                    </section>
                   )}
-                  <dl className="metadata-found">
-                    <div><dt>Creators found on page</dt><dd>{metadataPreview.foundCreators.join(', ') || 'None found'}</dd></div>
-                    <div><dt>Places found on page</dt><dd>{metadataPreview.foundPlaces.join(', ') || 'None found'}</dd></div>
-                  </dl>
-                  <div className="form-field">
-                    <label htmlFor="refresh-creators">Creators</label>
-                    <input id="refresh-creators" value={metadataPreview.creators} onChange={(event) => setMetadataPreview({ ...metadataPreview, creators: event.target.value })} maxLength={1200} data-testid="input-refresh-creators" />
-                  </div>
-                  <div className="form-field">
-                    <label htmlFor="refresh-places">Places</label>
-                    <input id="refresh-places" value={metadataPreview.places} onChange={(event) => setMetadataPreview({ ...metadataPreview, places: event.target.value })} maxLength={960} data-testid="input-refresh-places" />
-                  </div>
-                  <div className="form-actions">
-                    <button className="btn btn-text" type="button" onClick={() => setMetadataPreview(null)} data-testid="button-discard-refreshed-metadata">Discard</button>
-                    <button
-                      className="btn btn-tonal"
-                      type="button"
-                      onClick={() => {
-                        setFacets({
-                          ...facets,
-                          creators: parseMetadataInput(metadataPreview.creators, 100),
-                          places: parseMetadataInput(metadataPreview.places, 80),
-                        });
-                        setMetadataPreview(null);
-                        setMetadataError('');
-                      }}
-                      data-testid="button-apply-refreshed-metadata"
-                    >
-                      Apply to form
-                    </button>
-                  </div>
-                </section>
-              )}
-              <div className="form-field"><label htmlFor="edit-image">Thumbnail URL</label><input id="edit-image" type="url" value={values.imageUrl} onChange={(e) => setValues({ ...values, imageUrl: e.target.value })} data-testid="input-edit-image" /></div>
-              <div className="form-field"><label htmlFor="edit-description">Description</label><textarea id="edit-description" value={values.description} onChange={(e) => setValues({ ...values, description: e.target.value })} maxLength={1000} data-testid="input-edit-description" /></div>
-              <div className="form-field"><label htmlFor="edit-contributor">Contributor</label><input id="edit-contributor" value={values.contributor} onChange={(e) => setValues({ ...values, contributor: e.target.value })} maxLength={100} data-testid="input-edit-contributor" /></div>
-              {error && <p className="form-error" role="alert">{error}</p>}
-              <div className="form-actions">
-                <button className="btn btn-text" type="button" onClick={() => { setEditing(false); setError(''); }} data-testid="button-cancel-edit">Cancel</button>
-                <button className="btn" type="submit" disabled={updateMutation.isPending} data-testid="button-save-edit"><PixelIcon name="save" />{updateMutation.isPending ? 'Saving…' : 'Save'}</button>
-              </div>
+                  {error && <p className="form-error" role="alert">{error}</p>}
+                </div>
+                <SheetActions>
+                  <button className="btn btn-text" type="button" onClick={() => { setEditing(false); setError(''); }} data-testid="button-cancel-edit">Cancel</button>
+                  <button className="btn cc-button--framed" type="submit" disabled={updateMutation.isPending} data-testid="button-save-edit"><PixelIcon name="save" />{updateMutation.isPending ? 'Saving…' : 'Save'}</button>
+                </SheetActions>
+              </Sheet>
             </form>
           )}
 
-          <section className="detail-section" aria-label="Details">
-            <h2 className="t-title-m">Details</h2>
+          <GroupBox legend="Details">
             <dl className="info-list detail-facts">
               <div className="info-row"><dt>Source</dt><dd><a href={item.sourceUrl} target="_blank" rel="noreferrer" className="text-link" data-testid="link-original-url">{sourceHost(item.sourceUrl)}<PixelIcon name="arrowUpRight" /></a></dd></div>
               <div className="info-row"><dt>Contributor</dt><dd>{item.contributor || '—'}</dd></div>
               <div className="info-row"><dt>Added</dt><dd>{new Date(item.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</dd></div>
               {facetRows.map(([label, value]) => <div className="info-row" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>
-          </section>
-          <section className="detail-section" aria-label="Tags" data-testid="detail-tags">
-            <h2 className="t-title-m">Tags</h2>
-            <TagList tags={item.tags ?? []} testId="item-tags" getTagHref={getCatalogTagFilterHref} />
-          </section>
+          </GroupBox>
+          <GroupBox legend="Tags" dotted>
+            <div data-testid="detail-tags">
+              <TagList tags={item.tags ?? []} testId="item-tags" getTagHref={getCatalogTagFilterHref} />
+            </div>
+          </GroupBox>
         </div>
       </div>
     </main>

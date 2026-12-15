@@ -105,6 +105,13 @@
 .cc-groupbox > legend { padding: 0 var(--space-related); margin-left: -4px; font: 500 11px/16px var(--app-font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .cc-groupbox--dotted { border-style: dotted; }
 
+/* ---------- Text inputs and textareas (exact 40px / 96px on the 8pt scale) ---------- */
+.cc-input, .cc-textarea { width: 100%; min-height: var(--cc-ctl-height); padding: 0 12px; border: 1px solid var(--cc-ctl-rule); border-radius: 0; background: var(--cc-ctl-paper); color: var(--cc-ctl-ink); font: 400 13px/20px var(--app-font-sans); outline: 0; caret-shape: block; }
+.cc-textarea { min-height: 96px; padding: 12px; resize: vertical; }
+.cc-input:hover:not(:disabled), .cc-textarea:hover:not(:disabled) { border-color: var(--cc-ctl-ink); }
+.cc-input:focus-visible, .cc-textarea:focus-visible { border-color: var(--cc-ctl-ink); outline: 1px dashed var(--cc-ctl-ink); outline-offset: 2px; }
+.cc-input::placeholder, .cc-textarea::placeholder { color: var(--cc-ctl-muted); }
+
 /* ---------- Refinements to existing controls ---------- */
 /* The default button: a heavier inner frame marks the action Return answers. */
 .cc-button--framed { box-shadow: inset 0 0 0 2px var(--cc-ctl-paper), inset 0 0 0 3px currentColor; }

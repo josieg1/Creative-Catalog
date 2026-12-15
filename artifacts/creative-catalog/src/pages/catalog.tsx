@@ -560,11 +560,11 @@ export default function CatalogPage() {
                         type="button"
                         className="btn btn-outlined tile-copy-btn cc-target"
                         onClick={() => { void copyListingArchiveUrl(item); }}
-                        aria-label={`Copy archive link for ${item.title}`}
+                        aria-label={isCopied ? `Archive link copied for ${item.title}` : `Copy archive link for ${item.title}`}
+                        title={isCopied ? 'Archive link copied' : 'Copy archive link'}
                         data-testid={`button-copy-source-${item.id}`}
                       >
                         <PixelIcon name={isCopied ? 'check' : 'link'} />
-                        <span>{isCopied ? 'Copied' : 'Copy link'}</span>
                       </button>
                     </div>
                   </article>

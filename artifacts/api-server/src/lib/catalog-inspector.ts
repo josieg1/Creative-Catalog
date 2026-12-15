@@ -2,6 +2,7 @@ import { lookup } from "node:dns/promises";
 import { request as httpRequest, type IncomingHttpHeaders, type RequestOptions } from "node:http";
 import { isIP } from "node:net";
 import { request as httpsRequest } from "node:https";
+import { brotliDecompressSync, gunzipSync, inflateSync } from "node:zlib";
 import { InspectCatalogLinkResponse } from "@workspace/api-zod";
 import {
   inferCatalogCategory,
@@ -29,6 +30,32 @@ export class CatalogInspectError extends Error {
   ) {
     super(message);
     this.name = "CatalogInspectError";
+  }
+}
+
+export function decodeHtmlResponseBody(body: Buffer, rawEncoding?: string | string[]): Buffer {
+  const encodings = (Array.isArray(rawEncoding) ? rawEncoding.join(",") : rawEncoding ?? "")
+    .split(",")
+    .map((encoding) => encoding.trim().toLowerCase())
+    .filter((encoding) => encoding && encoding !== "identity")
+    .reverse();
+
+  try {
+    let decoded = body;
+    for (const encoding of encodings) {
+      const options = { maxOutputLength: MAX_HTML_BYTES };
+      if (encoding === "gzip" || encoding === "x-gzip") decoded = gunzipSync(decoded, options);
+      else if (encoding === "deflate") decoded = inflateSync(decoded, options);
+      else if (encoding === "br") decoded = brotliDecompressSync(decoded, options);
+      else throw new Error("Unsupported content encoding");
+    }
+    if (decoded.byteLength > MAX_HTML_BYTES) {
+      throw new CatalogInspectError("That page is too large to preview.", 422);
+    }
+    return decoded;
+  } catch (error) {
+    if (error instanceof CatalogInspectError) throw error;
+    throw new CatalogInspectError("That page uses an unsupported response format.", 422);
   }
 }
 
@@ -171,7 +198,7 @@ function requestHtml(url: URL, pinned: SafeAddress): Promise<HtmlResponse> {
       method: "GET",
       headers: {
         Accept: "text/html,application/xhtml+xml",
-        "Accept-Encoding": "identity",
+        "Accept-Encoding": "gzip, deflate, br",
         "User-Agent": "MarginNotesLinkPreview/1.0",
       },
       lookup: createPinnedLookup(url, pinned),
@@ -179,15 +206,9 @@ function requestHtml(url: URL, pinned: SafeAddress): Promise<HtmlResponse> {
     const onResponse = (response: import("node:http").IncomingMessage) => {
       const statusCode = response.statusCode ?? 0;
       const contentLength = Number(response.headers["content-length"] ?? 0);
-      const encoding = response.headers["content-encoding"];
       if (contentLength > MAX_HTML_BYTES) {
         response.resume();
         fail(new CatalogInspectError("That page is too large to preview.", 422));
-        return;
-      }
-      if (encoding && encoding.toLowerCase() !== "identity") {
-        response.resume();
-        fail(new CatalogInspectError("That page uses an unsupported response format.", 422));
         return;
       }
       if (statusCode >= 300 && statusCode < 400 && response.headers.location) {
@@ -213,13 +234,14 @@ function requestHtml(url: URL, pinned: SafeAddress): Promise<HtmlResponse> {
       });
       response.on("end", () => {
         if (settled) return;
-        settled = true;
-        if (requestTimer) clearTimeout(requestTimer);
-        resolve({
-          statusCode,
-          headers: response.headers,
-          body: Buffer.concat(chunks).toString("utf8"),
-        });
+        try {
+          const decoded = decodeHtmlResponseBody(Buffer.concat(chunks), response.headers["content-encoding"]);
+          settled = true;
+          if (requestTimer) clearTimeout(requestTimer);
+          resolve({ statusCode, headers: response.headers, body: decoded.toString("utf8") });
+        } catch (error) {
+          fail(error instanceof Error ? error : new Error("Could not decode the page response"));
+        }
       });
       response.on("error", fail);
     };

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useLocation, Link } from 'wouter';
+import { useLocation } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import { GroupBox, Sheet, SheetRow } from '@workspace/creative-catalog-design-system/components/ui/sheet';
 import {
@@ -73,6 +73,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
   const tagsQuery = useGetCatalogTags({ query: { enabled: open, queryKey: getGetCatalogTagsQueryKey() } });
   const [url, setUrl] = useState('');
   const [preview, setPreview] = useState<CatalogLinkPreview | null>(null);
+  const [manualEntry, setManualEntry] = useState(false);
   const [values, setValues] = useState<CaptureValues>(emptyValues);
   const [facets, setFacets] = useState<CatalogFacetFormValues>(emptyFacets);
   const [tags, setTags] = useState<string[]>([]);
@@ -87,6 +88,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
   const reset = () => {
     setUrl('');
     setPreview(null);
+    setManualEntry(false);
     setValues(emptyValues);
     setFacets(emptyFacets);
     setTags([]);
@@ -113,6 +115,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
     setUrlError('');
     setSaveError('');
     setPreview(null);
+    setManualEntry(false);
     inspectMutation.mutate({ data: { url: normalizedUrl } }, {
       onSuccess: (result) => {
         setPreview(result);
@@ -141,6 +144,14 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
   };
   const updateField = (field: keyof CaptureValues, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
+  };
+  const startManualEntry = () => {
+    setValues({ ...emptyValues, sourceUrl: url.trim() });
+    setFacets(emptyFacets);
+    setTags([]);
+    setExtraShelves([]);
+    setManualEntry(true);
+    setSaveError('');
   };
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -208,7 +219,9 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
             <DialogDescription className="capture-description">
               {preview
                 ? 'These suggestions come from the page’s metadata. Check each field before submitting.'
-                : owner
+                : manualEntry
+                  ? 'The page could not be read. Enter the details yourself; the source link is already filled in.'
+                  : owner
                   ? 'Paste a link to an archive or collection. We’ll read the page and suggest its details.'
                   : 'Paste a link to a useful find. The owner reviews suggestions before they appear in the catalog.'}
             </DialogDescription>
@@ -223,7 +236,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                 <button type="button" className="btn btn-outlined" onClick={() => changeOpen(false)} data-testid="button-close-submission-receipt">Close</button>
               </div>
             </div>
-          ) : !preview ? (
+          ) : !preview && !manualEntry ? (
             <form className="capture-url-form" onSubmit={inspect} data-testid="form-inspect-link">
               <div className="form-field">
                 <label htmlFor="capture-url">Source link</label>
@@ -243,7 +256,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
               {urlError && <p className="form-error" role="alert" data-testid="status-capture-validation">{urlError}</p>}
               {inspectMutation.isError && (
                 <div className="capture-alert" role="alert" data-testid="status-inspect-error">
-                  <span>We couldn’t read that page. Check the address, or try another public source.</span>
+                  <span>We couldn’t read that page. You can still use this link and enter the details yourself.</span>
                   <button type="submit" className="btn btn-text" data-testid="button-retry-inspection">
                     <PixelIcon name="refresh" /> Retry
                   </button>
@@ -257,9 +270,9 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                 </div>
               )}
               <div className="form-actions split">
-                <Link href="/contribute" className="btn btn-outlined" onClick={() => changeOpen(false)} data-testid="link-manual-entry">
+                <button type="button" className="btn btn-outlined" onClick={startManualEntry} data-testid="link-manual-entry">
                   Enter manually
-                </Link>
+                </button>
                 <button className="btn cc-button--framed" type="submit" disabled={inspectMutation.isPending || !url.trim()} data-testid="button-inspect-link">
                   {inspectMutation.isPending ? 'Reading…' : 'Continue'}
                 </button>
@@ -269,7 +282,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
             <form className="capture-review-form" onSubmit={save} data-density="-1" data-testid="form-review-capture">
               <div className="capture-source" data-testid="text-preview-source">
                 <span>Source</span>
-                <span>{preview.sourceUrl}</span>
+                <span>{values.sourceUrl}</span>
               </div>
               {values.imageUrl.trim() && (
                 <figure className="cc-stack" data-space="tight" style={{ margin: '0 0 var(--space-group)' }} data-testid="preview-thumbnail">
@@ -279,7 +292,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                   <figcaption className="field-hint">Suggested image</figcaption>
                 </figure>
               )}
-              <Sheet label="Review captured details">
+              <Sheet label={preview ? 'Review captured details' : 'Enter source details'}>
                 <SheetRow label="Source URL *" htmlFor="review-source-url">
                   <input id="review-source-url" className="cc-input" type="url" required value={values.sourceUrl} onChange={(event) => updateField('sourceUrl', event.target.value)} data-testid="input-review-source-url" />
                 </SheetRow>
@@ -327,7 +340,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
               )}
               {saveError && <p className="form-error" role="alert" data-testid="status-save-error">{saveError}</p>}
               <div className="form-actions split">
-                <button type="button" className="btn btn-text" onClick={() => { setPreview(null); setSaveError(''); }} data-testid="button-back-to-url">
+                <button type="button" className="btn btn-text" onClick={() => { setPreview(null); setManualEntry(false); setSaveError(''); }} data-testid="button-back-to-url">
                   <PixelIcon name="arrowLeft" /> Change link
                 </button>
                 <button className="btn cc-button--framed" type="submit" disabled={saving || sessionQuery.isLoading || sessionQuery.isError} data-testid="button-save-captured-item">

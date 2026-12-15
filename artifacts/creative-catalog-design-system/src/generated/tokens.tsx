@@ -105,7 +105,7 @@ export const tokens = {
       "sans-serif"
     ]
   },
-  "radius": "0.125rem",
+  "radius": "0rem",
   "spacing": "0.25rem"
 } as const;
 

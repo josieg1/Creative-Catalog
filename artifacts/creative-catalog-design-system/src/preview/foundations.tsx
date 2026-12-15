@@ -204,13 +204,13 @@ export function LayoutPage() {
         </div>
       </section>
       <section className="cc-foundation-panel">
-        <p className="cc-eyebrow">Shape · near-square</p>
+        <p className="cc-eyebrow">Shape · pixel geometry</p>
         <div className="cc-shape-samples">
-          <div><span>2px</span></div>
-          <div><span>4px</span></div>
-          <div><span>8px</span></div>
+          <div><span>square</span></div>
+          <div><span>notched</span></div>
+          <div><span>ascii box</span></div>
         </div>
-        <p className="cc-field-hint">The source favors square controls, fine rules, and very restrained rounding.</p>
+        <p className="cc-field-hint">No rounding. Controls and containers are square with a 2px notch cut from each corner, like the pixel icons; dashed text-mode boxes mark empty, disabled and focus states.</p>
       </section>
       <section className="cc-foundation-panel">
         <p className="cc-eyebrow">Interaction states</p>

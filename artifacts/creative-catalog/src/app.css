@@ -31,12 +31,17 @@
   --md-outline-variant: #d4d4d4;
   --md-scrim: rgba(0, 0, 0, 0.32);
 
-  --md-shape-xs: 4px;
-  --md-shape-s: 8px;
-  --md-shape-m: 12px;
-  --md-shape-l: 16px;
-  --md-shape-xl: 28px;
-  --md-shape-full: 999px;
+  /* Pixel geometry: everything is square; corners get a 2px notch (see "Pixel geometry" below)
+     to echo the open corners of the pixel icons. */
+  --md-shape-xs: 0;
+  --md-shape-s: 0;
+  --md-shape-m: 0;
+  --md-shape-l: 0;
+  --md-shape-xl: 0;
+  --md-shape-full: 0;
+  --px: 2px;
+  --notch: polygon(var(--px) 0, calc(100% - var(--px)) 0, 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, 0 calc(100% - var(--px)), 0 var(--px));
+  --ascii-rule: repeating-linear-gradient(90deg, var(--md-outline) 0 4px, transparent 4px 8px);
 
   --md-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
   --md-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
@@ -524,3 +529,93 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .btn .pixel-icon, .chip .pixel-icon, .text-link .pixel-icon { display: inline-block; }
 .pane-credit { margin: 24px 16px 0; color: var(--md-on-surface-variant); font-family: var(--font-mono); font-size: 11px; line-height: 16px; letter-spacing: 0; }
 .pane-credit a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Pixel geometry and ASCII details ---------- */
+/* Notched square corners on every container and control. Clip-path also clips outer shadows,
+   so these elements use flat borders instead of elevation, and focus rings sit inside. */
+.btn, .fab, .icon-btn, .chip, .badge, .search-bar, .tag-search, .segmented, .nav-item, .tag-group-toggle, .nav-expand,
+.card, .tile-media, .list-thumb, .item-list, .skeleton-card, .detail-media, .form-surface, .tag-field, .facet-editor,
+.metadata-review, .metadata-found, .capture-dialog, .capture-source, .capture-image-preview, .capture-alert, .found-image-thumb,
+.form-field input, .form-field textarea, .tag-add-row input, .brand-mark, .crumb { clip-path: var(--notch); }
+.btn:hover, .search-bar:focus-within { box-shadow: none; }
+.btn-outlined, .btn-outlined:hover { box-shadow: inset 0 0 0 1px var(--md-outline); }
+.btn-danger, .btn-danger:hover { box-shadow: inset 0 0 0 1px var(--md-outline-variant); }
+.search-bar:focus-within, .tag-search:focus-within { box-shadow: inset 0 0 0 1px var(--md-on-surface); }
+.fab, .fab:hover { box-shadow: none; }
+.capture-dialog { box-shadow: inset 0 0 0 1px var(--md-outline); }
+.card { box-shadow: inset 0 0 0 1px var(--md-outline-variant); }
+.card-media { margin: 1px 1px 0; }
+.btn:focus-visible, .fab:focus-visible, .icon-btn:focus-visible, .chip:focus-visible, .nav-item:focus-visible, .nav-expand:focus-visible,
+.tag-group-toggle:focus-visible, .segmented button:focus-visible, .card:focus-visible { outline: 2px solid var(--md-on-surface); outline-offset: -4px; }
+.tile:focus-visible .tile-media { outline: 2px solid var(--md-on-surface); outline-offset: -4px; }
+@media (max-width: 839px) { .filter-pane { border-radius: 0; box-shadow: inset -1px 0 0 var(--md-outline-variant); } }
+
+/* ASCII: dashed rules and boxes, set like text-mode separators */
+.divider { height: 1px; margin: 12px 16px; background: var(--ascii-rule); opacity: 0.7; }
+.detail-section { border-top: 0; background: var(--ascii-rule) top left / 100% 1px no-repeat; }
+.app-bar { border-bottom: 0; background-image: var(--ascii-rule); background-size: 100% 1px; background-position: bottom left; background-repeat: no-repeat; }
+.state-panel { background: transparent; border: 1px dashed var(--md-outline); }
+.state-panel.error { background: transparent; color: var(--md-on-surface); }
+.state-panel.error p, .state-panel.error .state-icon { color: var(--md-on-surface-variant); }
+
+/* ASCII: markers and brackets in mono */
+.nav-item.active > span:first-child::before { content: '> '; font-family: var(--font-mono); font-weight: 500; }
+.nav-group-row .nav-item.contains-active > span:first-child::before { content: '> '; font-family: var(--font-mono); font-weight: 500; opacity: 0.5; }
+.pagination-label::before { content: '[ '; }
+.pagination-label::after { content: ' ]'; }
+.tile-badge { box-shadow: none; padding: 0; font-weight: 500; }
+.tile-badge::before { content: '['; }
+.tile-badge::after { content: ']'; }
+.results-meta { font-family: var(--font-mono); }
+
+/* ---------- Pixel buttons: instant inverts, pressed nudge, ASCII brackets ---------- */
+/* No easing: states switch instantly like a text-mode UI. The soft state-layer overlay is
+   replaced by inverting fill and text colours. */
+.btn, .fab, .icon-btn, .chip, .segmented button, .nav-expand { transition: none; }
+.btn::after, .fab.state::after, .icon-btn.state::after, .chip.state::after, .segmented button.state::after, .nav-expand.state::after { display: none; }
+.btn:active:not(:disabled), .fab:active, .icon-btn:active:not(:disabled), .chip:active, .segmented button:active { transform: translate(1px, 1px); }
+.btn:focus-visible, .fab:focus-visible, .icon-btn:focus-visible, .chip:focus-visible, .segmented button:focus-visible, .nav-expand:focus-visible { outline: 1px dashed currentColor; outline-offset: -5px; }
+
+/* Filled (primary) and FAB: hover inverts to an outlined button */
+.btn, .fab { box-shadow: inset 0 0 0 1px var(--md-primary); }
+@media (hover: hover) {
+  .btn:hover:not(:disabled):not(.btn-text):not(.btn-outlined):not(.btn-tonal):not(.btn-danger),
+  .fab:hover { background: var(--md-surface); color: var(--md-on-surface); box-shadow: inset 0 0 0 1px var(--md-on-surface); }
+}
+/* Tonal: light fill; hover fills solid */
+.btn-tonal { box-shadow: none; }
+/* Outlined and danger: hover fills solid (inverted) */
+.btn-outlined, .btn-outlined:hover { color: var(--md-on-surface); box-shadow: inset 0 0 0 1px var(--md-on-surface); }
+.btn-danger { box-shadow: inset 0 0 0 1px var(--md-outline); }
+@media (hover: hover) {
+  .btn-tonal:hover:not(:disabled), .btn-outlined:hover:not(:disabled), .btn-danger:hover:not(:disabled) {
+    background: var(--md-on-surface); color: var(--md-surface); box-shadow: inset 0 0 0 1px var(--md-on-surface);
+  }
+}
+/* Disabled: dashed text-mode box, muted text */
+.btn:disabled, .btn:disabled:hover { background: transparent; color: var(--md-on-surface-variant); box-shadow: none; border: 1px dashed var(--md-outline); cursor: not-allowed; }
+
+/* Text buttons: ASCII brackets appear on hover/focus — [ Clear all ] */
+.btn-text { box-shadow: none; color: var(--md-on-surface); gap: 6px; }
+.btn-text::before, .btn-text::after { position: static; inset: auto; display: inline; opacity: 1; background: none; z-index: auto; font-family: var(--font-mono); font-weight: 500; visibility: hidden; }
+.btn-text::before { content: '['; }
+.btn-text::after { content: ']'; }
+.btn-text:hover::before, .btn-text:hover::after, .btn-text:focus-visible::before, .btn-text:focus-visible::after { visibility: visible; }
+.btn-text:disabled { border: 0; }
+.btn-text:disabled::before, .btn-text:disabled::after { visibility: hidden; }
+
+/* Icon buttons: hover inverts the square */
+@media (hover: hover) { .icon-btn:hover:not(:disabled), .nav-expand:hover { background: var(--md-on-surface); color: var(--md-surface); } }
+
+/* Segmented layout toggle: selected segment is inverted */
+.segmented { box-shadow: inset 0 0 0 1px var(--md-on-surface); }
+.segmented button + button { box-shadow: inset 1px 0 0 var(--md-on-surface); }
+.segmented button[aria-pressed='true'] { background: var(--md-on-surface); color: var(--md-surface); }
+@media (hover: hover) { .segmented button[aria-pressed='false']:hover { background: var(--md-secondary-container); } }
+
+/* Chips: hover sharpens the outline; selected chips are inverted */
+@media (hover: hover) { button.chip:hover:not(.selected) { box-shadow: inset 0 0 0 1px var(--md-on-surface); color: var(--md-on-surface); } }
+button.chip.selected { background: var(--md-on-surface); color: var(--md-surface); }
+.chip-input { box-shadow: inset 0 0 0 1px var(--md-outline); }
+@media (hover: hover) { .chip-input:hover { background: var(--md-on-surface); color: var(--md-surface); box-shadow: none; } }
+.btn.btn-text:hover::after, .btn.btn-text:focus-visible::after, .btn.btn-text:active::after { opacity: 1; }

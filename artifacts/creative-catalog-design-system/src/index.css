@@ -156,7 +156,7 @@
   --app-font-display: "Redaction 20", "Georgia", serif;
   --app-font-accent: "Redaction 70", "Georgia", serif;
   --app-font-text: "Red Hat Text", system-ui, sans-serif;
-  --radius: 0.125rem;
+  --radius: 0rem;
   --spacing: 0.25rem;
 
   /* Computed contrast borders (fallback then modern color-mix syntax). */

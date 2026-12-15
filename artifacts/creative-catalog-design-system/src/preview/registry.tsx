@@ -92,7 +92,7 @@ export const NAV_GROUPS: NavGroup[] = [
     entries: [{
       id: 'spacing-shape',
       name: 'Spacing and shape',
-      description: 'The compact spacing rhythm, fine rules, and near-square edges.',
+      description: 'The compact spacing rhythm, fine rules, and square, pixel-notched edges.',
       Page: LayoutPage,
     }],
   },
@@ -101,7 +101,7 @@ export const NAV_GROUPS: NavGroup[] = [
     entries: [{
       id: 'button',
       name: 'Buttons',
-      description: 'Primary, quiet, destructive, and disabled action treatments.',
+      description: 'Pixel buttons: notched corners, instant inverted hover, pressed nudge, bracketed text actions.',
       Page: ButtonDemo,
     }],
   },

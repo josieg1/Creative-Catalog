@@ -567,8 +567,8 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .tile-meta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-tight); min-width: 0; }
 .card-supporting, .list-supporting { display: flex; align-items: center; gap: var(--space-related); min-width: 0; overflow: hidden; white-space: nowrap; }
 .meta-pill { flex: none; padding: 1px var(--space-tight); background: var(--md-surface); border: 1px solid var(--md-outline); color: var(--md-on-surface); font-family: var(--font-mono); font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
-.tile-meta .meta-pill { display: inline-flex; align-items: flex-start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-.tile-meta .meta-pill .category-icon { flex: none; }
+.tile-meta .meta-pill { display: inline-flex; align-items: center; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.tile-meta .meta-pill .category-icon { flex: none; margin: 0 var(--space-tight) 0 0; }
 .tile-meta .meta-rest { min-width: 0; overflow-wrap: anywhere; }
 .card-supporting .meta-rest, .list-supporting .meta-rest { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .list-supporting .meta-pill { font-size: 12px; }

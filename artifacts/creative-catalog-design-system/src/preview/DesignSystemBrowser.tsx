@@ -69,6 +69,7 @@ export function DesignSystemBrowser() {
   const [selectedId, setSelectedId] = useState(readHashId);
   const [query, setQuery] = useState('');
   const [themeMode, setThemeMode] = useState(readThemeMode);
+  const [showGrid, setShowGrid] = useState(false);
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
   const mobileNav = useRef<HTMLDetailsElement>(null);
   const mobileNavSummary = useRef<HTMLElement>(null);
@@ -178,27 +179,39 @@ export function DesignSystemBrowser() {
               </>
             )}
           </div>
-          <div className="cc-theme-control" role="group" aria-label="Color appearance">
-            {([
-              { mode: 'system', label: 'System', icon: <Monitor size={14} aria-hidden="true" /> },
-              { mode: 'light', label: 'Light', icon: <Sun size={14} aria-hidden="true" /> },
-              { mode: 'dark', label: 'Dark', icon: <Moon size={14} aria-hidden="true" /> },
-            ] as const).map(({ mode, label, icon }) => (
-              <button
-                key={mode}
-                type="button"
-                className="cc-theme-option"
-                onClick={() => setThemeMode(mode)}
-                aria-label={`Use ${label.toLowerCase()} appearance`}
-                aria-pressed={themeMode === mode}
-                title={`Use ${label.toLowerCase()} appearance`}
-              >
-                {icon}<span className="cc-theme-option-label">{label}</span>
-              </button>
-            ))}
+          <div className="cc-header-controls">
+            <button
+              type="button"
+              className={`cc-theme-option cc-grid-toggle${showGrid ? ' is-active' : ''}`}
+              onClick={() => setShowGrid((value) => !value)}
+              aria-pressed={showGrid}
+              title="Toggle 8px / 4px grid overlay on this tab"
+            >
+              <PixelIcon name="grid" className="pixel-icon--sm" />
+              <span className="cc-theme-option-label">8px grid</span>
+            </button>
+            <div className="cc-theme-control" role="group" aria-label="Color appearance">
+              {([
+                { mode: 'system', label: 'System', icon: <Monitor size={14} aria-hidden="true" /> },
+                { mode: 'light', label: 'Light', icon: <Sun size={14} aria-hidden="true" /> },
+                { mode: 'dark', label: 'Dark', icon: <Moon size={14} aria-hidden="true" /> },
+              ] as const).map(({ mode, label, icon }) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className="cc-theme-option"
+                  onClick={() => setThemeMode(mode)}
+                  aria-label={`Use ${label.toLowerCase()} appearance`}
+                  aria-pressed={themeMode === mode}
+                  title={`Use ${label.toLowerCase()} appearance`}
+                >
+                  {icon}<span className="cc-theme-option-label">{label}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </header>
-        <div className="cc-page-content">
+        <div className={`cc-page-content${showGrid ? ' cc-show-grid' : ''}`}>
           <Suspense fallback={<div className="cc-loading-page" role="status">Loading preview…</div>}>
             <ActivePage />
           </Suspense>

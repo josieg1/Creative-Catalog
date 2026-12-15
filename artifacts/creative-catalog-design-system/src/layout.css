@@ -17,7 +17,8 @@
 
 :root {
   --cc-layout-rule: hsl(var(--border));
-  --cc-layout-grid: hsl(var(--foreground) / 0.08);
+  --cc-layout-grid: hsl(var(--foreground) / 0.14);
+  --cc-layout-grid-minor: hsl(var(--foreground) / 0.05);
 }
 
 /* ---------- Page and panes ---------- */
@@ -88,9 +89,11 @@
   [data-density] { --density: 0; }
 }
 
-/* ---------- Grid overlay (for checking alignment while building) ---------- */
+/* ---------- Grid overlay (8px major / 4px minor for checking alignment while building) ---------- */
 .cc-show-grid {
   background-image:
-    repeating-linear-gradient(0deg, var(--cc-layout-grid) 0 1px, transparent 1px var(--space-1)),
-    repeating-linear-gradient(90deg, var(--cc-layout-grid) 0 1px, transparent 1px var(--space-1));
+    repeating-linear-gradient(0deg, var(--cc-layout-grid) 0 1px, transparent 1px var(--space-2)),
+    repeating-linear-gradient(90deg, var(--cc-layout-grid) 0 1px, transparent 1px var(--space-2)),
+    repeating-linear-gradient(0deg, var(--cc-layout-grid-minor) 0 1px, transparent 1px var(--space-1)),
+    repeating-linear-gradient(90deg, var(--cc-layout-grid-minor) 0 1px, transparent 1px var(--space-1));
 }

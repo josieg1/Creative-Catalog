@@ -19,31 +19,40 @@ const rhythmUse: Record<string, string> = {
 };
 
 export function SpacingDemo() {
-  const [grid, setGrid] = useState(false);
+  const [grid, setGrid] = useState(true);
   return (
     <div className="cc-foundation-stack">
       <section className="cc-foundation-panel">
-        <p className="cc-eyebrow">Scale · 8-point grid, 4px half steps · --space-*</p>
-        <p className="cc-field-hint">Every padding, margin, gap and offset is one of these steps. Between components and layout regions use multiples of 8 (8, 16, 24, 32, 48, 64); the 4px half steps (4, 12, 20) are for spacing inside a component, such as an icon beside its label or a tag’s padding. Tailwind’s numeric classes give the same values (p-3 = 12px). 1px and 2px are only for hairlines, the notch and 1px nudges. The design check fails anything else.</p>
+        <p className="cc-eyebrow">Scale · 8-point grid with 4px half steps · --space-*</p>
+        <p className="cc-field-hint">Every padding, margin, gap and offset is one of these steps. Solid bars are 8px major steps (between components and layout regions); dithered bars are 4px half steps (only inside a single control, such as icon + label or tag padding). 1px and 2px are only for hairlines and the 2px notch. Use the “8px grid” button in the top bar to inspect any tab.</p>
         <div className="cc-space-scale">
-          {Object.entries(tokens.space).map(([step, value]) => (
-            <div key={step}>
-              <code>--space-{step}</code>
-              <span>{value}</span>
-              <i style={{ width: value }} />
-            </div>
-          ))}
+          {Object.entries(tokens.space).map(([step, value]) => {
+            const num = px(value);
+            const isHalf = num > 0 && num % 8 !== 0;
+            return (
+              <div key={step} className={isHalf ? 'is-half' : ''}>
+                <code>--space-{step}</code>
+                <span>{value}</span>
+                <span className={`cc-space-tier${isHalf ? ' is-half' : ''}`}>
+                  {num === 0 ? 'reset' : isHalf ? '4pt · inside' : '8pt · layout'}
+                </span>
+                <span className="cc-space-tw">p-{step}</span>
+                <i style={{ width: value }} />
+              </div>
+            );
+          })}
         </div>
       </section>
 
       <section className="cc-foundation-panel">
         <p className="cc-eyebrow">Rhythm · space by relationship</p>
-        <p className="cc-field-hint">The closer two things are related, the less space between them. Reach for these names before raw steps; .cc-stack and .cc-cluster take them as data-space.</p>
+        <p className="cc-field-hint">The closer two things are related, the less space between them. Reach for these names before raw steps; .cc-stack, .cc-cluster and .cc-inset take them as data-space.</p>
         <div className="cc-rhythm">
           {Object.entries(tokens.rhythm).map(([name, value]) => (
             <div key={name} className="cc-rhythm-row">
               <code>--space-{name}</code>
               <span>{value}</span>
+              <i style={{ width: value }} />
               <p>{rhythmUse[name]}</p>
             </div>
           ))}
@@ -51,12 +60,12 @@ export function SpacingDemo() {
       </section>
 
       <section className="cc-foundation-panel">
-        <p className="cc-eyebrow">Rhythm in use</p>
+        <p className="cc-eyebrow">Rhythm in use · 8px major / 4px minor grid</p>
         <div className={`cc-rhythm-sample${grid ? ' cc-show-grid' : ''}`}>
           <div className="cc-stack" data-space="section">
             <div className="cc-stack" data-space="related">
               <h3 className="cc-rhythm-heading">Typography</h3>
-              <p className="cc-field-hint">Section → 32px below the heading block; related → 8px between the heading and its line.</p>
+              <p className="cc-field-hint">8px (--space-related) between heading and line · 32px (--space-section) below this block.</p>
             </div>
             <div className="cc-stack" data-space="group">
               <div className="cc-cluster" data-space="related">
@@ -69,7 +78,7 @@ export function SpacingDemo() {
             </div>
           </div>
         </div>
-        <Checkbox label="Show the 4px grid" checked={grid} onChange={(event) => setGrid(event.target.checked)} />
+        <Checkbox label="Show 8px / 4px grid on this sample" checked={grid} onChange={(event) => setGrid(event.target.checked)} />
       </section>
 
       <Guidelines items={[

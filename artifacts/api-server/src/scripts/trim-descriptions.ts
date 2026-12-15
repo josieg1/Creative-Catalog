@@ -27,6 +27,7 @@ async function main(): Promise<void> {
   let cleared = 0;
   let sentences = 0;
   const reasons = new Map<string, number>();
+  const pendingChanges: Array<{ id: number; description: string | null }> = [];
   for (const row of withText) {
     const result = trimDescriptionFiller(row.description);
     if (!result.changed && !result.reviewReasons.length) continue;
@@ -42,15 +43,22 @@ async function main(): Promise<void> {
     for (const reason of result.reviewReasons) console.log(`   ! review: ${reason}`);
     console.log("");
     const needsReview = result.reviewReasons.length > 0;
-    if (apply && result.changed && !needsReview) {
-      await db.update(catalogItemsTable).set({ description: result.description }).where(eq(catalogItemsTable.id, row.id));
-    } else if (apply && needsReview && result.changed) {
-      skippedForReview += 1;
-    }
+    if (result.changed && !needsReview) pendingChanges.push({ id: row.id, description: result.description });
+    else if (apply && result.changed) skippedForReview += 1;
+  }
+
+  if (apply && pendingChanges.length) {
+    await db.transaction(async (tx) => {
+      for (const change of pendingChanges) {
+        await tx.update(catalogItemsTable).set({ description: change.description }).where(eq(catalogItemsTable.id, change.id));
+      }
+    });
   }
 
   const breakdown = [...reasons].map(([reason, count]) => `${count} ${reason}`).join(" · ");
-  console.log(`${changed} descriptions ${apply ? "trimmed" : "would be trimmed"} (${sentences} sentences cut${breakdown ? `: ${breakdown}` : ""}), ${cleared} ${apply ? "cleared" : "would be cleared"}, ${review} flagged for manual review${apply ? `, ${skippedForReview} ambiguous rows skipped` : ""}.`);
+  const completed = apply ? pendingChanges.length : changed;
+  const completedCleared = apply ? pendingChanges.filter(({ description }) => !description).length : cleared;
+  console.log(`${completed} descriptions ${apply ? "trimmed" : "would be trimmed"} (${sentences} sentences cut${breakdown ? `: ${breakdown}` : ""}), ${completedCleared} ${apply ? "cleared" : "would be cleared"}, ${review} flagged for manual review${apply ? `, ${skippedForReview} changed rows skipped` : ""}.`);
   if (!apply && changed) console.log("Run again with --apply to save safe changes; rows flagged for review stay unchanged.");
 }
 

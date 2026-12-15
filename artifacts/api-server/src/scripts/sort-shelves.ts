@@ -45,6 +45,7 @@ async function main(): Promise<void> {
   console.log(`${candidates.length} ${everyEntry ? "entries" : "Are.na channels"} checked${apply ? "" : " — preview only, nothing is saved"}\n`);
 
   const byShelf = new Map<string, string[]>();
+  const pendingUpdates: Array<{ id: number; category: string; extraCategories: string[] }> = [];
   let changed = 0;
   let moved = 0;
   let added = 0;
@@ -64,7 +65,7 @@ async function main(): Promise<void> {
     if (apply) {
       const main = plan.main ?? row.category;
       const extras = [...new Set([...row.extraCategories, ...plan.add])].filter((name) => name !== main);
-      await db.update(catalogItemsTable).set({ category: main, extraCategories: extras }).where(eq(catalogItemsTable.id, row.id));
+      pendingUpdates.push({ id: row.id, category: main, extraCategories: extras });
     }
   }
 
@@ -72,6 +73,15 @@ async function main(): Promise<void> {
     console.log(`${shelf} (+${lines.length})`);
     for (const line of lines) console.log(`    ${line}`);
     console.log("");
+  }
+  if (apply && pendingUpdates.length) {
+    await db.transaction(async (tx) => {
+      for (const update of pendingUpdates) {
+        await tx.update(catalogItemsTable)
+          .set({ category: update.category, extraCategories: update.extraCategories })
+          .where(eq(catalogItemsTable.id, update.id));
+      }
+    });
   }
   console.log(`${changed} ${everyEntry ? "entries" : "channels"} ${apply ? "updated" : "would change"}: ${moved} new main shelves, ${added} extra shelves added.`);
   if (!apply && changed) console.log("Run again with --apply to save.");

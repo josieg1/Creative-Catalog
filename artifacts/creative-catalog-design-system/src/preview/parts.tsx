@@ -14,7 +14,7 @@ export function Row({
           {label}
         </p>
       ) : null}
-      <div className="flex flex-wrap items-center gap-3">{children}</div>
+      <div className="flex flex-wrap items-center gap-4">{children}</div>
     </div>
   );
 }
@@ -33,7 +33,7 @@ export function Stack({
           {label}
         </p>
       ) : null}
-      <div className="flex flex-col gap-3">{children}</div>
+      <div className="flex flex-col gap-4">{children}</div>
     </div>
   );
 }
@@ -44,9 +44,9 @@ export function Guidelines({
   items: Array<{ kind: 'do' | 'dont'; text: string }>;
 }) {
   return (
-    <ul className="space-y-2 text-sm">
+    <ul className="space-y-2 text-sm leading-6">
       {items.map((item) => (
-        <li key={`${item.kind}-${item.text}`} className="flex gap-3">
+        <li key={`${item.kind}-${item.text}`} className="flex gap-4">
           <span
             className={`shrink-0 font-medium ${
               item.kind === 'do' ? 'text-primary' : 'text-destructive'

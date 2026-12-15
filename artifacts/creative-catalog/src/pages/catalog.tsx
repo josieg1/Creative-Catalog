@@ -23,6 +23,7 @@ import {
   resolveLegacyCatalogShelf,
   serializeCatalogUrlState,
   type CatalogUrlState,
+  getCatalogTagFilterHref,
 } from '@/lib/catalog-pagination';
 import { isStaticSite } from '@/lib/static-site';
 
@@ -533,7 +534,7 @@ export default function CatalogPage() {
                     <span className="list-supporting"><ListingMeta item={item} /></span>
                   </Link>
                   <div className="list-trailing">
-                    <div className="list-tags"><TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} limit={2} /></div>
+                    <div className="list-tags"><TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} limit={2} getTagHref={getCatalogTagFilterHref} /></div>
                     <a href={item.sourceUrl} className="icon-btn state" target="_blank" rel="noreferrer" aria-label={`Open ${item.title} in a new tab`} data-testid={`link-source-${item.id}`}><PixelIcon name="arrowUpRight" /></a>
                   </div>
                 </div>

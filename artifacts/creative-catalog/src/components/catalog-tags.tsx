@@ -51,6 +51,7 @@ export function TagList({
             className="chip chip-assist state"
             href={getTagHref(tag)}
             key={tag}
+            onClick={(event) => event.stopPropagation()}
             title={prettyTag(tag)}
             data-testid={`${testId}-link-${testIdFor(tag)}`}
           >

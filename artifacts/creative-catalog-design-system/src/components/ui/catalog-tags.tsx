@@ -29,6 +29,16 @@ export function prettyTag(tag: string) {
   return `${group}: ${value.replaceAll('-', ' ')}`;
 }
 
+function TagChip({ tag }: { tag: string }) {
+  const { group, value } = splitTag(tag);
+  return (
+    <span className={`cc-tag cc-tag--${group}`}>
+      <span className="cc-tag-prefix">{group.replaceAll('-', ' ')}</span>
+      <span>{value.replaceAll('-', ' ')}</span>
+    </span>
+  );
+}
+
 export function TagList({
   tags,
   compact = false,
@@ -42,9 +52,7 @@ export function TagList({
   return (
     <div className="cc-tag-list" aria-label="Resource tags">
       {tags.map((tag) => (
-        <span className={`cc-tag cc-tag--${splitTag(tag).group}`} key={tag}>
-          {prettyTag(tag)}
-        </span>
+        <TagChip tag={tag} key={tag} />
       ))}
     </div>
   );
@@ -69,9 +77,7 @@ function CompactTagList({ tags }: { tags: string[] }) {
   return (
     <div className="cc-tag-list cc-tag-list--compact" aria-label="Resource tags">
       {featuredTags.map((tag) => (
-        <span className={`cc-tag cc-tag--${splitTag(tag).group}`} key={tag}>
-          {prettyTag(tag)}
-        </span>
+        <TagChip tag={tag} key={tag} />
       ))}
       {remainingTags.length > 0 && (
         <>
@@ -90,9 +96,7 @@ function CompactTagList({ tags }: { tags: string[] }) {
           {expanded && (
             <div className="cc-tag-list--additional" id={secondaryId}>
               {remainingTags.map((tag) => (
-                <span className={`cc-tag cc-tag--${splitTag(tag).group}`} key={tag}>
-                  {prettyTag(tag)}
-                </span>
+                <TagChip tag={tag} key={tag} />
               ))}
             </div>
           )}
@@ -209,7 +213,7 @@ export function TagPicker({
               onClick={() => setOpenGroups((current) => ({ ...current, [group]: !current[group] }))}
             >
               <span>{group.replaceAll('-', ' ')}</span>
-              <span className="cc-tag-group-count">{groupTags.length}{isOpen ? ' · Hide' : ' · Open'}</span>
+              <span className="cc-tag-group-count">{groupTags.length}</span>
             </button>
             {isOpen && (
               <div className="cc-tag-group-body">

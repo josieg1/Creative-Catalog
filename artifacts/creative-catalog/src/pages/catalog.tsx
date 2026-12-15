@@ -469,7 +469,6 @@ export default function CatalogPage() {
 
           {hasFilters && (
             <div className="active-filters" aria-label="Active filters">
-              <span className="active-filters-label">Active</span>
               {search.trim() && (
                 <button type="button" className="chip chip-input state" onClick={() => applyFilters({ search: '' })} aria-label={`Remove search ${search.trim()}`} data-testid="chip-search">
                   <span>“{search.trim()}”</span><PixelIcon name="close" />
@@ -485,7 +484,7 @@ export default function CatalogPage() {
                   <span>{prettyTag(tag)}</span><PixelIcon name="close" />
                 </button>
               ))}
-              <button type="button" className="btn btn-text active-filters-clear" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedGroupId: '', selectedTags: [] })} data-testid="filter-clear-tags">Clear all</button>
+              <button type="button" className="btn btn-outlined active-filters-clear" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedGroupId: '', selectedTags: [] })} data-testid="filter-clear-tags">Clear all</button>
             </div>
           )}
 

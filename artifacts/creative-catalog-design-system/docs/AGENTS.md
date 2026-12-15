@@ -120,6 +120,17 @@ states, empty states). Icon size is responsive: set `--icon-size` (or use
 
 ## Interaction (ASCII grammar)
 
+### Catalog directory and index-label conventions
+
+- Filter rails use a quiet property-sheet surface, a compact mono `FILTERS` toolbar, a solid Categories `GroupBox`, and a dotted Tags `GroupBox`.
+- Separate category groups, expanded lists, and tag groups with **1px dotted horizontal rules**. Keep outer panel frames solid where appropriate.
+- Directory selections are full-width, square reverse-video bars. Do not notch or round these rows. Expanded child lists have no vertical left rule or inset container margin; indent only their labels.
+- Shelf pills and tag labels use paper backgrounds and 1px hairline borders, not flat gray fills. Tag labels separate an uppercase group prefix from its value with a dotted vertical rule.
+- Applied filters appear in a compact strip with removable chips and a small outlined `Clear all` button. Do not add a visible `ACTIVE` label; retain the accessible “Active filters” name.
+- Keep Images / Grid / List together on one non-wrapping row. If space runs out, move the whole group beneath the heading instead of splitting its options.
+- Searches use paper backgrounds and hard 1px hairlines. Pressed controls stay stationary.
+- Desktop filter widths may resize from 240–480px in 8px steps, defaulting to 304px. Preserve the mobile drawer, align the top bar, and offer keyboard resizing and reset.
+
 Every interactive element follows the same eight rules, defined once at the end of
 `src/preview/catalog.css` (the consuming app mirrors them). States switch instantly,
 like a terminal redraw: no easing, fades, zoom or rotating chevrons.

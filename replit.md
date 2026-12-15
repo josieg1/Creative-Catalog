@@ -47,6 +47,9 @@ The hard rules, in short:
   - Disclosure is `[+]` / `[-]`. Loading is stepped, never smooth.
   - No easing, fades or zoom. The one exception is the phone filters drawer, which slides in 6 steps.
 - **Layout:**
+  - Filter directories use square reverse-video rows and dotted horizontal dividers; expanded lists have no vertical left rule.
+  - Shelf/tag labels use paper with 1px borders, not gray fills; tag prefixes have dotted cell dividers.
+  - Applied filters have removable chips and a compact outlined Clear all button, with no visible ACTIVE label.
   - Images lead: thumbnails, with titles below them, never over them. Under each listing is a category pill and a quiet metadata line.
   - The Add button sits at the right of the top bar.
   - On phones, the site icon opens the filters drawer.

@@ -48,7 +48,7 @@ These all apply on every change.
   - `--shadow-hard` is the only shadow;
   - states switch instantly: no easing, fades or slides, except the phone drawer's stepped slide.
 - **Interaction:**
-  - **ASCII grammar.** Boxed controls invert on hover; text actions get `[ brackets ]`; focus is a 1px dashed outline; pressed nudges 1px; disabled is dashed and muted.
+  - **ASCII grammar.** Boxed controls invert on hover; text actions get `[ brackets ]`; focus is a 1px dashed outline; pressed thickens the inner frame in place (no movement); disabled is dashed and muted.
   - **Selectable controls** (choices, tabs, checks) thicken their frame on hover instead of filling, so black always means "chosen".
 - **Selected rows:** reverse video plus a `> ` caret, **except rows that already have an icon.** Category rows show their pixel icon and no caret, so the name keeps the room.
 - **Icons:**

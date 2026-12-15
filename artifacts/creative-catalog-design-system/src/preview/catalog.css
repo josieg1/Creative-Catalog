@@ -138,9 +138,9 @@ button { cursor: pointer; }
 .cc-demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
 :root { --cc-px: 2px; --cc-notch: polygon(var(--cc-px) 0, calc(100% - var(--cc-px)) 0, 100% var(--cc-px), 100% calc(100% - var(--cc-px)), calc(100% - var(--cc-px)) 100%, var(--cc-px) 100%, 0 calc(100% - var(--cc-px)), 0 var(--cc-px)); }
 /* Pixel buttons: square with notched corners; states switch instantly (no easing), hover inverts,
-   press nudges 1px down-right like a hardware key, focus and disabled use dashed text-mode outlines. */
+   press thickens the inner frame in place (no movement), focus and disabled use dashed outlines. */
 .cc-button { position: relative; display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border: 1px solid transparent; border-radius: 0; clip-path: var(--cc-notch); font: 500 13px/1 var(--app-font-sans); text-decoration: none; transition: none; }
-.cc-button:active:not(:disabled) { transform: translate(1px, 1px); }
+.cc-button:active:not(:disabled):not(.cc-button--quiet):not(.cc-button--link) { box-shadow: inset 0 0 0 2px currentColor; }
 .cc-button:focus-visible { outline: 1px dashed var(--color-foreground); outline-offset: -5px; }
 .cc-button:disabled { cursor: not-allowed; border: 1px dashed var(--color-input); background: transparent; color: var(--color-muted-foreground); }
 .cc-button--primary { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-primary-foreground); }
@@ -449,7 +449,7 @@ button { cursor: pointer; }
    2 Hover, text action ........ [ brackets ] appear around the label
    3 Selected ................. reverse video; list rows without an icon add a "> " caret
    4 Focus .................... 1px dashed outline (inset on boxed controls)
-   5 Pressed .................. nudge 1px down-right
+   5 Pressed .................. heavier inner frame in place (no movement)
    6 Disabled ................. dashed box, muted ink, no hover
    7 Disclosure ............... [+] closed, [-] open
    8 Busy ..................... stepped spinner, stepped scanline skeleton
@@ -491,9 +491,9 @@ button { cursor: pointer; }
 :is(.cc-button, .cc-nav-link, .cc-theme-option, .cc-category-list button, .cc-tag-option, .cc-tag-count, .cc-tag-group-toggle,
   .cc-tag-search-control button, .cc-tag-add-row button, .cc-dialog-close, .cc-state-samples > button):focus-visible { outline: var(--cc-dash); outline-offset: -4px; }
 
-/* 5 · pressed */
+/* 5 · pressed: stays in place with a heavier inner frame */
 :is(.cc-nav-link, .cc-theme-option, .cc-category-list button, .cc-tag-option, .cc-tag-count, .cc-tag-group-toggle,
-  .cc-tag-search-control button, .cc-tag-add-row button, .cc-dialog-close, .cc-selected-tags button):active:not(:disabled) { transform: translate(1px, 1px); }
+  .cc-tag-search-control button, .cc-tag-add-row button, .cc-dialog-close, .cc-selected-tags button):active:not(:disabled) { box-shadow: inset 0 0 0 2px currentColor; }
 
 /* 6 · disabled */
 :is(.cc-tag-add-row button, .cc-tag-option, .cc-input, .cc-textarea):disabled { border: 1px dashed var(--color-input); background: transparent; color: var(--color-muted-foreground); opacity: 1; cursor: not-allowed; }
@@ -538,11 +538,11 @@ button { cursor: pointer; }
 .cc-state-samples .is-text::after { content: ']'; margin-left: 2px; font-family: var(--app-font-mono); }
 .cc-state-samples .is-text { border-color: transparent; background: transparent; }
 .cc-state-samples .is-focus { outline: var(--cc-dash); outline-offset: -4px; }
-.cc-state-samples .is-pressed { transform: translate(1px, 1px); border-color: var(--cc-ink); }
+.cc-state-samples .is-pressed { border-color: var(--cc-ink); box-shadow: inset 0 0 0 2px var(--cc-ink); }
 .cc-state-samples .is-disclosure::after { content: '[+]'; margin-left: 12px; font: 500 11px/1 var(--app-font-mono); }
 .cc-ascii-legend { margin: 8px 0 0; padding: 12px 16px; border: 1px dashed var(--color-border); color: var(--color-muted-foreground); font: 11px/1.7 var(--app-font-mono); white-space: pre; overflow-x: auto; }
 @media (hover: hover) { .cc-state-samples > button:hover { border-color: var(--cc-ink); background: var(--cc-ink); color: var(--cc-paper); } }
-.cc-state-samples > button:active { transform: translate(1px, 1px); }
+.cc-state-samples > button:active { box-shadow: inset 0 0 0 2px currentColor; }
 .cc-button--quiet::before, .cc-button--link::before { margin-right: -4px; }
 .cc-button--quiet::after, .cc-button--link::after { margin-left: -4px; }
 .cc-tag-group-toggle .cc-tag-group-count { margin-left: auto; }

@@ -13,7 +13,7 @@
  * Interaction (the ASCII grammar, with one refinement for selectable controls):
  *   hover      boxed actions invert; selectable controls (choices, tabs, checkboxes, radios)
  *              thicken their frame instead, so hover never looks like "selected"
- *   pressed    inverted and nudged 1px
+ *   pressed    inverted in place (no movement)
  *   selected   filled black (choices, tabs) or marked (checkbox X, radio dot)
  *   focus      1px dashed outline inside boxed controls, 2px outside small marks
  *   disabled   dashed rule, muted ink; unavailable fields are dithered
@@ -39,7 +39,7 @@
 .cc-choices--separate { gap: 8px; }
 .cc-choices--separate .cc-choice { margin-left: 0; clip-path: var(--notch); }
 @media (hover: hover) { .cc-choice:hover:not(:disabled):not([aria-checked='true']):not([aria-selected='true']) { z-index: 1; box-shadow: inset 0 0 0 1px var(--cc-ctl-ink); } }
-.cc-choice:active:not(:disabled) { z-index: 1; background: var(--cc-ctl-ink); color: var(--cc-ctl-paper); transform: translate(1px, 1px); }
+.cc-choice:active:not(:disabled) { z-index: 1; background: var(--cc-ctl-ink); color: var(--cc-ctl-paper); }
 .cc-choice[aria-checked='true'], .cc-choice[aria-selected='true'] { z-index: 1; background: var(--cc-ctl-ink); color: var(--cc-ctl-paper); font-weight: 600; }
 .cc-choice:focus-visible { z-index: 2; outline: 1px dashed currentColor; outline-offset: -5px; }
 .cc-choice:disabled { border-style: dashed; border-color: var(--cc-ctl-rule); color: var(--cc-ctl-muted); cursor: not-allowed; }
@@ -87,7 +87,7 @@
 .cc-select-value { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cc-select-placeholder { color: var(--cc-ctl-muted); }
 @media (hover: hover) { .cc-select:hover:not(:disabled) { box-shadow: 2px 2px 0 0 var(--cc-ctl-ink), inset 0 0 0 1px var(--cc-ctl-ink); } }
-.cc-select:active:not(:disabled), .cc-select[aria-expanded='true'] { background: var(--cc-ctl-ink); color: var(--cc-ctl-paper); box-shadow: none; transform: translate(2px, 2px); }
+.cc-select:active:not(:disabled), .cc-select[aria-expanded='true'] { background: var(--cc-ctl-ink); color: var(--cc-ctl-paper); box-shadow: none; }
 .cc-select:focus-visible { outline: 1px dashed currentColor; outline-offset: -5px; }
 .cc-select:disabled { border-style: dashed; border-color: var(--cc-ctl-rule); box-shadow: none; color: var(--cc-ctl-muted); cursor: not-allowed; }
 .cc-select + .cc-menu { top: calc(100% + 4px); left: 0; }

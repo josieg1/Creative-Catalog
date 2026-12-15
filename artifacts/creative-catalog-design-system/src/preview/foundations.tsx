@@ -215,7 +215,7 @@ export function LayoutPage() {
         </div>
         <pre className="cc-ascii-legend">{`hover   boxed  ->  reverse video        selected  ->  reverse video + "> "
 hover   text   ->  [ label ]            focus     ->  1px dashed outline
-pressed        ->  nudge 1px            disabled  ->  dashed box, muted ink
+pressed        ->  2px inner frame      disabled  ->  dashed box, muted ink
 disclosure     ->  [+] closed  [-] open busy      ->  stepped spinner, scanlines`}</pre>
         <p className="cc-field-hint">Every state switches instantly, like a terminal redraw: no easing, fades or zoom. Hover and focus the last sample to see the live states.</p>
       </section>

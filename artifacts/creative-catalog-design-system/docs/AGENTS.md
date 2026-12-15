@@ -129,7 +129,7 @@ like a terminal redraw: no easing, fades, zoom or rotating chevrons.
 | Hover | Reverse video: ink and paper swap | `[ label ]` brackets appear; space is reserved so nothing shifts |
 | Selected | Reverse video; list rows add a `> ` caret, except rows that already have an icon (the name keeps the room) | — |
 | Focus | 1px dashed outline, inset 4px (survives the corner notch) | 1px dashed outline, 2px outside |
-| Pressed | Nudge 1px down and right | — |
+| Pressed | Heavier 2px inner frame in place (no movement) | — |
 | Disabled | Dashed box, muted ink, no hover | Brackets stay hidden |
 | Disclosure | `[+]` closed, `[-]` open, in Red Hat Mono | — |
 | Busy | Spinner turns in 8 steps; skeletons are stepped scanlines | — |
@@ -225,7 +225,7 @@ The system's retro character comes from Xerox Star/GlobalView property sheets, n
 These controls follow the ASCII grammar, with one refinement for selectable controls (choices, tabs, checkboxes, radios):
 
 - **Hover** thickens the frame instead of inverting, so hover never looks like "selected".
-- **Pressed** inverts and nudges the control 1px.
+- **Pressed** inverts in place (no movement).
 - **Selected** is filled black, or marked with the X or dot.
 - **Focus** is a 1px dashed outline.
 - **Disabled** is a dashed rule.

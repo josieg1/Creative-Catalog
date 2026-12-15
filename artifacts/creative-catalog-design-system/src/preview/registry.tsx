@@ -157,7 +157,7 @@ export const NAV_GROUPS: NavGroup[] = [
     entries: [{
       id: 'button',
       name: 'Buttons',
-      description: 'Pixel buttons: notched corners, instant inverted hover, pressed nudge, bracketed text actions.',
+      description: 'Pixel buttons: notched corners, instant inverted hover, stationary inner-frame press, bracketed text actions.',
       Page: ButtonDemo,
     }],
   },

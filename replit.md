@@ -42,7 +42,7 @@ The hard rules, in short:
 - **Interaction (the ASCII grammar):**
   - Hover on a boxed control inverts it (reverse video). Hover on a text action shows `[ brackets ]`.
   - Selected is reverse video plus a `> ` caret; rows with an icon (category rows) skip the caret.
-  - Focus is a 1px dashed outline. Pressed nudges the control 1px. Disabled is a dashed box with muted text.
+  - Focus is a 1px dashed outline. Pressed thickens the inner frame in place (no movement). Disabled is a dashed box with muted text.
   - Disclosure is `[+]` / `[-]`. Loading is stepped, never smooth.
   - No easing, fades or zoom. The one exception is the phone filters drawer, which slides in 6 steps.
 - **Layout:**

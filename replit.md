@@ -4,6 +4,8 @@ A shared, image-first index of visual archives, printed matter, tools and Are.na
 
 ## Design system — read before any UI change
 
+> **Taking over the site redesign?** Start with `.agents/memory/site-redesign-guide.md`. It has the plan, the component map, the spacing rules and how to check your work.
+
 The UI has one design system: `artifacts/creative-catalog-design-system`. Its rules live in
 `artifacts/creative-catalog-design-system/docs/AGENTS.md`. Read it (and the relevant
 `docs/references/components/*.md`) before changing anything visual, in the design system
@@ -24,6 +26,13 @@ The hard rules, in short:
 
   Always use the font variables (`--font-display`, `--font-ui`, `--font-mono` …). Never use the small Redaction cuts.
 - **Geometry:** square corners with the 2px pixel notch (`--notch`), dashed ASCII rules, `>` markers and `[ ]` brackets. No rounded corners and no drop shadows.
+- **Spacing:** an 8-point grid with 4px half steps (Material 3).
+  - **Between components:** multiples of 8. 4, 12 and 20 only inside a component.
+  - **By relationship:** use the rhythm tokens (`--space-related` 8, `--space-group` 16, `--space-inset` 24, `--space-section` 32, `--space-region` 64).
+  - **Breakpoints:** only the window size classes (600, 840, 1200, 1600). Use `--window-margin`, `--window-gutter`, `--pane-spacer` and `--pane-fixed` rather than numbers.
+  - **Primitives:** layout comes from `layout.css` (`.cc-page`, `.cc-panes`, `.cc-feed`, `.cc-stack`, `.cc-cluster`, `.cc-target`).
+  - **Touch targets:** at least 48px.
+  - **Enforced:** `check:design` fails off-grid spacing, Tailwind half steps and other breakpoints. See AGENTS.md → "Spacing and layout".
 - **Icons:** Streamline Pixel only; never use Lucide.
   - `PixelIcon` (`…/components/ui/pixel-icon`) for the UI's short names.
   - Any of the 662 library icons from `…/components/ui/pixel-icons`, as `<PixelIcon icon={pxMusicVinylRecord} />`. Browse them at `/design-system/#page=pixel-icon-library`.
@@ -32,7 +41,7 @@ The hard rules, in short:
   - Keep the "Icons by Streamline, CC BY 4.0" credit.
 - **Interaction (the ASCII grammar):**
   - Hover on a boxed control inverts it (reverse video). Hover on a text action shows `[ brackets ]`.
-  - Selected is reverse video plus a `> ` caret.
+  - Selected is reverse video plus a `> ` caret; rows with an icon (category rows) skip the caret.
   - Focus is a 1px dashed outline. Pressed nudges the control 1px. Disabled is a dashed box with muted text.
   - Disclosure is `[+]` / `[-]`. Loading is stepped, never smooth.
   - No easing, fades or zoom. The one exception is the phone filters drawer, which slides in 6 steps.

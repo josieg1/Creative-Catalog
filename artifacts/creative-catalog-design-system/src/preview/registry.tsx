@@ -1,4 +1,5 @@
 import { lazy, type ComponentType } from 'react';
+import { SpacingDemo, TargetsDensityDemo, WindowClassesDemo } from './demos/spacing';
 import {
   BrandPage,
   ColorsPage,
@@ -125,9 +126,24 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     name: 'Layout',
     entries: [{
+      id: 'spacing',
+      name: 'Spacing',
+      description: 'The 8-point grid with 4px half steps, and spacing by relationship: tight, related, group, inset, section, region.',
+      Page: SpacingDemo,
+    }, {
+      id: 'window-classes',
+      name: 'Window classes and panes',
+      description: 'Material 3 window size classes, margins, gutters, panes and the spacer between them.',
+      Page: WindowClassesDemo,
+    }, {
+      id: 'targets-density',
+      name: 'Targets and density',
+      description: 'Minimum hit areas (48px on touch) and denser control heights for mouse-driven views.',
+      Page: TargetsDensityDemo,
+    }, {
       id: 'spacing-shape',
-      name: 'Spacing and shape',
-      description: 'The compact spacing rhythm, fine rules, and square, pixel-notched edges.',
+      name: 'Shape and states',
+      description: 'Square, pixel-notched edges, fine rules and the ASCII interaction states.',
       Page: LayoutPage,
     }, {
       id: 'patterns',

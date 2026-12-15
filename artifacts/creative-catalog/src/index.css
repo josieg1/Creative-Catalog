@@ -2,4 +2,5 @@
  * dark), the base layer, utilities and the responsive pixel-icon sizing. Change tokens in
  * artifacts/creative-catalog-design-system/tokens.json, not here. Site layout lives in app.css. */
 @import "@workspace/creative-catalog-design-system/styles.css";
+@import "@workspace/creative-catalog-design-system/layout.css";
 @source "./";

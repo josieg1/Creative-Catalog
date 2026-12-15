@@ -14,6 +14,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Tailwind responsive variants follow the window size classes: sm = medium, md = expanded, lg = large, xl = extra-large. */
+/* __DS_BREAKPOINTS__ */
+
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-border: hsl(var(--border));
@@ -340,6 +343,15 @@
 }
 
 /*
+ * Spacing and layout (Material 3). Every space is a step of the 4px grid (--space-0 … --space-24),
+ * named by relationship where it can be (--space-tight, -related, -group, -section, -region).
+ * Window margins, gutters, pane spacers and the fixed pane width change with the window size class
+ * (compact < 600, medium < 840, expanded < 1200, large < 1600, extra-large). --target-min is 48px
+ * on touch screens, 24px with a mouse. Generated from tokens.json → spacing and layout.
+ */
+/* __DS_LAYOUT__ */
+
+/*
  * Pixel icons — responsive sizing. Icons fill var(--icon-size); override the variable on any
  * component (e.g. .chip { --icon-size: var(--icon-size-sm); }) or per breakpoint.
  */
@@ -360,7 +372,9 @@
   flex: none;
   width: var(--icon-size);
   height: var(--icon-size);
-  shape-rendering: crispEdges;
+  /* The art is a 21-pixel grid. Below 21px, crisp edges drop whole rows of pixels (a plus can
+     vanish on 1x screens), so small icons render smoothed; large ones stay crisp. */
+  shape-rendering: auto;
   vertical-align: middle;
   /* Decorative: clicks go to the control around the icon. */
   pointer-events: none;
@@ -368,4 +382,5 @@
 .pixel-icon--sm { --icon-size: var(--icon-size-sm); }
 .pixel-icon--lg { --icon-size: var(--icon-size-lg); }
 .pixel-icon--xl { --icon-size: var(--icon-size-xl); }
+.pixel-icon--lg, .pixel-icon--xl, .pixel-icon--crisp { shape-rendering: crispEdges; }
 

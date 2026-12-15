@@ -127,7 +127,7 @@ like a terminal redraw: no easing, fades, zoom or rotating chevrons.
 | State | Boxed control (button, chip, row, toggle) | Text action (link, back, quiet button) |
 |---|---|---|
 | Hover | Reverse video: ink and paper swap | `[ label ]` brackets appear; space is reserved so nothing shifts |
-| Selected | Reverse video; list rows add a `> ` caret | — |
+| Selected | Reverse video; list rows add a `> ` caret, except rows that already have an icon (the name keeps the room) | — |
 | Focus | 1px dashed outline, inset 4px (survives the corner notch) | 1px dashed outline, 2px outside |
 | Pressed | Nudge 1px down and right | — |
 | Disabled | Dashed box, muted ink, no hover | Brackets stay hidden |
@@ -139,6 +139,61 @@ Inputs keep a hard 1px rule that turns to ink on hover and gains the dashed focu
 outline; the caret is a block where the browser supports `caret-shape`. Text
 selection is reverse video. Do not add hover colors, shadows or transitions outside
 these rules; if a new control needs a state, pick the row above that fits it.
+
+## Spacing and layout
+
+Spacing follows Material 3 and an 8-point grid with 4px half steps. Tokens come from `tokens.json` (`spacing`, `layout`) and are generated into `styles.css`; layout primitives are in `layout.css` (export `./layout.css`, import after `styles.css`). Style guide: Layout → Spacing, Window classes and panes, Targets and density.
+
+**Scale.** `--space-0 … --space-24`: 0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96px. Tailwind's numeric classes give the same values (`p-3` = 12px).
+- Between components and layout regions, use multiples of 8.
+- 4, 12 and 20 are for spacing inside one component: an icon beside its label, a tag's padding.
+- 1px and 2px are only for hairlines, the notch and 1px nudges.
+
+**Rhythm.** Space by relationship (proximity): the closer two things are related, the less space between them. Prefer these names to raw steps.
+
+| Token | Value | Between |
+|---|---|---|
+| `--space-tight` | 4px | Parts of one control (icon and label) |
+| `--space-related` | 8px | Items of one set: chips, a label and its field, a title and its meta |
+| `--space-group` | 16px | Components in a group: fields of a form, parts of a card, rows of a sheet |
+| `--space-inset` | 24px | Padding around a whole container: card, panel, dialog, sheet body |
+| `--space-section` | 32px | Groups: sections of a page, a heading and what it introduces |
+| `--space-region` | 64px | Major regions: page header and body, the end of a page |
+
+For a hero or other large type, step the rhythm up one level rather than inventing values.
+
+**Window size classes.** Layouts change only at these widths. Tailwind's `sm: md: lg: xl:` are remapped to them. Per class, `--window-margin`, `--window-gutter`, `--pane-spacer` and `--pane-fixed` change on their own:
+
+| Class | Width | Margin | Gutter | Pane spacer | Panes |
+|---|---|---|---|---|---|
+| compact | < 600 | 16 | 8 | — | 1 (others stack or slide in) |
+| medium | 600–839 | 24 | 16 | — | 1 |
+| expanded | 840–1199 | 24 | 16 | 24 | 2 |
+| large | 1200–1599 | 24 | 16 | 24 | 2 |
+| extra-large | ≥ 1600 | 32 | 24 | 24 | 2 |
+
+- **Panes:** one flexible pane; any other has a fixed width (`--pane-fixed` 304px, `--pane-supporting` 360px).
+- **Content width:** page content stops growing at `--content-max` (1920px); reading text at `--measure` (68ch).
+
+**Primitives (`layout.css`):**
+
+| Class | Use |
+|---|---|
+| `.cc-page` | Page body with window margins |
+| `.cc-panes` | List–detail; `--supporting` for a right pane, `--split` for equal panes; stacks under 840px |
+| `.cc-feed` | Card grid with the window gutter; set `--feed-min` |
+| `.cc-stack` / `.cc-cluster` / `.cc-inset` | Column, wrapping row and padding, spaced with `data-space="tight / related / group / inset / section / region"` |
+| `.cc-measure` | Reading line length |
+| `.cc-target` | Invisible hit area of at least `--target-min` (48px on touch screens, 24px with a mouse) around a small control |
+| `[data-density="-1" or "-2"]` | Control heights 4px shorter per step, for dense mouse-driven views. Touch screens ignore it |
+| `.cc-show-grid` | 4px grid overlay while building |
+
+**Enforced by `pnpm run check:design`:**
+- spacing values in the checked CSS that are off the grid;
+- Tailwind half steps (`p-1.5`) and arbitrary pixel spacing (`gap-[13px]`) in app and design-system code;
+- width breakpoints other than 600, 840, 1200 and 1600 (or one less for `max-width`).
+
+**Icons and the grid.** Pixel icons are 21-pixel art. Below 21px they render smoothed; `.pixel-icon--lg`, `--xl` and `--crisp` keep them crisp.
 
 ## Patterns and core controls (the retro feel)
 

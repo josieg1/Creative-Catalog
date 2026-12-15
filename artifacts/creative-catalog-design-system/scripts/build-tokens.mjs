@@ -179,6 +179,8 @@ function buildCss(tokens) {
   );
   replacements.__DS_RADIUS__ = resolveValue(tokens.radius.base, tokens);
   replacements.__DS_SPACING__ = resolveValue(tokens.spacing.base, tokens);
+  replacements["/* __DS_LAYOUT__ */"] = layoutCss(tokens);
+  replacements["/* __DS_BREAKPOINTS__ */"] = breakpointCss(tokens);
 
   for (const [token, value] of Object.entries(replacements)) {
     css = css.split(token).join(value);
@@ -191,6 +193,48 @@ function buildCss(tokens) {
     );
   }
   return css;
+}
+
+/** Entries of a token group, without its $-prefixed metadata. */
+const entries = (group) => Object.entries(group).filter(([key]) => !key.startsWith("$"));
+
+/** Spacing scale, rhythm, window-class layout values, targets and density, as CSS. */
+function layoutCss(tokens) {
+  const v = (node) => resolveValue(node, tokens);
+  const { layout, spacing } = tokens;
+  const classes = entries(layout.windowClass);
+  const perClass = ([, c]) =>
+    `--window-margin: ${v(c.margin)}; --window-gutter: ${v(c.gutter)}; --pane-spacer: ${v(c.spacer)}; --pane-fixed: ${v(c.pane)};`;
+  const root = [
+    ...entries(spacing.scale).map(([key, node]) => `  --space-${key}: ${v(node)};`),
+    ...entries(spacing.rhythm).map(([key, node]) => `  --space-${key}: ${v(node)};`),
+    `  ${perClass(classes[0])}`,
+    `  --pane-supporting: ${v(layout.supportingPane)};`,
+    `  --content-max: ${v(layout.contentMax)};`,
+    `  --measure: ${v(layout.measure)};`,
+    `  --target-coarse: ${v(layout.target.coarse)};`,
+    `  --target-fine: ${v(layout.target.fine)};`,
+    `  --target-min: var(--target-fine);`,
+    `  --density: 0;`,
+    `  --density-step: ${v(layout.density.step)};`,
+  ];
+  const media = classes
+    .slice(1)
+    .map((entry) => `@media (min-width: ${v(entry[1].minWidth)}) {\n  :root { ${perClass(entry)} }\n}`);
+  return [
+    `:root {\n${root.join("\n")}\n}`,
+    ...media,
+    `@media (pointer: coarse) {\n  :root { --target-min: var(--target-coarse); }\n}`,
+  ].join("\n");
+}
+
+/** Window-class breakpoints for Tailwind's responsive variants (sm: md: lg: xl:). */
+function breakpointCss(tokens) {
+  const names = ["sm", "md", "lg", "xl"];
+  return entries(tokens.layout.windowClass)
+    .slice(1)
+    .map(([, c], index) => `  --breakpoint-${names[index]}: ${resolveValue(c.minWidth, tokens)};`)
+    .join("\n");
 }
 
 function buildTs(tokens) {
@@ -209,6 +253,10 @@ function buildTs(tokens) {
     },
     radius: resolveValue(tokens.radius.base, tokens),
     spacing: resolveValue(tokens.spacing.base, tokens),
+    space: Object.fromEntries(entries(tokens.spacing.scale).map(([key, node]) => [key, resolveValue(node, tokens)])),
+    rhythm: Object.fromEntries(entries(tokens.spacing.rhythm).map(([key, node]) => [key, resolveValue(node, tokens)])),
+    windowClass: Object.fromEntries(entries(tokens.layout.windowClass).map(([name, c]) => [name, Object.fromEntries(entries(c).map(([key, node]) => [key, resolveValue(node, tokens)]))])),
+    target: { coarse: resolveValue(tokens.layout.target.coarse, tokens), fine: resolveValue(tokens.layout.target.fine, tokens) },
   };
   return `/* GENERATED FROM tokens.json -- DO NOT EDIT. Run scripts/build-tokens.mjs. */
 // Portable design tokens (colors as hex). Web consumes the theme via

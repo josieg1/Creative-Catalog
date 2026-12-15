@@ -1,0 +1,96 @@
+/*
+ * Creative Catalog — layout primitives. Import after styles.css (which holds the spacing and
+ * layout tokens). Spacing follows Material 3: a 4px grid, space by relationship, margins and
+ * gutters per window size class, a spacer between panes, and minimum targets.
+ *
+ *   .cc-page       the page body: window margins on both sides, stops at --content-max
+ *   .cc-panes      list–detail: a fixed pane and a flexible one, a spacer between;
+ *                  stacked under 840px (compact and medium have one pane)
+ *   .cc-feed       a grid of cards that fills the width, with the window gutter between
+ *   .cc-stack      a column of things spaced by relationship (data-space="tight|related|group|inset|section|region")
+ *   .cc-cluster    a wrapping row (chips, buttons, meta), related spacing
+ *   .cc-inset      padding inside a container (data-space as above; --squish halves the vertical)
+ *   .cc-measure    keeps reading text to a comfortable line length
+ *   .cc-target     makes a small control's hit area at least --target-min (48px on touch screens)
+ *   [data-density] -1 or -2 tightens control heights by 4px a step; ignored on touch screens
+ */
+
+:root {
+  --cc-layout-rule: hsl(var(--border));
+  --cc-layout-grid: hsl(var(--foreground) / 0.08);
+}
+
+/* ---------- Page and panes ---------- */
+.cc-page {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--window-margin);
+}
+
+.cc-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-section);
+}
+@media (min-width: 840px) {
+  .cc-panes { grid-template-columns: var(--pane-fixed) minmax(0, 1fr); column-gap: var(--pane-spacer); }
+  /* Supporting pane: the flexible pane first, details at a fixed width beside it. */
+  .cc-panes--supporting { grid-template-columns: minmax(0, 1fr) var(--pane-supporting); }
+  /* Two flexible panes of equal weight. */
+  .cc-panes--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+/* A pane that scrolls on its own, separated by a rule instead of space. */
+.cc-pane--ruled { border-inline-end: 1px solid var(--cc-layout-rule); padding-inline-end: var(--pane-spacer); }
+@media (max-width: 839px) {
+  .cc-pane--ruled { border-inline-end: 0; padding-inline-end: 0; }
+}
+
+.cc-feed {
+  --feed-min: 200px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--feed-min), 100%), 1fr));
+  gap: var(--window-gutter);
+}
+
+/* ---------- Spacing by relationship ---------- */
+.cc-stack { display: flex; flex-direction: column; gap: var(--stack-space, var(--space-group)); }
+.cc-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--stack-space, var(--space-related)); }
+.cc-inset { padding: var(--stack-space, var(--space-inset)); }
+.cc-inset--squish { padding-block: calc(var(--stack-space, var(--space-group)) / 2); }
+
+:is(.cc-stack, .cc-cluster, .cc-inset)[data-space='tight'] { --stack-space: var(--space-tight); }
+:is(.cc-stack, .cc-cluster, .cc-inset)[data-space='related'] { --stack-space: var(--space-related); }
+:is(.cc-stack, .cc-cluster, .cc-inset)[data-space='group'] { --stack-space: var(--space-group); }
+:is(.cc-stack, .cc-cluster, .cc-inset)[data-space='inset'] { --stack-space: var(--space-inset); }
+:is(.cc-stack, .cc-cluster, .cc-inset)[data-space='section'] { --stack-space: var(--space-section); }
+:is(.cc-stack, .cc-cluster, .cc-inset)[data-space='region'] { --stack-space: var(--space-region); }
+
+.cc-measure { max-width: var(--measure); }
+
+/* ---------- Targets ---------- */
+/* The visible control keeps its size; an invisible box centred on it takes the clicks. */
+.cc-target { position: relative; }
+.cc-target::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--target-min));
+  height: max(100%, var(--target-min));
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- Density ---------- */
+[data-density='-1'] { --density: -1; }
+[data-density='-2'] { --density: -2; }
+@media (pointer: coarse) {
+  [data-density] { --density: 0; }
+}
+
+/* ---------- Grid overlay (for checking alignment while building) ---------- */
+.cc-show-grid {
+  background-image:
+    repeating-linear-gradient(0deg, var(--cc-layout-grid) 0 1px, transparent 1px var(--space-1)),
+    repeating-linear-gradient(90deg, var(--cc-layout-grid) 0 1px, transparent 1px var(--space-1));
+}

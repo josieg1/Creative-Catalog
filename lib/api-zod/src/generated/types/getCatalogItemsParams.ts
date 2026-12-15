@@ -30,6 +30,14 @@ search?: string;
  */
 tags?: string[];
 /**
+ * Match items containing at least one supplied tag; supports every catalog tag group.
+ * @maxItems 12
+ * @items.minLength 3
+ * @items.maxLength 60
+ * @items.pattern ^[a-z][a-z0-9-]*:[a-z0-9]+(?:-[a-z0-9]+)*$
+ */
+anyTags?: string[];
+/**
  * @minimum 1
  * @maximum 500
  */

@@ -73,6 +73,21 @@ paths:
               minLength: 3
               maxLength: 60
               pattern: "^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$"
+        - name: anyTags
+          in: query
+          required: false
+          description: Match items containing at least one supplied tag; supports every catalog tag group.
+          style: form
+          explode: true
+          schema:
+            type: array
+            uniqueItems: true
+            maxItems: 12
+            items:
+              type: string
+              minLength: 3
+              maxLength: 60
+              pattern: "^[a-z][a-z0-9-]*:[a-z0-9]+(?:-[a-z0-9]+)*$"
         - name: limit
           in: query
           required: false

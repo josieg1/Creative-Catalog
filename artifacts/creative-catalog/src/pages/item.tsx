@@ -2,8 +2,9 @@ import { useEffect, useLayoutEffect, useState, type FormEvent, type MouseEvent }
 import { Link, useLocation, useParams } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import { GroupBox, Sheet, SheetActions, SheetRow } from '@workspace/creative-catalog-design-system/components/ui/sheet';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import {
+  getGetCatalogItemsQueryOptions,
   getGetCatalogCategoriesQueryKey,
   getGetCatalogItemQueryKey,
   getGetCatalogItemsQueryKey,
@@ -26,6 +27,7 @@ import { ShelfPicker } from '@/components/shelf-picker';
 import { CategoryIcon } from '@workspace/creative-catalog-design-system/components/ui/category-icon';
 import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
 import { getCatalogTagFilterHref } from '@/lib/catalog-pagination';
+import { chunkRelatedTags, selectRelatedCatalogItems } from '@/lib/catalog-related';
 import { isStaticSite } from '@/lib/static-site';
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
 
@@ -37,6 +39,9 @@ type EditValues = {
   description: string;
   contributor: string;
 };
+
+const relatedItemsPerTag = 12;
+const relatedItemsLimit = 6;
 
 const emptyFacets: CatalogFacetFormValues = {
   topics: [],
@@ -141,6 +146,26 @@ export default function ItemPage() {
   }, [itemQuery.data]);
 
   const item = itemQuery.data;
+  const itemTags = [...new Set(item?.tags ?? [])];
+  const relatedTagBatches = chunkRelatedTags(itemTags);
+  const relatedQueries = useQueries({
+    queries: relatedTagBatches.map((tags) => {
+      const params = { anyTags: tags, limit: relatedItemsPerTag };
+      return getGetCatalogItemsQueryOptions(params, {
+        query: {
+          queryKey: getGetCatalogItemsQueryKey(params),
+          staleTime: 5 * 60 * 1000,
+        },
+      });
+    }),
+  });
+  const relatedItems = selectRelatedCatalogItems(
+    item ?? { id, tags: [] },
+    relatedQueries.flatMap((query) => query.data ?? []),
+    relatedItemsLimit,
+  );
+  const relatedItemsLoading = relatedQueries.some((query) => query.isLoading);
+  const relatedItemsFailed = relatedQueries.some((query) => query.isError);
   const isOwner = !isStaticSite && !sessionQuery.isError && !sessionQuery.isFetching && sessionQuery.data?.authenticated === true;
   /** Catalog link for a shelf, by its stable id when known. */
   const shelfHref = (name: string) => {
@@ -443,6 +468,46 @@ export default function ItemPage() {
           </GroupBox>
         </div>
       </div>
+      <section className="detail-section detail-related" aria-labelledby="heading-related-items" data-testid="related-items">
+        <h2 id="heading-related-items" className="t-title-l">Related entries</h2>
+        {itemTags.length === 0 ? (
+          <p className="field-hint">This entry has no tags to match yet.</p>
+        ) : relatedItemsLoading && relatedItems.length === 0 ? (
+          <p className="field-hint" role="status">Looking for entries with shared tags…</p>
+        ) : relatedItems.length > 0 ? (
+          <>
+            <div className="image-wall related-item-grid">
+              {relatedItems.map((relatedItem) => (
+                <Link
+                  key={relatedItem.id}
+                  href={`/items/${relatedItem.id}`}
+                  className="tile related-item"
+                  title={relatedItem.title}
+                  data-testid={`related-item-${relatedItem.id}`}
+                >
+                  <span className="tile-media">
+                    <ItemThumbnail item={relatedItem} alt={`Thumbnail for ${relatedItem.title}`} />
+                  </span>
+                  <span className="tile-meta">
+                    <span className="meta-pill"><CategoryIcon shelf={relatedItem.category} className="pixel-icon--sm" />{relatedItem.category}</span>
+                  </span>
+                  <span className="tile-caption">
+                    <span className="tile-title">{relatedItem.title}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+            {relatedItemsFailed && <p className="field-hint" role="status">Some related entries could not be checked.</p>}
+          </>
+        ) : relatedItemsFailed ? (
+          <div className="inline-error" role="status">
+            Related entries are unavailable right now.
+            <button type="button" onClick={() => { void Promise.all(relatedQueries.map((query) => query.refetch())); }} data-testid="button-retry-related-items">Retry</button>
+          </div>
+        ) : (
+          <p className="field-hint">No other entries share tags with this entry yet.</p>
+        )}
+      </section>
     </main>
   );
 }

@@ -22,14 +22,16 @@ const READ_ONLY_MESSAGE = 'This is a read-only copy of the catalog. Changes can 
 
 export function filterCatalogItems(
   items: CatalogItem[],
-  params: { categories?: string[]; tags?: string[]; search?: string; limit?: number; offset?: number },
+  params: { categories?: string[]; tags?: string[]; anyTags?: string[]; search?: string; limit?: number; offset?: number },
 ): CatalogItem[] {
   const categories = params.categories?.map(normalizeLabel);
   const search = params.search?.trim().toLowerCase();
   const tags = params.tags ?? [];
+  const anyTags = params.anyTags ?? [];
   const matches = items.filter((item) => {
     if (categories && ![item.category, ...(item.extraCategories ?? [])].some((name) => categories.includes(normalizeLabel(name)))) return false;
     if (tags.length && !tags.every((tag) => item.tags.includes(tag))) return false;
+    if (anyTags.length && !anyTags.some((tag) => item.tags.includes(tag))) return false;
     if (!search) return true;
     const haystack = [
       item.title,
@@ -91,6 +93,7 @@ function route(snapshot: Snapshot, method: string, url: URL): Response {
     return json(filterCatalogItems(items, {
       categories,
       tags: q.getAll('tags'),
+      anyTags: q.getAll('anyTags'),
       search: q.get('search') ?? undefined,
       limit: toNumber(q.get('limit')),
       offset: toNumber(q.get('offset')),

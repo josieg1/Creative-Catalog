@@ -147,7 +147,7 @@ export const getGetCatalogItemsUrl = (params?: GetCatalogItemsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["tags"];
+    const explodeParameters = ["tags","anyTags"];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {

@@ -18,6 +18,8 @@ describe('GET /api/catalog/items pagination', { skip: !canRunDatabaseTests }, ()
   const tagCategory = `Filtered ${marker}`;
   const oneTag = `topic:${marker.slice(0, 48)}`;
   const otherTag = `format:${marker.slice(0, 48)}`;
+  const mediumTag = `medium:${marker.slice(0, 48)}`;
+  const placeTag = `place:${marker.slice(0, 48)}`;
 
   before(async () => {
     const database = await import('@workspace/db');
@@ -52,6 +54,9 @@ describe('GET /api/catalog/items pagination', { skip: !canRunDatabaseTests }, ()
       { title: `${marker}-tag-one`, sourceUrl: `https://example.com/${marker}/tag-one`, category: tagCategory, tags: [oneTag] },
       { title: `${marker}-tag-two`, sourceUrl: `https://example.com/${marker}/tag-two`, category: tagCategory, tags: [otherTag] },
       { title: `${marker}-tag-one-more`, sourceUrl: `https://example.com/${marker}/tag-one-more`, category: tagCategory, tags: [oneTag] },
+      { title: `${marker}-any-tag-both`, sourceUrl: `https://example.com/${marker}/any-tag-both`, category: tagCategory, tags: [mediumTag, placeTag] },
+      { title: `${marker}-any-tag-medium`, sourceUrl: `https://example.com/${marker}/any-tag-medium`, category: tagCategory, tags: [mediumTag] },
+      { title: `${marker}-any-tag-place`, sourceUrl: `https://example.com/${marker}/any-tag-place`, category: tagCategory, tags: [placeTag] },
     ];
     fixtureSourceUrls = fixtureRows.map(({ sourceUrl }) => sourceUrl);
     await db.insert(catalogItemsTable).values(fixtureRows);
@@ -119,7 +124,7 @@ describe('GET /api/catalog/items pagination', { skip: !canRunDatabaseTests }, ()
     assert.deepEqual(second, [`${marker}-tag-one-more`]);
   });
 
-  test('requires every selected tag when multiple tags are supplied', async () => {
+  test('requires every selected filter tag when multiple tags are supplied', async () => {
     const matching = await getTitles(new URLSearchParams([
       ['tags', oneTag],
       ['tags', otherTag],
@@ -129,6 +134,22 @@ describe('GET /api/catalog/items pagination', { skip: !canRunDatabaseTests }, ()
     ]));
 
     assert.deepEqual(matching, [`${marker}-tag-both`]);
+  });
+
+  test('matches any supplied tag across catalog tag groups', async () => {
+    const matching = await getTitles(new URLSearchParams([
+      ['anyTags', mediumTag],
+      ['anyTags', placeTag],
+      ['category', tagCategory],
+      ['search', marker],
+      ['limit', '20'],
+    ]));
+
+    assert.deepEqual(matching, [
+      `${marker}-any-tag-both`,
+      `${marker}-any-tag-medium`,
+      `${marker}-any-tag-place`,
+    ]);
   });
 
   test('filters by stable shelf ID and continues accepting legacy category names', async () => {

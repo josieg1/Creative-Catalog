@@ -175,6 +175,7 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
   const query = {
     ...req.query,
     tags: typeof req.query.tags === "string" ? [req.query.tags] : req.query.tags,
+    anyTags: typeof req.query.anyTags === "string" ? [req.query.anyTags] : req.query.anyTags,
   };
   const parsed = GetCatalogItemsQueryParams.safeParse(query);
   if (!parsed.success) {
@@ -210,6 +211,9 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
   }
   if (parsed.data.tags?.length) {
     conditions.push(arrayContains(catalogItemsTable.tags, parsed.data.tags));
+  }
+  if (parsed.data.anyTags?.length) {
+    conditions.push(arrayOverlaps(catalogItemsTable.tags, parsed.data.anyTags));
   }
   if (parsed.data.search?.trim()) {
     const pattern = `%${parsed.data.search.trim()}%`;

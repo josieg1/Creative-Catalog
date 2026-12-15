@@ -29,6 +29,13 @@ export const getCatalogItemsQueryTagsItemMax = 60;
 export const getCatalogItemsQueryTagsItemRegExp = new RegExp('^(topic|format|era|source):[a-z0-9]+(?:-[a-z0-9]+)*$');
 export const getCatalogItemsQueryTagsMax = 12;
 
+export const getCatalogItemsQueryAnyTagsItemMin = 3;
+export const getCatalogItemsQueryAnyTagsItemMax = 60;
+
+
+export const getCatalogItemsQueryAnyTagsItemRegExp = new RegExp('^[a-z][a-z0-9-]*:[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const getCatalogItemsQueryAnyTagsMax = 12;
+
 export const getCatalogItemsQueryLimitMax = 500;
 
 export const getCatalogItemsQueryOffsetMin = 0;
@@ -41,6 +48,7 @@ export const GetCatalogItemsQueryParams = zod.object({
   "category": zod.coerce.string().optional().describe('Legacy category-name filter retained for existing saved links'),
   "search": zod.coerce.string().optional(),
   "tags": zod.array(zod.coerce.string().min(getCatalogItemsQueryTagsItemMin).max(getCatalogItemsQueryTagsItemMax).regex(getCatalogItemsQueryTagsItemRegExp)).max(getCatalogItemsQueryTagsMax).optional(),
+  "anyTags": zod.array(zod.coerce.string().min(getCatalogItemsQueryAnyTagsItemMin).max(getCatalogItemsQueryAnyTagsItemMax).regex(getCatalogItemsQueryAnyTagsItemRegExp)).max(getCatalogItemsQueryAnyTagsMax).optional().describe('Match items containing at least one supplied tag; supports every catalog tag group.'),
   "limit": zod.coerce.number().int().min(1).max(getCatalogItemsQueryLimitMax).optional(),
   "offset": zod.coerce.number().int().min(getCatalogItemsQueryOffsetMin).optional()
 })

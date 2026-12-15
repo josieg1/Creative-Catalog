@@ -80,6 +80,31 @@ test("keeps useful descriptions that explain supported file formats", () => {
   assert.equal(result.description, text);
 });
 
+test("keeps complete descriptions beginning with With or As without a mid-thought warning", () => {
+  const descriptions = [
+    "With more than 200 digitized posters, this archive documents independent graphic design from the 1960s onward.",
+    "As a public collection of botanical illustrations, the site records the plants and artists represented in each volume.",
+  ];
+
+  for (const text of descriptions) {
+    const result = trimDescriptionFiller(text);
+    assert.equal(result.description, text);
+    assert.equal(result.changed, false);
+    assert.ok(
+      !result.reviewReasons.some((reason) => reason.includes("starts mid-thought")),
+      `unexpected mid-thought warning for: ${text}`,
+    );
+  }
+});
+
+test("flags unfinished descriptions beginning with With or As for manual review", () => {
+  for (const text of ["With more than 200 digitized posters.", "As a public collection of botanical illustrations."]) {
+    const result = trimDescriptionFiller(text);
+    assert.equal(result.description, text);
+    assert.ok(result.reviewReasons.some((reason) => reason.includes("starts mid-thought")));
+  }
+});
+
 test("cuts Are.na channel samples, as sentences or trailing clauses", () => {
   assert.equal(
     trimDescriptionFiller("A channel of hand-painted shop signs. Opening selections include a Lisbon bakery sign, a 1970s pharmacy cross and a neon barber pole.").description,

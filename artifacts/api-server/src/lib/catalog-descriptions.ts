@@ -131,7 +131,10 @@ export function trimDescriptionFiller(text: string | null | undefined): TrimmedD
 
   const description = kept.length ? kept.join(' ') : null;
   if (!description) reviewReasons.push('No descriptive text remains after removing recognized filler.');
-  if (description && /^(?:and|or|with|including|which|that|but|as)\b/i.test(description)) {
+  const startsWithIncompleteClause =
+    /^(?:and|or|including|which|that|but)\b/i.test(description) ||
+    (/^(?:with|as)\b/i.test(description) && !sentenceVerbs.test(description));
+  if (description && startsWithIncompleteClause) {
     reviewReasons.push('Ambiguous: the remaining text starts mid-thought; left for manual review.');
   }
   if (description && /^(?:a|an|the|this)\s+(?:public\s+)?(?:are\.na\s+)?(?:channel|site|archive|collection|resource|directory|index|blog|project)\.?$/i.test(description)) {

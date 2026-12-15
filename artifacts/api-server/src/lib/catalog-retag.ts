@@ -1,5 +1,6 @@
 import { defaultCatalogTags } from "./catalog-tags";
 import { canonicalCatalogValues, inferCatalogTopics, isApprovedCatalogValue } from "./catalog-vocabulary";
+import { catalogValueDecision } from "./catalog-value-review";
 import { slug } from "./catalog-facets";
 import { trimDescriptionFiller } from "./catalog-descriptions";
 
@@ -24,6 +25,7 @@ export type CatalogRetagPlan = {
   updates: Array<{ row: CatalogRetagRow; next: CatalogRetagRow; changes: string[] }>;
   nearDuplicates: Array<{ group: "place" | "creator"; values: string[] }>;
   unmappedValues: Array<{ group: "topic" | "medium" | "format"; value: string; entries: number }>;
+  reviewedKeepValues: Array<{ group: "topic" | "medium" | "format"; value: string; entries: number }>;
   before: Record<string, number>;
   after: Record<string, number>;
 };
@@ -245,6 +247,8 @@ export function planCatalogRetag(rows: CatalogRetagRow[]): CatalogRetagPlan {
     ...possibleNearDuplicates(finalRows, "creator"),
   ];
   const unmappedCounts = new Map<string, Set<number>>();
+  const reviewedKeepCounts = new Map<string, Set<number>>();
+  const reviewedKeepLabels = new Map<string, { group: "topic" | "medium" | "format"; value: string }>();
   for (const row of finalRows) {
     for (const [group, values] of [
       ["topic", row.topics],
@@ -254,6 +258,13 @@ export function planCatalogRetag(rows: CatalogRetagRow[]): CatalogRetagPlan {
       for (const value of values) {
         if (isApprovedCatalogValue(group, value)) continue;
         const key = `${group}\u0000${value}`;
+        if (catalogValueDecision(group, value)?.decision === "keep") {
+          const ids = reviewedKeepCounts.get(key) ?? new Set<number>();
+          ids.add(row.id);
+          reviewedKeepCounts.set(key, ids);
+          reviewedKeepLabels.set(key, { group, value });
+          continue;
+        }
         const ids = unmappedCounts.get(key) ?? new Set<number>();
         ids.add(row.id);
         unmappedCounts.set(key, ids);
@@ -264,5 +275,9 @@ export function planCatalogRetag(rows: CatalogRetagRow[]): CatalogRetagPlan {
     const [group, value] = key.split("\u0000") as ["topic" | "medium" | "format", string];
     return { group, value, entries: ids.size };
   }).sort((a, b) => a.group.localeCompare(b.group) || b.entries - a.entries || a.value.localeCompare(b.value));
-  return { updates, nearDuplicates, unmappedValues, before, after };
+  const reviewedKeepValues = [...reviewedKeepCounts].map(([key, ids]) => ({
+    ...reviewedKeepLabels.get(key)!,
+    entries: ids.size,
+  })).sort((a, b) => a.group.localeCompare(b.group) || b.entries - a.entries || a.value.localeCompare(b.value));
+  return { updates, nearDuplicates, unmappedValues, reviewedKeepValues, before, after };
 }

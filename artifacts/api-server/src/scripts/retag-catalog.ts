@@ -10,6 +10,7 @@
 import { eq } from "drizzle-orm";
 import { catalogItemsTable, db, pool } from "@workspace/db";
 import { planCatalogRetag } from "../lib/catalog-retag";
+import { catalogValueReviewDecisions } from "../lib/catalog-value-review";
 import { catalogTagGroupPolicy, catalogVocabulary } from "../lib/catalog-vocabulary";
 
 const apply = new Set(process.argv.slice(2)).has("--apply");
@@ -58,6 +59,11 @@ async function main(): Promise<void> {
   console.log("\nTAG POLICY:");
   for (const [group, policy] of Object.entries(catalogTagGroupPolicy)) console.log(`  ${group}: ${policy}`);
   console.log(`\nVocabulary groups: ${Object.entries(catalogVocabulary).map(([group, entries]) => `${group} (${entries.length} canonical values)`).join("; ")}`);
+  console.log(`\nREVIEWED VALUE DECISIONS (${catalogValueReviewDecisions.length} values):`);
+  for (const decision of catalogValueReviewDecisions) {
+    const detail = decision.decision === "keep" ? "keep unchanged" : `${decision.decision} → ${decision.target}`;
+    console.log(`  ${decision.group}: ${decision.value} — ${detail}`);
+  }
   console.log(`\n${plan.updates.length} entries ${apply ? "will be updated" : "would change"}.\n`);
 
   for (const { row, next } of plan.updates) {
@@ -78,8 +84,14 @@ async function main(): Promise<void> {
     }
   }
   if (plan.unmappedValues.length) {
-    console.log("\nUNMAPPED TOPIC / MEDIUM / FORMAT VALUES — preserved unchanged for review:");
+    console.log("\nUNREVIEWED TOPIC / MEDIUM / FORMAT VALUES — preserved unchanged:");
     for (const value of plan.unmappedValues) {
+      console.log(`  ${value.group} (${value.entries} entries): ${value.value}`);
+    }
+  }
+  if (plan.reviewedKeepValues.length) {
+    console.log("\nREVIEWED DISTINCT VALUES — intentionally kept unchanged:");
+    for (const value of plan.reviewedKeepValues) {
       console.log(`  ${value.group} (${value.entries} entries): ${value.value}`);
     }
   }

@@ -3,7 +3,8 @@ import test from "node:test";
 import { planCatalogRetag, type CatalogRetagRow } from "./catalog-retag";
 import { tagsFromCatalogFacets } from "./catalog-facets";
 import { defaultCatalogTags } from "./catalog-tags";
-import { canonicalCatalogValues, catalogTagSlug, inferCatalogTopics } from "./catalog-vocabulary";
+import { canonicalCatalogValues, catalogTagSlug, catalogVocabulary, inferCatalogTopics, isApprovedCatalogValue } from "./catalog-vocabulary";
+import { catalogValueReviewDecisions } from "./catalog-value-review";
 
 let nextId = 1;
 function row(values: Partial<CatalogRetagRow> = {}): CatalogRetagRow {
@@ -32,6 +33,43 @@ test("canonicalizes approved synonyms and leaves unknown values visible", () => 
   assert.deepEqual(canonicalCatalogValues("topic", "design studios"), ["Design Studios"]);
   assert.deepEqual(canonicalCatalogValues("medium", "web"), ["Digital"]);
   assert.deepEqual(canonicalCatalogValues("topic", "unlisted specialty"), ["unlisted specialty"]);
+});
+
+test("records an explicit map, add, or keep decision for all 130 reviewed values", () => {
+  assert.equal(catalogValueReviewDecisions.length, 130);
+  const keys = catalogValueReviewDecisions.map(({ group, value }) => `${group}\u0000${value.toLowerCase()}`);
+  assert.equal(new Set(keys).size, keys.length);
+
+  for (const decision of catalogValueReviewDecisions) {
+    if (decision.decision === "keep") {
+      assert.deepEqual(canonicalCatalogValues(decision.group, decision.value), [decision.value]);
+      assert.equal(isApprovedCatalogValue(decision.group, decision.value), false);
+      continue;
+    }
+    assert.ok(catalogVocabulary[decision.group].some(({ canonical }) => canonical === decision.target));
+    assert.deepEqual(canonicalCatalogValues(decision.group, decision.value), [decision.target]);
+    assert.equal(isApprovedCatalogValue(decision.group, decision.value), true);
+  }
+
+  const rows = catalogValueReviewDecisions.map((decision) => row({
+    ...(decision.group === "topic" ? { topics: [decision.value] } : {}),
+    ...(decision.group === "medium" ? { mediums: [decision.value] } : {}),
+    ...(decision.group === "format" ? { formats: [decision.value] } : {}),
+  }));
+  const plan = planCatalogRetag(rows);
+  assert.deepEqual(plan.unmappedValues, []);
+  assert.equal(plan.reviewedKeepValues.length, catalogValueReviewDecisions.filter(({ decision }) => decision === "keep").length);
+
+  for (const { row: before, next } of plan.updates) {
+    for (const group of ["topic", "medium", "format"] as const) {
+      const facetKey = group === "topic" ? "topics" : group === "medium" ? "mediums" : "formats";
+      const values = next[facetKey];
+      for (const value of values) assert.ok(next.tags.includes(`${group}:${catalogTagSlug(value)}`));
+      const original = before[facetKey][0];
+      const originalDecision = catalogValueReviewDecisions.find((entry) => entry.group === group && entry.value === original);
+      if (originalDecision?.decision === "keep") assert.deepEqual(values, [original]);
+    }
+  }
 });
 
 test("creates nonempty and bounded tag slugs for symbol-only and long names", () => {

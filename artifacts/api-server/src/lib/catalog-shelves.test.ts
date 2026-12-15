@@ -10,16 +10,48 @@ import {
 
 describe("catalog shelf identifiers", () => {
   test("maps the current category names to stable IDs", () => {
-    assert.equal(findCatalogShelfByLegacyName("Creative Tools")?.id, "creative-tools");
+    assert.equal(findCatalogShelfByLegacyName("Creative Tools")?.id, "tools");
     assert.equal(findCatalogShelfByLegacyName("Tools")?.id, "tools");
     assert.deepEqual(
-      getCatalogShelfCategoryNames("creative-tools", ["Creative Tools"]),
-      ["Creative Tools"],
+      getCatalogShelfCategoryNames("creative-tools", ["Tools", "Creative Tools"]),
+      ["Tools", "Creative Tools"],
     );
     assert.deepEqual(
       getCatalogShelfCategoryNames("tools", ["Tools"]),
-      ["Tools"],
+      ["Tools", "Creative Tools"],
     );
+  });
+
+  test("merges legacy Creative Tools counts under Tools", () => {
+    assert.deepEqual(
+      groupCatalogCategories([
+        { name: "Tools", count: 51 },
+        { name: "Creative Tools", count: 88 },
+      ]),
+      [{
+        id: "tools",
+        name: "Tools",
+        count: 139,
+        legacyNames: ["Creative Tools"],
+        groupId: "tools-directories",
+        groupName: "Tools & Directories",
+      }],
+    );
+  });
+
+  test("registers the approved topical shelves in their groups", () => {
+    for (const name of [
+      "Logos & Identity",
+      "Layout & Grids",
+      "Nature & Landscape",
+      "Bodies & Faces",
+      "Art Direction",
+      "Digital Assets",
+      "3D Assets",
+    ]) {
+      assert.ok(findCatalogShelfByLegacyName(name), `${name} should have a stable shelf`);
+      assert.notEqual(getCatalogShelfGroup(name).id, "other", `${name} should belong to a group`);
+    }
   });
 
   test("keeps a legacy shelf name connected to its ID after the display name changes", () => {

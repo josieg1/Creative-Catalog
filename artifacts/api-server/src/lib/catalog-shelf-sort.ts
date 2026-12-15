@@ -1,3 +1,5 @@
+import { catalogShelfDefinitions, findCatalogShelfByLegacyName } from "./catalog-shelves";
+
 /**
  * Suggests a better shelf for catalog entries (Are.na channels by default) from what
  * they are about: their title, the channel's address, their tags and description.
@@ -12,6 +14,27 @@ type Terms = { strong: string[]; weak?: string[] };
 
 /** Topical shelves and the words that place an entry on them. */
 export const shelfTerms: Record<string, Terms> = {
+  "Logos & Identity": {
+    strong: ["logo", "logo design", "logo archive", "wordmark", "logotype", "logomark", "brand identity", "visual identity", "identity system"],
+  },
+  "Layout & Grids": {
+    strong: ["layout", "grid", "grid system", "layout system", "editorial layout"],
+  },
+  "Nature & Landscape": {
+    strong: ["nature", "landscape", "forest", "foliage", "botanical", "plant life", "cloud archive"],
+  },
+  "Bodies & Faces": {
+    strong: ["face", "body", "human body", "human figure", "embodiment", "human performance", "faces archive"],
+  },
+  "Art Direction": {
+    strong: ["art direction"],
+  },
+  "Digital Assets": {
+    strong: ["digital asset", "asset library", "texture library", "texture pack", "icon library", "icon set", "brush pack", "vector library", "sprite sheet", "design assets", "game assets"],
+  },
+  "3D Assets": {
+    strong: ["3d model", "3d models", "3d scan", "3d scans", "3d asset", "3d assets", "3d object", "3d objects", "3d material", "3d materials", "three d scans", "cg models"],
+  },
   "Motion Design": {
     strong: ["animation", "animated", "animate", "animator", "motion graphics", "motion design", "mograph", "gif", "kinetic", "stop motion", "claymation", "frame by frame", "title sequence", "after effects", "cinema 4d", "c4d", "lottie", "rotoscope", "flipbook", "3d animation", "2d animation", "cel animation", "looping", "motion"],
     weak: ["loop", "morph", "transition"],
@@ -26,7 +49,7 @@ export const shelfTerms: Record<string, Terms> = {
   },
   "Font Foundries": { strong: ["foundry", "type foundry"] },
   "Graphic Design": {
-    strong: ["graphic design", "logo", "visual identity", "branding", "brand identity", "pictogram", "trademark", "swiss design", "international style"],
+    strong: ["graphic design", "branding", "pictogram", "trademark", "swiss design", "international style"],
     weak: ["identity", "grid", "icon", "symbol", "layout"],
   },
   "Illustration & Collage": {
@@ -75,7 +98,7 @@ export const shelfTerms: Record<string, Terms> = {
   "Light Installations": { strong: ["light installation", "lighting", "light art", "led installation"], weak: ["light", "led"] },
   "Live Visuals & Stage Design": { strong: ["vj", "live visual", "stage design", "projection mapping", "scenography", "set design", "concert visual"], weak: ["stage", "projection"] },
   "Exhibitions": { strong: ["exhibition", "exhibition design", "museum display"], weak: ["museum", "show"] },
-  "Creative Tools": { strong: ["creative tool", "design tool", "generator", "plugin", "resource"], weak: ["tool", "software"] },
+  Tools: { strong: ["creative tool", "design tool", "generator", "plugin", "resource"], weak: ["tool", "software"] },
   "Studios": { strong: ["design studio", "studio", "agency", "portfolio"] },
 };
 
@@ -186,10 +209,14 @@ const maxShelves = 3;
  * as its new main shelf; with keepGeneral the general shelf stays on as an extra.
  * An entry already on a topical shelf keeps it and gains the other fitting shelves.
  */
-export function planShelves(input: ShelfSortInput, availableShelves: Set<string>, keepGeneral = false): ShelfPlan {
+export function planShelves(input: ShelfSortInput, availableShelves: Set<string>, keepGeneral = true): ShelfPlan {
   const scores = scoreShelves(input).filter(({ shelf }) => availableShelves.has(shelf));
   const fitting = scores.filter(({ score }) => score >= shelfThreshold).slice(0, maxShelves).map(({ shelf }) => shelf);
-  const current = new Set([input.category, ...(input.extraCategories ?? [])].map((name) => name.toLowerCase()));
+  const current = new Set(
+    [input.category, ...(input.extraCategories ?? [])].map(
+      (name) => (findCatalogShelfByLegacyName(name, catalogShelfDefinitions)?.name ?? name).toLowerCase(),
+    ),
+  );
   if (!fitting.length) return { main: null, add: [], scores };
 
   if (generalShelves.has(input.category)) {

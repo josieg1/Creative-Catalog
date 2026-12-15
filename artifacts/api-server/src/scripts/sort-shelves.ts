@@ -5,8 +5,8 @@
  *   fit as its main shelf, and any other fitting shelves as extras;
  * - a channel already on a topical shelf keeps it and gains the other fitting shelves.
  *
- *   pnpm run shelves:sort                        # preview, nothing is saved
- *   pnpm run shelves:sort -- --keep-general      # leave the general shelf on as an extra
+ *   pnpm run shelves:sort                        # preview, keep general shelves as extras
+ *   pnpm run shelves:sort -- --drop-general      # preview without general-shelf extras
  *   pnpm run shelves:sort -- --all               # check every entry, not just Are.na
  *   pnpm run shelves:sort -- --apply             # save
  *
@@ -20,7 +20,7 @@ import { isArenaUrl, planShelves } from "../lib/catalog-shelf-sort";
 const args = new Set(process.argv.slice(2));
 const apply = args.has("--apply");
 const everyEntry = args.has("--all");
-const keepGeneral = args.has("--keep-general");
+const keepGeneral = !args.has("--drop-general");
 
 async function main(): Promise<void> {
   const rows = await db

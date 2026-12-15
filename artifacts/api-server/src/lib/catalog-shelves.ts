@@ -2,19 +2,22 @@ export type CatalogShelfDefinition = {
   id: string;
   name: string;
   legacyNames: string[];
+  legacyIds?: string[];
 };
 
 // Keep IDs unchanged when a shelf label changes. Add the previous label to
 // legacyNames so bookmarks and existing item categories continue to resolve.
 export const catalogShelfDefinitions: CatalogShelfDefinition[] = [
   { id: "advertising-magazines", name: "Advertising & Magazines", legacyNames: [] },
+  { id: "art-direction", name: "Art Direction", legacyNames: [] },
   { id: "architecture-interiors", name: "Architecture & Interiors", legacyNames: [] },
+  { id: "bodies-faces", name: "Bodies & Faces", legacyNames: [] },
   { id: "blog-roll", name: "Blog Roll", legacyNames: [] },
   { id: "cards-stationery", name: "Cards & Stationery", legacyNames: [] },
   { id: "compilations", name: "Compilations", legacyNames: [] },
-  { id: "creative-tools", name: "Creative Tools", legacyNames: [] },
   { id: "data-diagrams", name: "Data & Diagrams", legacyNames: [] },
   { id: "digital-interfaces", name: "Digital Interfaces", legacyNames: [] },
+  { id: "digital-assets", name: "Digital Assets", legacyNames: [] },
   { id: "editorial-print", name: "Editorial & Print", legacyNames: [] },
   { id: "ephemera", name: "Ephemera", legacyNames: [] },
   { id: "fashion", name: "Fashion", legacyNames: [] },
@@ -22,10 +25,13 @@ export const catalogShelfDefinitions: CatalogShelfDefinition[] = [
   { id: "games-toys-kids", name: "Games, Toys & Kids", legacyNames: [] },
   { id: "graphic-design", name: "Graphic Design", legacyNames: [] },
   { id: "illustration-collage", name: "Illustration & Collage", legacyNames: [] },
+  { id: "layout-grids", name: "Layout & Grids", legacyNames: [] },
+  { id: "logos-identity", name: "Logos & Identity", legacyNames: [] },
   { id: "moodboards-directories", name: "Moodboards/Directories", legacyNames: [] },
   { id: "motion-type-search", name: "Motion Type Search", legacyNames: [] },
   { id: "moving-image", name: "Moving Image", legacyNames: [] },
   { id: "music", name: "Music", legacyNames: [] },
+  { id: "nature-landscape", name: "Nature & Landscape", legacyNames: [] },
   { id: "packaging", name: "Packaging", legacyNames: [] },
   { id: "patterns-motifs", name: "Patterns & Motifs", legacyNames: [] },
   { id: "photography", name: "Photography", legacyNames: [] },
@@ -33,8 +39,9 @@ export const catalogShelfDefinitions: CatalogShelfDefinition[] = [
   { id: "signs", name: "Signs", legacyNames: [] },
   { id: "sports-movement", name: "Sports & Movement", legacyNames: [] },
   { id: "studios", name: "Studios", legacyNames: [] },
+  { id: "3d-assets", name: "3D Assets", legacyNames: [] },
   { id: "travel-transit", name: "Travel & Transit", legacyNames: [] },
-  { id: "tools", name: "Tools", legacyNames: [] },
+  { id: "tools", name: "Tools", legacyNames: ["Creative Tools"], legacyIds: ["creative-tools"] },
   { id: "typography", name: "Typography", legacyNames: [] },
   { id: "website-inspiration", name: "Website Inspiration", legacyNames: [] },
 ];
@@ -46,10 +53,10 @@ export type CatalogShelfGroupDefinition = { id: string; name: string; shelves: s
 // grouped too. Any shelf not listed here falls into "Other".
 export const catalogShelfGroupDefinitions: CatalogShelfGroupDefinition[] = [
   { id: "print-paper", name: "Print & Paper", shelves: ["Advertising & Magazines", "Cards & Stationery", "Editorial & Print", "Ephemera", "Packaging", "Posters", "Signs"] },
-  { id: "design-type", name: "Design & Type", shelves: ["Graphic Design", "Typography", "Font Foundries", "Illustration & Collage", "Patterns & Motifs", "Data & Diagrams"] },
-  { id: "screen-motion", name: "Screen & Motion", shelves: ["Moving Image", "Motion Design", "Motion Type Search", "Digital Interfaces", "Website Inspiration"] },
+  { id: "design-type", name: "Design & Type", shelves: ["Art Direction", "Graphic Design", "Layout & Grids", "Logos & Identity", "Typography", "Font Foundries", "Illustration & Collage", "Patterns & Motifs", "Data & Diagrams"] },
+  { id: "screen-motion", name: "Screen & Motion", shelves: ["Moving Image", "Motion Design", "Motion Type Search", "Digital Interfaces", "Digital Assets", "3D Assets", "Website Inspiration"] },
   { id: "art-space-stage", name: "Art, Space & Stage", shelves: ["Exhibitions", "Collectible Artworks", "Light Installations", "Live Visuals & Stage Design", "Architecture & Interiors"] },
-  { id: "culture-everyday-life", name: "Culture & Everyday Life", shelves: ["Photography", "Fashion", "Music", "Games, Toys & Kids", "Sports & Movement", "Travel & Transit"] },
+  { id: "culture-everyday-life", name: "Culture & Everyday Life", shelves: ["Photography", "Fashion", "Music", "Games, Toys & Kids", "Sports & Movement", "Nature & Landscape", "Bodies & Faces", "Travel & Transit"] },
   { id: "tools-directories", name: "Tools & Directories", shelves: ["Tools", "Creative Tools", "Moodboards/Directories", "Studios", "Blog Roll", "Compilations"] },
 ];
 export const otherShelfGroup = { id: "other", name: "Other" } as const;
@@ -79,7 +86,7 @@ export function findCatalogShelfById(
   id: string,
   shelves: readonly CatalogShelfDefinition[] = catalogShelfDefinitions,
 ): CatalogShelfDefinition | undefined {
-  return shelves.find((shelf) => shelf.id === id);
+  return shelves.find((shelf) => shelf.id === id || shelf.legacyIds?.includes(id));
 }
 
 export function findCatalogShelfByLegacyName(

@@ -48,7 +48,18 @@ Where the styles live:
 - **The site's own stylesheet:** `artifacts/creative-catalog/src/app.css` holds no colour or font values. It aliases the tokens to the role names its components use (`--md-surface: hsl(var(--background))`) and lays out the site, including the ASCII interaction rules for the site's own classes. New grammar rules go in the grammar blocks at the end of `app.css` and of the design system's `src/preview/catalog.css`.
 - **Shadcn kit:** `artifacts/creative-catalog/src/components/ui/*` is Replit's scaffolded shadcn kit. Only a few files are used; build new UI from design-system components or the app's classes, not new kit components.
 
-**Design direction: a classic desktop GUI.** The design system has a desktop GUI layer, Xerox Star/GlobalView-led with System 6/7 window chrome, in grayscale:
+**Retro feel in everyday UI.** The design system's core controls carry its retro character, drawn from Xerox property sheets:
+
+- choice buttons;
+- tabs;
+- X checkboxes and round radios;
+- pop-up menus and a select;
+- property-sheet layout with group boxes;
+- the framed default button and dithered unavailable fields.
+
+They're styled by `controls.css`, and the patterns and `--shadow-hard` are tokens in `styles.css`. Prefer these to hand-built forms. See `AGENTS.md` → "Patterns and core controls".
+
+**Design direction: a classic desktop GUI.** The design system has a desktop GUI layer, Xerox Star/GlobalView-led with a few System 6/7 details (no pinstriped title bars), in grayscale:
 
 - styles in `gui.css`;
 - components in `components/ui/gui`: windows, menus, property sheets with choice buttons and tabs, alerts, desktop icons and lists;

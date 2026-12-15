@@ -19,6 +19,12 @@ const GuiMenusDemo = lazyPage(() => import('./demos/gui-components').then(({ Gui
 const GuiControlsDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiControlsDemo }) => GuiControlsDemo));
 const GuiAlertsDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiAlertsDemo }) => GuiAlertsDemo));
 const GuiStatesDemo = lazyPage(() => import('./demos/gui-components').then(({ GuiStatesDemo }) => GuiStatesDemo));
+const ChoiceButtonsDemo = lazyPage(() => import('./demos/controls').then(({ ChoiceButtonsDemo }) => ChoiceButtonsDemo));
+const TabsDemo = lazyPage(() => import('./demos/controls').then(({ TabsDemo }) => TabsDemo));
+const ChecksDemo = lazyPage(() => import('./demos/controls').then(({ ChecksDemo }) => ChecksDemo));
+const MenusDemo = lazyPage(() => import('./demos/controls').then(({ MenusDemo }) => MenusDemo));
+const SheetsDemo = lazyPage(() => import('./demos/controls').then(({ SheetsDemo }) => SheetsDemo));
+const PatternsDemo = lazyPage(() => import('./demos/controls').then(({ PatternsDemo }) => PatternsDemo));
 const ButtonDemo = lazyPage(() => import('./demos/button').then(({ ButtonDemo }) => ButtonDemo));
 const TextFieldDemo = lazyPage(() => import('./demos/text-field').then(({ TextFieldDemo }) => TextFieldDemo));
 const TagsDemo = lazyPage(() => import('./demos/tags').then(({ TagsDemo }) => TagsDemo));
@@ -109,7 +115,7 @@ export const NAV_GROUPS: NavGroup[] = [
     name: 'Desktop GUI',
     entries: [
       { id: 'gui-desktop', name: 'Desktop', description: 'A working desktop scene: shelf icons, windows, a property sheet, menus and an alert.', Page: GuiDesktopDemo },
-      { id: 'gui-windows', name: 'Windows', description: 'Title tabs, pinstriped title bars, close, zoom and collapse boxes; front and back windows.', Page: GuiWindowsDemo },
+      { id: 'gui-windows', name: 'Windows', description: 'Title tabs, close, zoom and collapse boxes; front and back windows.', Page: GuiWindowsDemo },
       { id: 'gui-menus', name: 'Menus', description: 'Menu bar, pull-down and pop-up menus with pointer and keyboard control.', Page: GuiMenusDemo },
       { id: 'gui-controls', name: 'Controls and sheets', description: 'Property sheets, choice buttons, tabs, fields, checkboxes, radios and buttons.', Page: GuiControlsDemo },
       { id: 'gui-alerts', name: 'Alerts and scrolling', description: 'System 7 alerts and dithered scroll bars.', Page: GuiAlertsDemo },
@@ -123,6 +129,11 @@ export const NAV_GROUPS: NavGroup[] = [
       name: 'Spacing and shape',
       description: 'The compact spacing rhythm, fine rules, and square, pixel-notched edges.',
       Page: LayoutPage,
+    }, {
+      id: 'patterns',
+      name: 'Patterns',
+      description: 'Dither grays, the dotted rule and the one hard shadow.',
+      Page: PatternsDemo,
     }],
   },
   {
@@ -137,6 +148,11 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     name: 'Forms and inputs',
     entries: [
+      { id: 'choice-buttons', name: 'Choice buttons', description: 'One or several of a set, the chosen ones filled black.', Page: ChoiceButtonsDemo },
+      { id: 'tabs', name: 'Tabs', description: 'Property-sheet pages.', Page: TabsDemo },
+      { id: 'checks', name: 'Checkboxes and radios', description: 'An X for checked; round radios.', Page: ChecksDemo },
+      { id: 'menus', name: 'Pop-up menus and select', description: 'Menus that blink on choice; a select that shows its value.', Page: MenusDemo },
+      { id: 'property-sheets', name: 'Property sheets', description: 'Labelled rows, group boxes, unavailable fields and the framed default action.', Page: SheetsDemo },
       {
         id: 'text-field',
         name: 'Text fields',

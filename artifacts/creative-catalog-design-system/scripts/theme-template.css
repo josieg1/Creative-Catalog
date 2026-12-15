@@ -325,6 +325,21 @@
 }
 
 /*
+ * Patterns — the retro texture of the system. Grays are 1-pixel dither patterns of the ink colour,
+ * as on monochrome screens; they follow light and dark mode. Use them for unavailable fields,
+ * gray rules, placeholders and desktop-like surfaces. --shadow-hard is the only shadow: a 2px
+ * offset with no blur, for overlays (menus, pop-ups, dialogs) and windows.
+ */
+:root {
+  --pattern-dither: repeating-conic-gradient(hsl(var(--foreground)) 0 25%, hsl(var(--background)) 0 50%) 0 0 / 2px 2px;
+  --pattern-dither-light: repeating-conic-gradient(hsl(var(--muted-foreground)) 0 25%, hsl(var(--background)) 0 50%) 0 0 / 2px 2px;
+  --pattern-desktop: repeating-conic-gradient(hsl(var(--border)) 0 25%, hsl(var(--muted)) 0 50%) 0 0 / 2px 2px;
+  --pattern-rule-dotted: repeating-linear-gradient(90deg, hsl(var(--foreground)) 0 1px, transparent 1px 2px);
+  --shadow-hard: 2px 2px 0 0 hsl(var(--foreground));
+  --notch: polygon(2px 0, calc(100% - 2px) 0, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0 calc(100% - 2px), 0 2px);
+}
+
+/*
  * Pixel icons — responsive sizing. Icons fill var(--icon-size); override the variable on any
  * component (e.g. .chip { --icon-size: var(--icon-size-sm); }) or per breakpoint.
  */

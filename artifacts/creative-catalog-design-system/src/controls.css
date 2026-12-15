@@ -1,0 +1,112 @@
+/*
+ * Creative Catalog — core controls with a retro feel.
+ *
+ * Choice buttons, tabs, checkboxes, radios, pop-up menus and select, property-sheet layout and
+ * group boxes, plus the framed default button and the unavailable field. Drawn from the
+ * Xerox Star / GlobalView property sheets (black-filled choices, labelled rows, dithered
+ * "unavailable" fields), not from any one system's window chrome.
+ *
+ * Import after styles.css: `@import "@workspace/creative-catalog-design-system/controls.css";`
+ * Components: components/ui/{choice-group,tabs,checkbox,menu,sheet}. Rules: docs/AGENTS.md →
+ * "Core controls".
+ *
+ * Interaction (the ASCII grammar, with one refinement for selectable controls):
+ *   hover      boxed actions invert; selectable controls (choices, tabs, checkboxes, radios)
+ *              thicken their frame instead, so hover never looks like "selected"
+ *   pressed    inverted and nudged 1px
+ *   selected   filled black (choices, tabs) or marked (checkbox X, radio dot)
+ *   focus      1px dashed outline inside boxed controls, 2px outside small marks
+ *   disabled   dashed rule, muted ink; unavailable fields are dithered
+ *   menus      rows invert under the pointer or arrow keys; the chosen row blinks twice
+ */
+
+:root {
+  --cc-ctl-ink: hsl(var(--foreground));
+  --cc-ctl-paper: hsl(var(--background));
+  --cc-ctl-muted: hsl(var(--muted-foreground));
+  --cc-ctl-rule: hsl(var(--input));
+  --cc-ctl-height: 36px;
+  --cc-ctl-height-sm: 28px;
+}
+
+/* ---------- Choice buttons (one or several of a set; the chosen ones are black) ---------- */
+.cc-choices { display: inline-flex; flex-wrap: wrap; }
+.cc-choice { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: var(--cc-ctl-height); margin-left: -1px; padding: 0 14px; border: 1px solid var(--cc-ctl-ink); background: var(--cc-ctl-paper); color: var(--cc-ctl-ink); font: 500 13px/1 var(--app-font-sans); white-space: nowrap; cursor: pointer; user-select: none; --icon-size: var(--icon-size-sm); }
+.cc-choice:first-child { margin-left: 0; }
+.cc-choices--sm .cc-choice { min-height: var(--cc-ctl-height-sm); padding: 0 10px; font-size: 12px; }
+.cc-choices--separate { gap: 6px; }
+.cc-choices--separate .cc-choice { margin-left: 0; clip-path: var(--notch); }
+@media (hover: hover) { .cc-choice:hover:not(:disabled):not([aria-checked='true']):not([aria-selected='true']) { z-index: 1; box-shadow: inset 0 0 0 1px var(--cc-ctl-ink); } }
+.cc-choice:active:not(:disabled) { z-index: 1; background: var(--cc-ctl-ink); color: var(--cc-ctl-paper); transform: translate(1px, 1px); }
+.cc-choice[aria-checked='true'], .cc-choice[aria-selected='true'] { z-index: 1; background: var(--cc-ctl-ink); color: var(--cc-ctl-paper); font-weight: 600; }
+.cc-choice:focus-visible { z-index: 2; outline: 1px dashed currentColor; outline-offset: -5px; }
+.cc-choice:disabled { border-style: dashed; border-color: var(--cc-ctl-rule); color: var(--cc-ctl-muted); cursor: not-allowed; }
+
+/* ---------- Tabs (property-sheet pages) ---------- */
+.cc-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--cc-ctl-ink); }
+.cc-tabs .cc-choice { margin-bottom: -1px; font-weight: 600; }
+.cc-tabpanel { padding: 18px 0 0; }
+.cc-tabpanel:focus-visible { outline: 1px dashed var(--cc-ctl-ink); outline-offset: 4px; }
+
+/* ---------- Checkboxes (an X) and radios (round: the one round control) ---------- */
+.cc-check { display: inline-flex; align-items: center; gap: 10px; min-height: 28px; font: 500 13px/18px var(--app-font-sans); color: var(--cc-ctl-ink); cursor: pointer; user-select: none; }
+.cc-check input { position: relative; appearance: none; flex: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--cc-ctl-ink); border-radius: 0; background: var(--cc-ctl-paper); cursor: inherit; }
+.cc-check input[type='checkbox']:checked { background:
+  linear-gradient(to top right, transparent calc(50% - 0.8px), var(--cc-ctl-ink) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)),
+  linear-gradient(to bottom right, transparent calc(50% - 0.8px), var(--cc-ctl-ink) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)),
+  var(--cc-ctl-paper); }
+.cc-check input[type='checkbox']:indeterminate { background: linear-gradient(var(--cc-ctl-ink), var(--cc-ctl-ink)) center / 8px 2px no-repeat, var(--cc-ctl-paper); }
+.cc-check input[type='radio'] { border-radius: 50%; }
+.cc-check input[type='radio']:checked { background: radial-gradient(circle, var(--cc-ctl-ink) 0 3.4px, var(--cc-ctl-paper) 3.9px); }
+@media (hover: hover) { .cc-check:hover input:not(:disabled) { box-shadow: inset 0 0 0 1px var(--cc-ctl-ink); } }
+.cc-check input:active:not(:disabled) { box-shadow: inset 0 0 0 2px var(--cc-ctl-ink); }
+.cc-check input:focus-visible { outline: 1px dashed var(--cc-ctl-ink); outline-offset: 3px; }
+.cc-check:has(input:disabled) { color: var(--cc-ctl-muted); cursor: not-allowed; }
+.cc-check input:disabled { border-style: dashed; border-color: var(--cc-ctl-rule); }
+.cc-checks { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.cc-checks--stack { flex-direction: column; gap: 2px; }
+
+/* ---------- Pop-up menus and select ---------- */
+.cc-menu-anchor { position: relative; display: inline-flex; }
+.cc-menu { position: absolute; z-index: 40; min-width: 100%; margin: 0; padding: 3px 0; border: 1px solid var(--cc-ctl-ink); background: var(--cc-ctl-paper); color: var(--cc-ctl-ink); box-shadow: var(--shadow-hard); list-style: none; }
+.cc-menu:focus { outline: 0; }
+.cc-menu-item { display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 0 16px 0 8px; font: 500 13px/28px var(--app-font-sans); white-space: nowrap; cursor: pointer; user-select: none; --icon-size: var(--icon-size-sm); }
+.cc-menu-mark { flex: none; display: inline-flex; width: 16px; }
+.cc-menu-label { flex: 1; }
+.cc-menu-key { margin-left: 24px; font: 11px/1 var(--app-font-mono); opacity: 0.8; }
+.cc-menu-item[data-highlighted='true'] { background: var(--cc-ctl-ink); color: var(--cc-ctl-paper); }
+.cc-menu-item[data-blink='true'] { background: var(--cc-ctl-paper); color: var(--cc-ctl-ink); }
+.cc-menu-item[aria-disabled='true'] { color: var(--cc-ctl-muted); cursor: default; }
+.cc-menu-separator { height: 1px; margin: 4px 0; background: var(--pattern-rule-dotted); }
+.cc-menu-heading { padding: 6px 16px 2px 34px; font: 500 10px/14px var(--app-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cc-ctl-muted); }
+
+/* A select: shows its value, opens a menu with the value checked. */
+.cc-select { position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 180px; min-height: var(--cc-ctl-height); padding: 0 8px 0 12px; border: 1px solid var(--cc-ctl-ink); background: var(--cc-ctl-paper); color: var(--cc-ctl-ink); box-shadow: 2px 2px 0 0 var(--cc-ctl-ink); font: 500 13px/1 var(--app-font-sans); text-align: left; cursor: pointer; --icon-size: var(--icon-size-sm); }
+.cc-select-value { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-select-placeholder { color: var(--cc-ctl-muted); }
+@media (hover: hover) { .cc-select:hover:not(:disabled) { box-shadow: 2px 2px 0 0 var(--cc-ctl-ink), inset 0 0 0 1px var(--cc-ctl-ink); } }
+.cc-select:active:not(:disabled), .cc-select[aria-expanded='true'] { background: var(--cc-ctl-ink); color: var(--cc-ctl-paper); box-shadow: none; transform: translate(2px, 2px); }
+.cc-select:focus-visible { outline: 1px dashed currentColor; outline-offset: -5px; }
+.cc-select:disabled { border-style: dashed; border-color: var(--cc-ctl-rule); box-shadow: none; color: var(--cc-ctl-muted); cursor: not-allowed; }
+.cc-select + .cc-menu { top: calc(100% + 4px); left: 0; }
+
+/* ---------- Property-sheet layout and group boxes ---------- */
+.cc-sheet { display: grid; grid-template-columns: minmax(120px, max-content) minmax(0, 1fr); gap: 12px 20px; align-items: center; }
+.cc-sheet-label { font: 500 13px/18px var(--app-font-sans); color: var(--cc-ctl-ink); }
+.cc-sheet-label--muted { color: var(--cc-ctl-muted); }
+.cc-sheet-control { display: grid; gap: 4px; min-width: 0; }
+.cc-sheet-hint { font: 11px/15px var(--app-font-mono); color: var(--cc-ctl-muted); }
+.cc-sheet-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--cc-ctl-ink); }
+@media (max-width: 599px) { .cc-sheet { grid-template-columns: minmax(0, 1fr); gap: 6px; } .cc-sheet-label { margin-top: 8px; } }
+
+.cc-groupbox { margin: 0; padding: 18px 16px 16px; border: 1px solid var(--cc-ctl-ink); min-width: 0; }
+.cc-groupbox > legend { padding: 0 8px; margin-left: -4px; font: 500 11px/14px var(--app-font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.cc-groupbox--dotted { border-style: dotted; }
+
+/* ---------- Refinements to existing controls ---------- */
+/* The default button: a heavier inner frame marks the action Return answers. */
+.cc-button--framed { box-shadow: inset 0 0 0 2px var(--cc-ctl-paper), inset 0 0 0 3px currentColor; }
+.cc-button--framed.cc-button--primary { box-shadow: inset 0 0 0 2px var(--cc-ctl-paper); }
+.cc-button--framed.cc-button--primary:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--cc-ctl-ink), inset 0 0 0 3px var(--cc-ctl-paper); }
+/* An unavailable field: set by the system, can't be edited — dithered, not just faded. */
+.cc-input.cc-input--unavailable, .cc-input.cc-input--unavailable:disabled { border-color: var(--cc-ctl-rule); border-style: solid; background: var(--pattern-dither-light); color: var(--cc-ctl-muted); opacity: 1; }

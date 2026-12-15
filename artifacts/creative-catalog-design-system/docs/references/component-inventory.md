@@ -32,6 +32,11 @@ The inventory includes reusable primitives and catalog-specific compositions fou
 | 13 | Pagination | [pagination](components/pagination.md) | Button, navigation landmark | `pages/catalog.tsx:250-260` | 4 | implemented |
 | 14 | Pixel icons | [pixel-icon](components/pixel-icon.md) | `@iconify-json/streamline-pixel` (dev, generator only); CC BY 4.0 credit | Every catalog icon: search, layout toggle, filters, actions, dialogs, pagination, feedback | 5 | implemented |
 | 15 | Desktop GUI layer | [gui](components/gui.md) | `src/gui.css` (exported `./gui.css`), Pixel icons, Category icons | Not yet used by the site: the style guide's Desktop GUI pages; the site adopts it part by part | 6 | implemented |
+| 16 | Choice buttons | [choice-group](components/choice-group.md) | `controls.css` | View switch, era/facet choices (site adoption pending) | 7 | implemented |
+| 17 | Tabs | [tabs](components/tabs.md) | `controls.css`, Choice buttons | Property-sheet pages (site adoption pending) | 7 | implemented |
+| 18 | Checkboxes and radios | [checkbox](components/checkbox.md) | `controls.css` | "Also on" shelves, options (site adoption pending) | 7 | implemented |
+| 19 | Pop-up menus and select | [menu](components/menu.md) | `controls.css`, Pixel icons | Main shelf, sort, entry actions (site adoption pending) | 7 | implemented |
+| 20 | Property sheets and group boxes | [sheet](components/sheet.md) | `controls.css`, Text field, Button (framed) | Add and edit forms (site adoption pending) | 7 | implemented |
 
 ### Chunk gates
 

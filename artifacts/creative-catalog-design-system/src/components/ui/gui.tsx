@@ -48,7 +48,7 @@ export function GuiButton({ isDefault, small, icon, iconOnly, className, childre
 type GuiWindowProps = {
   title: ReactNode;
   icon?: IconBody;
-  /** The frontmost window has a pinstriped title bar and live boxes; others are flat and gray. */
+  /** The frontmost window has a black title tab, a heavier rule and live boxes; others are flat and gray. */
   active?: boolean;
   onActivate?: () => void;
   /** Shows the close box. */

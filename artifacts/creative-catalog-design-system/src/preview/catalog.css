@@ -584,3 +584,11 @@ figure.cc-library-cell { cursor: default; }
 .cc-gui-states td { padding: 8px; vertical-align: middle; }
 .cc-gui-show-focus { outline: 1px dotted var(--color-foreground); outline-offset: -4px; }
 @media (max-width: 760px) { .cc-gui-desk { grid-template-columns: minmax(0, 1fr); } .cc-gui-icons { grid-auto-flow: column; overflow-x: auto; justify-content: start; } .cc-gui-windows { min-height: 680px; } }
+
+/* Patterns page */
+.cc-pattern-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 16px; }
+.cc-pattern-cell { display: grid; gap: 8px; margin: 0; }
+.cc-pattern-swatch { display: block; height: 72px; border: 1px solid var(--color-foreground); }
+.cc-pattern-swatch--shadow { margin: 0 6px 6px 0; background: var(--color-background); box-shadow: var(--shadow-hard); }
+.cc-pattern-cell figcaption { display: grid; gap: 2px; font: 11px/1.45 var(--app-font-mono); color: var(--color-muted-foreground); }
+.cc-pattern-cell code { color: var(--color-foreground); font-weight: 500; }

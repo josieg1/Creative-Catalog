@@ -140,6 +140,51 @@ outline; the caret is a block where the browser supports `caret-shape`. Text
 selection is reverse video. Do not add hover colors, shadows or transitions outside
 these rules; if a new control needs a state, pick the row above that fits it.
 
+## Patterns and core controls (the retro feel)
+
+The system's retro character comes from Xerox Star/GlobalView property sheets, not from copying any one system's window chrome. It lives in two places, and both ship with the package.
+
+**Patterns.** These are tokens in `styles.css`, from `scripts/theme-template.css`. They follow light and dark mode.
+
+| Token | What it is | Use it for |
+|---|---|---|
+| `--pattern-dither` | 1px checkerboard of ink, a 50% gray | Strong gray texture |
+| `--pattern-dither-light` | 1px checkerboard of muted ink, a light gray | Unavailable fields, placeholders |
+| `--pattern-desktop` | Quiet checkerboard | Large surfaces behind windows or cards |
+| `--pattern-rule-dotted` | Dotted rule | Menu separators, soft dividers |
+| `--shadow-hard` | 2px offset, no blur | Menus, selects, dialogs and windows. It is the only shadow |
+| `--notch` | The 2px corner notch | Square corners |
+
+**Core controls.** Styles are in `controls.css`, exported as `./controls.css`; import it after `styles.css`.
+
+| Component | File | What it is |
+|---|---|---|
+| `ChoiceGroup`, `MultiChoice` | `components/ui/choice-group` | Xerox choice buttons: one or several of a set, the chosen ones filled black |
+| `Tabs` | `components/ui/tabs` | Property-sheet pages |
+| `Checkbox`, `Radio`, `RadioGroup` | `components/ui/checkbox` | An X for checked, a bar for partly checked; round radios, the one round control |
+| `Menu`, `MenuButton`, `Select` | `components/ui/menu` | Pop-up menus. Rows invert; the chosen row blinks twice; type a letter to jump. Select shows its value and has the hard shadow |
+| `Sheet`, `SheetRow`, `SheetActions`, `GroupBox` | `components/ui/sheet` | Labelled two-column rows that stack on phones; actions on a rule; group boxes with the title on the frame |
+| `Button framed` | `components/ui/button` | The default action (the one Return answers): a heavier inner frame. Put it last |
+| `Input unavailable` | `components/ui/input` | A value set by the system: dithered, not just faded |
+
+These controls follow the ASCII grammar, with one refinement for selectable controls (choices, tabs, checkboxes, radios):
+
+- **Hover** thickens the frame instead of inverting, so hover never looks like "selected".
+- **Pressed** inverts and nudges the control 1px.
+- **Selected** is filled black, or marked with the X or dot.
+- **Focus** is a 1px dashed outline.
+- **Disabled** is a dashed rule.
+- **Menus:** rows invert under the pointer and arrow keys.
+
+For editing an object's properties, use the sheet layout. When to use what:
+
+- **2–6 short options:** choice buttons.
+- **Longer lists:** a `Select`.
+- **Several of a short set:** `MultiChoice` or checkboxes.
+- **Grouping:** wrap related rows in a `GroupBox`.
+
+The Desktop GUI layer (next section) is the reference for desktop chrome: windows, menu bars, desktop icons. Use the core controls above for everyday UI.
+
 ## Desktop GUI layer
 
 A classic desktop vocabulary that the site will move toward. It's led by Xerox Star/GlobalView:
@@ -149,7 +194,7 @@ A classic desktop vocabulary that the site will move toward. It's led by Xerox S
 - labelled title tabs;
 - flat icons on a dithered desktop.
 
-From System 6/7 it takes window chrome: pinstriped title bars, close/zoom/collapse boxes, menus, alerts and scroll bars. It is strict grayscale; grays are 1-pixel dither patterns of the ink colour.
+From System 6/7 it takes only a few details: close/zoom/collapse boxes, menus, alerts and scroll bars. There are no pinstriped title bars, on purpose, so it doesn't read as a System 7 copy; the front window is marked by a black title tab and a heavier rule instead. It is strict grayscale; grays are 1-pixel dither patterns of the ink colour.
 
 - **Styles:** `src/gui.css`, exported as `./gui.css`. A consumer imports it after `styles.css`, and wraps a GUI area in an element with the `gui` class (classic focus, no transitions).
 - **Components:** `components/ui/gui`.
@@ -172,7 +217,7 @@ How the layer reacts. This is the classic GUI grammar: controls react to press a
 | Focus | 1px dotted rectangle just inside the control |
 | Default button | A heavier inner frame; answers Return |
 | Unavailable | Dotted rule, dithered gray fields, gray text; nothing reacts |
-| Front window | Pinstriped title bar, live boxes and commands; windows behind are flat, gray and boxless |
+| Front window | Black title tab, heavier rule under the title bar, live boxes and commands; windows behind are flat, gray and boxless |
 | Open icon | An icon whose window is open has a dithered tile |
 | Choosing | The chosen menu row blinks twice (60ms steps) before the menu closes; no blink with reduced motion |
 

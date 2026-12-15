@@ -2,8 +2,9 @@
  * Creative Catalog — desktop GUI layer.
  *
  * A classic desktop vocabulary, led by Xerox Star/GlobalView (property sheets, black-filled choice
- * buttons, labelled title tabs, flat icons on a patterned desktop) with System 6/7 window chrome
- * (pinstriped title bars, close/zoom/collapse boxes, alerts, menus). Strict grayscale: grays are
+ * buttons, labelled title tabs, flat icons on a patterned desktop) with a few System 6/7 details
+ * (close/zoom/collapse boxes, alerts, menus). No pinstriped title bars: the front window is marked
+ * by its black title tab and a heavier rule, so the layer doesn't read as a System 7 copy. Strict grayscale: grays are
  * 1-pixel dither patterns of the ink colour, the way monochrome screens drew them.
  *
  * Import after styles.css: `@import "@workspace/creative-catalog-design-system/gui.css";`
@@ -23,15 +24,12 @@
   --gui-ink: var(--color-foreground);
   --gui-paper: var(--color-background);
   --gui-gray: var(--color-muted-foreground);
-  /* 1px checkerboard: the classic 50% gray, light 25% gray, and the desktop pattern. */
-  --gui-dither: repeating-conic-gradient(var(--gui-ink) 0 25%, var(--gui-paper) 0 50%) 0 0 / 2px 2px;
-  --gui-dither-light: repeating-conic-gradient(var(--gui-gray) 0 25%, var(--gui-paper) 0 50%) 0 0 / 2px 2px;
-  --gui-desktop: repeating-conic-gradient(var(--color-border) 0 25%, var(--color-muted) 0 50%) 0 0 / 2px 2px;
-  /* Active title bars: six 1px pinstripes. */
-  --gui-stripes: repeating-linear-gradient(to bottom, var(--gui-ink) 0 1px, transparent 1px 2px);
-  /* The one hard shadow in the system: windows and menus lift 2px, no blur. */
-  --gui-shadow: 2px 2px 0 0 var(--gui-ink);
-  --gui-notch: polygon(2px 0, calc(100% - 2px) 0, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0 calc(100% - 2px), 0 2px);
+  /* Patterns and the hard shadow come from the design system's tokens (styles.css → Patterns). */
+  --gui-dither: var(--pattern-dither);
+  --gui-dither-light: var(--pattern-dither-light);
+  --gui-desktop: var(--pattern-desktop);
+  --gui-shadow: var(--shadow-hard);
+  --gui-notch: var(--notch);
   --gui-font: var(--app-font-sans);
   --gui-mono: var(--app-font-mono);
   --gui-control-height: 24px;
@@ -58,7 +56,8 @@
 /* ---------- Windows ---------- */
 .gui-window { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--gui-ink); background: var(--gui-paper); color: var(--gui-ink); box-shadow: var(--gui-shadow); }
 .gui-titlebar { position: relative; display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 5px; border-bottom: 1px solid var(--gui-ink); background: var(--gui-paper); user-select: none; }
-.gui-window[data-active='true'] > .gui-titlebar { background: var(--gui-stripes) 0 5px / 100% calc(100% - 10px) no-repeat, var(--gui-paper); }
+.gui-window[data-active='true'] > .gui-titlebar { border-bottom-width: 2px; }
+.gui-window[data-active='true'] > .gui-titlebar .gui-title { background: var(--gui-ink); color: var(--gui-paper); }
 .gui-titlebar-spacer { flex: 1; min-width: 8px; }
 .gui-title { display: inline-flex; align-items: center; gap: 6px; max-width: 60%; min-width: 0; padding: 1px 8px 1px 6px; border: 1px solid var(--gui-ink); background: var(--gui-paper); font: 600 12px/18px var(--gui-font); white-space: nowrap; --icon-size: 14px; }
 .gui-title > span { overflow: hidden; text-overflow: ellipsis; }

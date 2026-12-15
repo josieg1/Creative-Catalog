@@ -17,8 +17,8 @@ export function GuiWindowsDemo() {
   return (
     <div className="cc-demo-stack">
       <Intro eyebrow="Windows">
-        A window has a labelled title tab (Xerox), and a pinstriped title bar with close, zoom and collapse boxes (System 7) while it is
-        the front window. Behind windows go flat and gray and hide their boxes and commands. Click a window to bring it forward; the
+        A window has a labelled title tab (Xerox). The front window's tab is filled black, with a heavier rule under the title bar
+        and live close, zoom and collapse boxes. Behind windows go flat and gray and hide their boxes and commands. Click a window to bring it forward; the
         collapse box rolls it up to its title bar. Boxes and commands invert while pressed.
       </Intro>
       <div className="gui gui-desktop cc-gui-stage">
@@ -26,7 +26,7 @@ export function GuiWindowsDemo() {
           <GuiWindow title="My Documents" icon={pxContentFilesFolderOpen} active={front === 'a'} onActivate={() => setFront('a')}
             onClose={() => setOpen((value) => ({ ...value, a: false }))} onZoom={() => undefined} collapsible className="cc-gui-win" style={{ left: 24, top: 20, width: 380, zIndex: front === 'a' ? 2 : 1 }}
             commands={<><GuiButton small>Close</GuiButton><GuiButton small>Redisplay</GuiButton></>} footer={<span>4 items · 2.1 MB</span>}>
-            <div style={{ padding: 14 }} className="gui-hint">Front window: pinstripes, boxes and commands are live.</div>
+            <div style={{ padding: 14 }} className="gui-hint">Front window: black title tab; boxes and commands are live.</div>
           </GuiWindow>
         )}
         {open.b && (
@@ -154,7 +154,7 @@ export function GuiStatesDemo() {
     ['Focus', '1px dotted rectangle just inside the control.', <GuiButton key="f" className="cc-gui-show-focus">Button</GuiButton>],
     ['Default', 'A heavier frame; answers Return.', <GuiButton key="d" isDefault>Done</GuiButton>],
     ['Unavailable', 'Dotted rule, dithered gray; does not react.', <GuiButton key="u" disabled>Button</GuiButton>],
-    ['Front window', 'Pinstripes, live boxes and commands. Windows behind go flat and gray.', <span key="w" className="gui-hint">see Windows</span>],
+    ['Front window', 'Black title tab, heavier rule, live boxes and commands. Windows behind go flat and gray.', <span key="w" className="gui-hint">see Windows</span>],
     ['Choosing', 'The chosen menu row blinks twice before the menu closes.', <span key="c" className="gui-hint">see Menus</span>],
   ];
   return (

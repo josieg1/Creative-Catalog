@@ -34,7 +34,7 @@ const codeScopes = [
   { dir: app, skip: [`${app}/components/ui/`] },
   { dir: ds, skip: [`${ds}/generated/`] },
 ];
-const cssFiles = [`${app}/app.css`, `${ds}/preview/catalog.css`, `${ds}/gui.css`];
+const cssFiles = [`${app}/app.css`, `${ds}/preview/catalog.css`, `${ds}/gui.css`, `${ds}/controls.css`];
 /** The site's stylesheet only aliases design-system tokens: no colour values at all, even in custom properties. */
 const aliasOnlyCss = new Set([`${app}/app.css`]);
 

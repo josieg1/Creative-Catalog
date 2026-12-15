@@ -7,7 +7,7 @@ A Xerox-led blend of Star/GlobalView and System 6/7, in grayscale. Import `gui.c
 
 | Component | What it is | Interaction |
 |---|---|---|
-| `GuiWindow` | Title tab (icon + name), pinstriped title bar when `active`, close/zoom/collapse boxes, title-bar `commands`, optional `footer` | Pointer-down or focus activates; boxes invert while pressed; collapse rolls up to the title bar |
+| `GuiWindow` | Title tab (icon + name), black title tab and heavier rule when `active`, close/zoom/collapse boxes, title-bar `commands`, optional `footer` | Pointer-down or focus activates; boxes invert while pressed; collapse rolls up to the title bar |
 | `GuiMenuBar` | Menu titles; `end` slot for status | Press opens; while open, pointing at another title switches; ↓ ← → Esc |
 | `GuiMenu` | Rows with mark (check or icon), label, shortcut; separators; unavailable rows | Rows follow the pointer; the chosen row blinks twice then closes; ↑ ↓ Home End Return Esc |
 | `GuiPopupButton` | A button that drops a `GuiMenu` (Xerox ☰) | Shows pressed while its menu is open |
@@ -23,7 +23,6 @@ A Xerox-led blend of Star/GlobalView and System 6/7, in grayscale. Import `gui.c
 **Tokens** (in `gui.css`):
 - `--gui-ink`, `--gui-paper`, `--gui-gray`: the design-system foreground, background and muted text.
 - `--gui-dither`, `--gui-dither-light`, `--gui-desktop`: the 1px patterns.
-- `--gui-stripes`: the title-bar pinstripes.
 - `--gui-shadow`: the 2px hard shadow.
 - `--gui-control-height`: 24px.
 

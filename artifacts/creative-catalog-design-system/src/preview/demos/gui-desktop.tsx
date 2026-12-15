@@ -73,7 +73,7 @@ export function GuiDesktopDemo() {
         <p className="cc-eyebrow">Desktop · a working scene</p>
         <p className="cc-body-copy">
           Click a shelf icon to select it and double-click (or press Enter) to open its window. Click a window to bring it to the front:
-          only the front window keeps its pinstripes and boxes. Double-click an entry to open its property sheet. The menus work from the
+          only the front window keeps its black title tab and boxes. Double-click an entry to open its property sheet. The menus work from the
           pointer and the keyboard; a chosen item blinks before its menu closes.
         </p>
       </section>

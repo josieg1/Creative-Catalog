@@ -29,9 +29,11 @@
   --md-surface-container-high: hsl(var(--secondary));
   --md-surface-container-highest: hsl(var(--sidebar-accent));
   --md-on-surface: hsl(var(--foreground));
-  --md-on-surface-variant: hsl(var(--muted-foreground));
-  --md-outline: hsl(var(--input));
-  --md-outline-variant: hsl(var(--border));
+  --md-on-surface-variant: hsl(var(--foreground));
+  --md-outline: hsl(var(--foreground));
+  --md-outline-variant: hsl(var(--foreground));
+  --cc-ctl-rule: hsl(var(--foreground));
+  --cc-ctl-muted: hsl(var(--foreground));
   --md-inverse-surface: hsl(var(--foreground));
   --md-inverse-on-surface: hsl(var(--background));
   --md-scrim: rgb(0 0 0 / 0.4); /* design-check-ignore: the scrim stays black in both themes */
@@ -179,7 +181,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 /* ---------- Chips ---------- */
 .chip { display: inline-flex; align-items: center; gap: var(--space-related); height: 32px; max-width: 100%; padding: 0 12px; border: 0; background: var(--md-surface); color: var(--md-on-surface-variant); box-shadow: inset 0 0 0 1px var(--md-outline-variant); font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; white-space: nowrap; }
 .chip > span { overflow: hidden; text-overflow: ellipsis; }
-.chip .chip-meta { font-size: 12px; font-weight: 500; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.chip .chip-meta { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .chip.selected { background: var(--md-on-surface); color: var(--md-surface); box-shadow: none; padding-left: var(--space-related); }
 .chip-input { padding: 0 var(--space-related) 0 12px; background: var(--md-surface); color: var(--md-on-surface); box-shadow: inset 0 0 0 1px var(--md-outline); }
 .chip-input.selected { padding-left: 12px; padding-right: var(--space-related); }
@@ -283,7 +285,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 
 /* ---------- Detail page ---------- */
 .page { width: min(1360px, calc(100% - (var(--window-margin) * 2))); margin: 0 auto; padding: var(--space-group) 0 var(--space-region); }
-.page-top { display: flex; align-items: center; height: 56px; margin-left: -12px; }
+.page-top { display: flex; align-items: center; height: 56px; }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); align-items: start; padding-top: var(--space-related); }
 .detail-media { position: sticky; top: calc(var(--app-bar-height) + var(--space-inset)); display: grid; place-items: center; min-height: 320px; overflow: hidden; background: var(--md-surface-container); }
 .detail-media img { width: 100%; height: auto; max-height: calc(100dvh - var(--app-bar-height) - 120px); object-fit: contain; display: block; }
@@ -385,7 +387,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 }
 @media (max-width: 839px) {
   .app-bar { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-related); padding: 0 var(--window-margin) 0 var(--space-related); }
-  .app-bar-add { width: 48px; height: 48px; padding: 0; }
+  .app-bar-add { width: 40px; height: 40px; padding: 0; }
   .app-bar-add-label { display: none; }
   .brand-name { display: none; }
   .brand { padding: 0 var(--space-related); }
@@ -533,11 +535,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 /* Icon buttons: hover inverts the square */
 @media (hover: hover) { .icon-btn:hover:not(:disabled), .nav-expand:hover { background: var(--md-on-surface); color: var(--md-surface); } }
 
-/* Chips: hover sharpens the outline; selected chips are inverted */
-@media (hover: hover) {
-  button.chip:hover:not(.selected) { box-shadow: inset 0 0 0 1px var(--md-on-surface); color: var(--md-on-surface); }
-  .chip-input:hover { background: var(--md-on-surface); color: var(--md-surface); box-shadow: none; }
-}
+/* Chips: unified reverse-video hover handled in the ASCII grammar block below. */
 
 /* ---------- Category pill under listings ---------- */
 .tile-meta, .card-supporting, .list-supporting { display: flex; align-items: center; gap: var(--space-related); min-width: 0; overflow: hidden; white-space: nowrap; }
@@ -562,7 +560,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 
 /* 1 · boxed controls: reverse video */
 @media (hover: hover) {
-  .nav-item:hover, .icon-btn:hover:not(:disabled), :is(button, a).chip:hover:not(.chip-input), .segmented button[aria-pressed='false']:hover,
+  .nav-item:hover, .icon-btn:hover:not(:disabled), :is(button, a).chip:hover, .segmented button[aria-pressed='false']:hover,
   .tag-group-toggle:hover, .facet-editor > summary:hover, .capture-dialog > button[class*='absolute']:hover {
     background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); }
   .nav-item:hover .nav-count, .tag-group-toggle:hover .tag-group-meta, .facet-editor > summary:hover .facet-meta, button.chip:hover .chip-meta { color: inherit; opacity: 1; }
@@ -642,9 +640,11 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .shelf-picker-options { display: grid; gap: 12px; margin-top: var(--space-tight); padding: 12px; background-image: var(--ascii-rule), var(--ascii-rule); background-size: 100% 1px; background-position: top left, bottom left; background-repeat: no-repeat; }
 .shelf-picker-group { display: grid; gap: var(--space-related); }
 .shelf-picker-group-name { display: inline-flex; align-items: center; font: 500 11px/16px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--md-on-surface-variant); }
-.detail-shelf { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
-@media (hover: hover) { .detail-shelf:hover { background: var(--ink); color: var(--paper); border-bottom-color: transparent; } }
-.detail-also-on { text-transform: none; letter-spacing: 0; }
+.detail-overline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-related); }
+.detail-shelf { display: inline-flex; align-items: center; gap: var(--space-tight); padding: 2px var(--space-related); border: 1px solid var(--md-on-surface); background: var(--md-surface); color: var(--md-on-surface); text-decoration: none; font: 500 11px/16px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+@media (hover: hover) { .detail-shelf:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); } }
+.detail-shelf:active { box-shadow: inset 0 0 0 2px currentColor; }
+.detail-also-on { font: 500 11px/16px var(--font-mono); text-transform: none; letter-spacing: 0; }
 
 /* Category icons: every shelf and group carries its pixel icon (pairings live in the design
    system's components/ui/category-icon). Sizes derive from the responsive --icon-size steps. */

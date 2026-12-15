@@ -1,22 +1,38 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { copyTextToClipboard } from './copy-to-clipboard';
+import { copyTextToClipboard, formatArchiveCopyAnnouncement } from './copy-to-clipboard';
 
-test('copies the provided archive URL through the browser clipboard API', async () => {
-  const copied: string[] = [];
-  const clipboard = { writeText: async (text: string) => { copied.push(text); } };
-  const archiveUrl = 'https://archive.example.org/original-collection';
+test('copies the exact archive sourceUrl passed to it', async () => {
+  let written = '';
+  const ok = await copyTextToClipboard('https://archive.example.com/posters/1970', {
+    writeText: async (value: string) => {
+      written = value;
+    },
+  });
 
-  assert.equal(await copyTextToClipboard(archiveUrl, clipboard), true);
-  assert.deepEqual(copied, [archiveUrl]);
+  assert.equal(ok, true);
+  assert.equal(written, 'https://archive.example.com/posters/1970');
 });
 
-test('reports failure when clipboard access is unavailable', async () => {
-  assert.equal(await copyTextToClipboard('https://archive.example.org/item', null), false);
+test('returns false cleanly when clipboard permissions are denied or unavailable', async () => {
+  const denied = await copyTextToClipboard('https://archive.example.com/posters/1970', {
+    writeText: async () => {
+      throw new DOMException('Write permission denied.', 'NotAllowedError');
+    },
+  });
+  assert.equal(denied, false);
+
+  const missing = await copyTextToClipboard('https://archive.example.com/posters/1970', null);
+  assert.equal(missing, false);
 });
 
-test('reports failure when the browser denies clipboard access', async () => {
-  const clipboard = { writeText: async () => { throw new Error('NotAllowedError'); } };
-
-  assert.equal(await copyTextToClipboard('https://archive.example.org/item', clipboard), false);
+test('formats accessible announcements for both success and permission failures', () => {
+  assert.equal(
+    formatArchiveCopyAnnouncement('Fonts In Use', true),
+    'Archive link copied for Fonts In Use.',
+  );
+  assert.equal(
+    formatArchiveCopyAnnouncement('Fonts In Use', false),
+    'Could not copy the archive link for Fonts In Use. Check browser clipboard permissions and try again.',
+  );
 });

@@ -26,6 +26,7 @@ import {
   getCatalogTagFilterHref,
 } from '@/lib/catalog-pagination';
 import { isStaticSite } from '@/lib/static-site';
+import { copyTextToClipboard, formatArchiveCopyAnnouncement } from '@/lib/copy-to-clipboard';
 
 const pageSize = 48;
 const viewStorageKey = 'margin-notes:view';
@@ -105,6 +106,27 @@ export default function CatalogPage() {
   const [page, setPage] = useState(initialUrlState.hasCatalogParams ? initialUrlState.state.page : initialBrowseState?.page ?? 0);
   const latestBrowseState = useRef({ search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page });
   const restoredScroll = useRef(false);
+  const [copyFeedback, setCopyFeedback] = useState<{ itemId: number; copied: boolean; message: string } | null>(null);
+  const copyResetTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (copyResetTimer.current != null) window.clearTimeout(copyResetTimer.current);
+  }, []);
+
+  const copyListingArchiveUrl = async (item: Pick<CatalogItem, 'id' | 'title' | 'sourceUrl'>) => {
+    if (copyResetTimer.current != null) window.clearTimeout(copyResetTimer.current);
+    const copied = await copyTextToClipboard(item.sourceUrl);
+    setCopyFeedback({
+      itemId: item.id,
+      copied,
+      message: formatArchiveCopyAnnouncement(item.title, copied),
+    });
+    if (copied) {
+      copyResetTimer.current = window.setTimeout(() => {
+        setCopyFeedback((current) => (current?.itemId === item.id && current.copied ? null : current));
+      }, 2500);
+    }
+  };
   const params = useMemo(
     () => getCatalogItemsQueryParams({ search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page }, pageSize),
     [search, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page],
@@ -490,6 +512,16 @@ export default function CatalogPage() {
             </div>
           )}
 
+          <p
+            className={copyFeedback && !copyFeedback.copied ? 'inline-error copy-feedback' : copyFeedback ? 'field-hint copy-feedback' : 'sr-only'}
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            data-testid="status-copy-listing-link"
+          >
+            {copyFeedback?.message ?? ''}
+          </p>
+
           {itemsQuery.isLoading ? <LoadingGrid view={view} /> : itemsQuery.isError ? (
             <div className="state-panel error" role="alert">
               <PixelIcon name="cloudOff" className="state-icon pixel-icon--lg" />
@@ -509,36 +541,66 @@ export default function CatalogPage() {
             </div>
           ) : view === 'grid' ? (
             <div className="image-wall">
-              {visibleItems.map((item) => (
-                <Link key={item.id} href={`/items/${item.id}`} className="tile" onClick={() => rememberItemReturn(item.id)} title={item.title} data-testid={`card-item-${item.id}`}>
-                  <span className="tile-media">
-                    {item.imageUrl ? <ItemThumbnail item={item} /> : <span className="tile-fallback">{item.title}</span>}
-                  </span>
-                  <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}><ListingMeta item={item} /></span>
-                  <span className="tile-caption">
-                    <span className="tile-title"><span className="title-ink">{item.title}</span></span>
-                    {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge">GIF</span>}
-                  </span>
-                </Link>
-              ))}
+              {visibleItems.map((item) => {
+                const isCopied = copyFeedback?.itemId === item.id && copyFeedback.copied;
+                return (
+                  <article key={item.id} className="tile" data-testid={`card-item-${item.id}`}>
+                    <Link href={`/items/${item.id}`} className="tile-link" onClick={() => rememberItemReturn(item.id)} title={item.title} data-testid={`link-item-title-${item.id}`}>
+                      <span className="tile-media">
+                        {item.imageUrl ? <ItemThumbnail item={item} /> : <span className="tile-fallback">{item.title}</span>}
+                      </span>
+                      <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}><ListingMeta item={item} /></span>
+                      <span className="tile-caption">
+                        <span className="tile-title"><span className="title-ink">{item.title}</span></span>
+                        {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge">GIF</span>}
+                      </span>
+                    </Link>
+                    <div className="tile-actions">
+                      <button
+                        type="button"
+                        className="btn btn-outlined tile-copy-btn cc-target"
+                        onClick={() => { void copyListingArchiveUrl(item); }}
+                        aria-label={`Copy archive link for ${item.title}`}
+                        data-testid={`button-copy-source-${item.id}`}
+                      >
+                        <PixelIcon name={isCopied ? 'check' : 'link'} />
+                        <span>{isCopied ? 'Copied' : 'Copy link'}</span>
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <div className="item-list" role="list">
-              {visibleItems.map((item) => (
-                <div role="listitem" key={item.id} className="list-item state" data-testid={`card-item-${item.id}`}>
-                  <Link href={`/items/${item.id}`} className="list-thumb" onClick={() => rememberItemReturn(item.id)} tabIndex={-1} aria-hidden>
-                    <ItemThumbnail item={item} size="small" />
-                  </Link>
-                  <Link href={`/items/${item.id}`} className="list-text" onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-title-${item.id}`}>
-                    <span className="list-headline"><span className="title-ink">{item.title}</span></span>
-                    <span className="list-supporting"><ListingMeta item={item} /></span>
-                  </Link>
-                  <div className="list-trailing">
-                    <div className="list-tags"><TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} limit={2} getTagHref={getCatalogTagFilterHref} /></div>
-                    <a href={item.sourceUrl} className="icon-btn state" target="_blank" rel="noreferrer" aria-label={`Open ${item.title} in a new tab`} data-testid={`link-source-${item.id}`}><PixelIcon name="arrowUpRight" /></a>
+              {visibleItems.map((item) => {
+                const isCopied = copyFeedback?.itemId === item.id && copyFeedback.copied;
+                return (
+                  <div role="listitem" key={item.id} className="list-item state" data-testid={`card-item-${item.id}`}>
+                    <Link href={`/items/${item.id}`} className="list-thumb" onClick={() => rememberItemReturn(item.id)} tabIndex={-1} aria-hidden>
+                      <ItemThumbnail item={item} size="small" />
+                    </Link>
+                    <Link href={`/items/${item.id}`} className="list-text" onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-title-${item.id}`}>
+                      <span className="list-headline"><span className="title-ink">{item.title}</span></span>
+                      <span className="list-supporting"><ListingMeta item={item} /></span>
+                    </Link>
+                    <div className="list-trailing">
+                      <div className="list-tags"><TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} limit={2} getTagHref={getCatalogTagFilterHref} /></div>
+                      <button
+                        type="button"
+                        className="icon-btn state cc-target"
+                        onClick={() => { void copyListingArchiveUrl(item); }}
+                        aria-label={`Copy archive link for ${item.title}`}
+                        title={isCopied ? 'Archive link copied' : 'Copy archive link'}
+                        data-testid={`button-copy-source-${item.id}`}
+                      >
+                        <PixelIcon name={isCopied ? 'check' : 'link'} />
+                      </button>
+                      <a href={item.sourceUrl} className="icon-btn state cc-target" target="_blank" rel="noreferrer" aria-label={`Open ${item.title} in a new tab`} data-testid={`link-source-${item.id}`}><PixelIcon name="arrowUpRight" /></a>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 

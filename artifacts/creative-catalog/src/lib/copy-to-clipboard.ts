@@ -13,3 +13,13 @@ export async function copyTextToClipboard(
     return false;
   }
 }
+
+export function formatArchiveCopyAnnouncement(title: string, copied: boolean): string {
+  const label = title.trim();
+  if (copied) {
+    return label ? `Archive link copied for ${label}.` : 'Archive link copied.';
+  }
+  return label
+    ? `Could not copy the archive link for ${label}. Check browser clipboard permissions and try again.`
+    : 'Could not copy the archive link. Check browser clipboard permissions and try again.';
+}

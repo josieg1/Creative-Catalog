@@ -210,6 +210,11 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 /* ---------- Images view (default): thumbnails with titles underneath ---------- */
 .image-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12) var(--space-section); }
 .tile { display: flex; flex-direction: column; gap: var(--space-tight); min-width: 0; color: var(--md-on-surface); }
+.tile-link { display: flex; flex-direction: column; gap: var(--space-tight); min-width: 0; color: inherit; }
+.tile-link:focus-visible { outline: none; }
+.tile-actions { display: flex; align-items: center; gap: var(--space-related); padding: var(--space-tight) 2px 0; }
+.tile-copy-btn { height: 32px; padding: 0 var(--space-related); gap: var(--space-tight); font-size: 12px; line-height: 16px; --icon-size: var(--icon-size-sm); }
+.copy-feedback { margin: 0 0 var(--space-group); }
 .tile-media { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; margin-bottom: var(--space-tight); overflow: hidden; background: var(--md-surface-container-high); box-shadow: inset 0 0 0 1px var(--md-outline-variant); }
 .tile-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tile-media .media-fallback { font-size: 32px; }
@@ -233,7 +238,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .list-headline { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 24px; letter-spacing: 0.15px; }
 .list-supporting { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--md-on-surface-variant); font-size: 14px; line-height: 20px; letter-spacing: 0.25px; }
 .list-tags { display: none; gap: var(--space-tight); flex-wrap: nowrap; overflow: hidden; }
-.list-trailing { display: flex; align-items: center; gap: 12px; }
+.list-trailing { display: flex; align-items: center; gap: var(--space-related); }
 .list-trailing .icon-btn { width: 32px; height: 32px; box-shadow: inset 0 0 0 1px var(--md-outline-variant); }
 
 /* ---------- Loading, empty, error ---------- */
@@ -609,11 +614,11 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 :focus-visible { outline: var(--dash); outline-offset: 2px; }
 .btn:focus-visible, .fab:focus-visible, .icon-btn:focus-visible, .chip:focus-visible, .nav-item:focus-visible, .nav-expand:focus-visible,
 .tag-group-toggle:focus-visible, .segmented button:focus-visible, .card:focus-visible, .list-item:focus-visible, .facet-editor > summary:focus-visible { outline: var(--dash); outline-offset: -4px; }
-.tile:focus-visible .tile-media { outline: var(--dash); outline-offset: -4px; color: var(--ink); }
+.tile:focus-visible .tile-media, .tile-link:focus-visible .tile-media { outline: var(--dash); outline-offset: -4px; color: var(--ink); }
 
 /* 5 · pressed: stays in place with a heavier inner frame */
 .nav-item:active, .tag-group-toggle:active, .facet-editor > summary:active, .list-item:active, .card:active { box-shadow: inset 0 0 0 2px currentColor; }
-.tile:active .tile-media { outline: 2px solid var(--ink); outline-offset: -2px; }
+.tile:active .tile-media, .tile-link:active .tile-media { outline: 2px solid var(--ink); outline-offset: -2px; }
 
 /* 6 · disabled */
 .icon-btn:disabled { opacity: 1; color: color-mix(in srgb, var(--ink) 38%, transparent); outline: 1px dashed var(--md-outline); outline-offset: -4px; cursor: not-allowed; }
@@ -636,8 +641,8 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 /* images: no zoom; a hard frame and a reversed title instead */
 .title-ink { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 @media (hover: hover) {
-  .tile:hover .tile-media, .card:hover .card-media, .list-item:hover .list-thumb { outline: 1px solid var(--ink); outline-offset: -1px; }
-  .tile:hover .title-ink, .card:hover .title-ink, .list-item:hover .title-ink { background: var(--ink); color: var(--paper); }
+  .tile-link:hover .tile-media, .related-item:hover .tile-media, .card:hover .card-media, .list-item:hover .list-thumb { outline: 1px solid var(--ink); outline-offset: -1px; }
+  .tile-link:hover .title-ink, .related-item:hover .title-ink, .card:hover .title-ink, .list-item:hover .title-ink { background: var(--ink); color: var(--paper); }
   .card:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 }
 

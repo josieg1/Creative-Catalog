@@ -442,14 +442,11 @@ export default function CatalogPage() {
                   </button>
                 </nav>
               )}
-              <h1 className="results-title t-headline-s">
-                {(selectedShelfName || selectedGroup) && <CategoryIcon shelf={selectedShelfName || null} groupId={selectedShelf?.groupId ?? selectedGroup?.id} className="results-title-icon" />}
-                {selectedShelfName || selectedGroup?.name || 'All items'}
-              </h1>
-              <div className="results-bar">
-                <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">
-                  {resultMeta}
-                </p>
+              <div className="results-title-row">
+                <h1 className="results-title t-headline-s">
+                  {(selectedShelfName || selectedGroup) && <CategoryIcon shelf={selectedShelfName || null} groupId={selectedShelf?.groupId ?? selectedGroup?.id} className="results-title-icon" />}
+                  {selectedShelfName || selectedGroup?.name || 'All items'}
+                </h1>
                 <div className="results-actions">
                   <button type="button" className="btn btn-outlined filters-toggle" onClick={() => setPaneOpen(true)} aria-controls="filter-pane" aria-expanded={paneOpen} data-testid="button-open-filters">
                     <PixelIcon name="sliders" /> Filters {filterCount > 0 && <span className="badge">{filterCount}</span>}
@@ -465,6 +462,9 @@ export default function CatalogPage() {
                   />
                 </div>
               </div>
+              <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">
+                {resultMeta}
+              </p>
             </div>
           </div>
 

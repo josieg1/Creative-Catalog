@@ -214,12 +214,12 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .tile-media .media-fallback { font-size: 32px; }
 .tile:focus-visible { outline: none; }
 .tile-fallback { padding: 12px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-align: center; color: var(--md-on-surface-variant); font-size: 14px; line-height: 20px; font-weight: 500; overflow-wrap: anywhere; }
-.tile-caption { display: flex; align-items: flex-start; gap: var(--space-related); min-width: 0; padding: 0 2px; }
+.tile-caption { display: flex; align-items: flex-start; gap: var(--space-related); min-width: 0; min-height: 40px; padding: 0 2px; }
 .tile-title { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; overflow-wrap: anywhere; }
 .tile-badge { flex: none; margin-top: 2px; padding: 0; color: var(--md-on-surface-variant); font-size: 10px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
 .tile-badge::before { content: '['; }
 .tile-badge::after { content: ']'; }
-.tile-meta { margin-top: -2px; padding: 0 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--md-on-surface-variant); font-size: 12px; line-height: 16px; letter-spacing: 0.3px; }
+.tile-meta { margin-top: 0; padding: 0 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--md-on-surface-variant); font-size: 12px; line-height: 16px; letter-spacing: 0.3px; }
 .tile-skeleton-text { height: 16px; width: 75%; }
 
 /* ---------- List view ---------- */
@@ -658,18 +658,18 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .meta-pill .category-icon, .detail-shelf .category-icon { --icon-size: calc(var(--icon-size-sm) * 0.75); margin: -2px var(--space-tight) 0 0; }
 .shelf-picker .category-icon { margin: -2px var(--space-related) 0 0; }
 
-/* Results heading: parent group pill above the headline, then a single horizontal bar
-   holding the item count on the left and the Filters + Grid/List controls on the right. */
-.results-heading { display: grid; justify-items: start; gap: var(--space-related); width: 100%; min-width: 0; }
-.results-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-related); width: 100%; min-width: 0; }
-.results-crumb { display: flex; }
+/* Results heading: standardized 8pt vertical rhythm — parent group pill (8px above headline),
+   headline horizontally aligned with the Filters + Grid/List controls, then item count (16px below). */
+.results-heading { display: grid; justify-items: start; gap: 0; width: 100%; min-width: 0; }
+.results-crumb { display: flex; margin-bottom: var(--space-related); }
+.results-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-related) var(--space-group); width: 100%; min-width: 0; }
 .results-crumb .crumb { position: static; display: inline-flex; align-items: center; gap: var(--space-tight); padding: 2px var(--space-related); border: 1px solid var(--md-on-surface); background: var(--md-surface); color: var(--md-on-surface); clip-path: none; font: 500 11px/16px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .results-crumb .crumb::before, .results-crumb .crumb::after { content: none; }
 @media (hover: hover) { .results-crumb .crumb:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); } }
 .results-crumb .crumb:active { box-shadow: inset 0 0 0 2px currentColor; }
 .results-crumb .crumb:focus-visible { outline: var(--dash); outline-offset: 2px; clip-path: none; }
 .results-crumb .crumb .category-icon { --icon-size: calc(var(--icon-size-sm) * 0.75); margin: -1px 0 0; }
-.results-heading .results-meta { margin: 0; }
+.results-heading .results-meta { margin: var(--space-group) 0 0; }
 
 /* ---------- Owner review and contribution surfaces ---------- */
 .admin-login { width: min(760px, 100%); margin: 0 auto; }

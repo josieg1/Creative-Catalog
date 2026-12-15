@@ -13,7 +13,7 @@ const examples: ResourceCardItem[] = [
     tags: ['topic:lettering', 'medium:print', 'format:archive', 'era:1960s'],
   },
   {
-    title: 'The Printed Ephemera Index',
+    title: 'The Printed Ephemera & Matchbook Layout Index',
     category: 'Ephemera',
     description: 'Tickets, matchbooks, and small printed artifacts kept for their layout details.',
     era: '1950s',
@@ -37,17 +37,10 @@ export function ResourceCardDemo() {
   return (
     <div className="cc-demo-stack">
       <section className="cc-demo-panel">
-        <p className="cc-eyebrow">Images view · square tiles (default browse)</p>
-        <p className="cc-field-hint">Images lead with no text overlaid. Title in Red Hat Display, followed by a notched shelf pill with its pixel icon and a quiet mono metadata line.</p>
+        <p className="cc-eyebrow">Grid view · square tiles (default browse)</p>
+        <p className="cc-field-hint">Images lead with no text overlaid. Reserve a fixed 2-line title slot (40px = 2 × 20px line-height, 2-line clamp) so every shelf pill and mono metadata line sits on one straight horizontal baseline across the row, whether a title is one line or two. Cap desktop grids at 4 columns (1200px+) and 3 columns on medium widths (840–1199px).</p>
         <div className="cc-feed" style={{ ['--feed-min' as string]: '200px' }}>
           {examples.map((item) => <ResourceCard key={item.title} item={item} variant="tile" />)}
-        </div>
-      </section>
-
-      <section className="cc-demo-panel">
-        <p className="cc-eyebrow">Grid view · framed cards</p>
-        <div className="cc-feed" style={{ ['--feed-min' as string]: '240px' }}>
-          {examples.slice(0, 2).map((item) => <ResourceCard key={item.title} item={item} variant="card" />)}
         </div>
       </section>
 
@@ -60,8 +53,11 @@ export function ResourceCardDemo() {
 
       <Guidelines items={[
         { kind: 'do', text: 'Let the image lead with titles and shelf pills below it, never overlaid on the artwork.' },
+        { kind: 'do', text: 'Give every Grid tile a fixed 2-line title slot (min-height: 40px, 2-line clamp) so shelf pills align horizontally across every card in a row.' },
+        { kind: 'do', text: 'Cap Grid mode to 4 columns on desktop (1200px+) and 3 columns on medium widths (840–1199px) with 24px gutters for breathing room.' },
         { kind: 'do', text: 'Pair every shelf pill with its CategoryIcon and keep era + host in Red Hat Mono.' },
         { kind: 'do', text: 'Use a dithered fallback with the shelf’s CategoryIcon when a source image is missing.' },
+        { kind: 'dont', text: 'Split browse into separate Images and Grid modes — use Grid (square tiles) and List only.' },
         { kind: 'dont', text: 'Zoom images on hover — give the thumbnail a 1px ink frame and reverse the title instead.' },
       ]} />
     </div>

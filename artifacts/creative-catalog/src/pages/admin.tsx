@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
+import { GroupBox, Sheet, SheetActions, SheetRow } from '@workspace/creative-catalog-design-system/components/ui/sheet';
 import {
   getGetCatalogCategoriesQueryKey,
   getGetCatalogItemQueryKey,
@@ -211,117 +212,119 @@ function SubmissionCard({
               <button type="button" className="btn btn-outlined" onClick={openEditor} disabled={busy} data-testid={`button-edit-submission-${item.id}`}>
                 <PixelIcon name="edit" /> Edit
               </button>
-              <button type="button" className="btn" onClick={() => onApprove(item.id)} disabled={busy} data-testid={`button-approve-${item.id}`}>Approve and publish</button>
+              <button type="button" className="btn cc-button--framed" onClick={() => onApprove(item.id)} disabled={busy} data-testid={`button-approve-${item.id}`}>Approve and publish</button>
             </div>
           </div>
         </>
       ) : (
-        <form className="review-edit-form" onSubmit={submitEditedApproval} data-testid={`form-edit-submission-${item.id}`}>
-          <div className="form-field">
-            <label htmlFor={`submission-title-${item.id}`}>Title</label>
-            <input
-              id={`submission-title-${item.id}`}
-              value={draft.title}
-              onChange={(event) => updateDraft('title', event.target.value)}
-              maxLength={180}
-              required
-              data-testid={`input-submission-title-${item.id}`}
-            />
-          </div>
-          <div className="form-field">
-            <label htmlFor={`submission-category-${item.id}`}>Shelf</label>
-            <input
-              id={`submission-category-${item.id}`}
-              list={`submission-categories-${item.id}`}
-              value={draft.category}
-              onChange={(event) => updateDraft('category', event.target.value)}
-              maxLength={80}
-              required
-              data-testid={`input-submission-category-${item.id}`}
-            />
-            <datalist id={`submission-categories-${item.id}`}>
-              {categories.map((category) => <option value={category.name} key={category.name} />)}
-            </datalist>
-          </div>
-          {categories.length > 0 && (
-            <ShelfPicker
-              mainShelf={draft.category}
-              value={extraCategories}
-              onChange={setExtraCategories}
-              shelves={categories}
-              idPrefix={`submission-${item.id}`}
-            />
-          )}
-          <div className="form-field">
-            <span className="field-label">Tags</span>
-            <div className="tag-field">
-              <TagPicker
-                selected={tags}
-                suggestions={tagSuggestions}
-                onChange={setTags}
-                idPrefix={`submission-${item.id}`}
+        <form className="review-edit-form" onSubmit={submitEditedApproval} data-density="-1" data-testid={`form-edit-submission-${item.id}`}>
+          <Sheet label="Edit pending submission">
+            <SheetRow label="Title" htmlFor={`submission-title-${item.id}`}>
+              <input
+                id={`submission-title-${item.id}`}
+                className="cc-input"
+                value={draft.title}
+                onChange={(event) => updateDraft('title', event.target.value)}
+                maxLength={180}
+                required
+                data-testid={`input-submission-title-${item.id}`}
               />
+            </SheetRow>
+            <SheetRow label="Shelf" htmlFor={`submission-category-${item.id}`}>
+              <input
+                id={`submission-category-${item.id}`}
+                className="cc-input"
+                list={`submission-categories-${item.id}`}
+                value={draft.category}
+                onChange={(event) => updateDraft('category', event.target.value)}
+                maxLength={80}
+                required
+                data-testid={`input-submission-category-${item.id}`}
+              />
+              <datalist id={`submission-categories-${item.id}`}>
+                {categories.map((category) => <option value={category.name} key={category.name} />)}
+              </datalist>
+            </SheetRow>
+            <SheetRow label="Thumbnail URL" htmlFor={`submission-image-${item.id}`} hint="Optional">
+              <input
+                id={`submission-image-${item.id}`}
+                className="cc-input"
+                type="url"
+                value={draft.imageUrl}
+                onChange={(event) => updateDraft('imageUrl', event.target.value)}
+                placeholder="https://"
+                data-testid={`input-submission-image-url-${item.id}`}
+              />
+            </SheetRow>
+            <SheetRow label="Description" htmlFor={`submission-description-${item.id}`} hint={`${draft.description.length}/1000 · Optional`}>
+              <textarea
+                id={`submission-description-${item.id}`}
+                className="cc-textarea"
+                value={draft.description}
+                onChange={(event) => updateDraft('description', event.target.value)}
+                maxLength={1000}
+                data-testid={`input-submission-description-${item.id}`}
+              />
+            </SheetRow>
+            <SheetRow label="Source URL" htmlFor={`submission-source-${item.id}`}>
+              <input
+                id={`submission-source-${item.id}`}
+                className="cc-input"
+                type="url"
+                value={draft.sourceUrl}
+                onChange={(event) => updateDraft('sourceUrl', event.target.value)}
+                required
+                data-testid={`input-submission-source-url-${item.id}`}
+              />
+            </SheetRow>
+            <SheetRow label="Contributor" htmlFor={`submission-contributor-${item.id}`} hint="Optional">
+              <input
+                id={`submission-contributor-${item.id}`}
+                className="cc-input"
+                value={draft.contributor}
+                onChange={(event) => updateDraft('contributor', event.target.value)}
+                maxLength={100}
+                data-testid={`input-submission-contributor-${item.id}`}
+              />
+            </SheetRow>
+            <div style={{ gridColumn: '1 / -1' }} className="cc-stack" data-space="group">
+              {categories.length > 0 && (
+                <ShelfPicker
+                  mainShelf={draft.category}
+                  value={extraCategories}
+                  onChange={setExtraCategories}
+                  shelves={categories}
+                  idPrefix={`submission-${item.id}`}
+                />
+              )}
+              <GroupBox legend="Tags" dotted>
+                <div className="tag-field">
+                  <TagPicker
+                    selected={tags}
+                    suggestions={tagSuggestions}
+                    onChange={setTags}
+                    idPrefix={`submission-${item.id}`}
+                  />
+                </div>
+                {tagsError && (
+                  <span className="field-hint" role="status">
+                    Existing tag suggestions are unavailable; you can still add your own.
+                  </span>
+                )}
+              </GroupBox>
+              <CatalogFacetEditor value={facets} onChange={setFacets} idPrefix={`submission-${item.id}`} />
+              {editError && (
+                <p className="form-error" role="alert" data-testid={`status-submission-edit-error-${item.id}`}>
+                  {editError}
+                </p>
+              )}
             </div>
-            {tagsError && (
-              <span className="field-hint" role="status">
-                Existing tag suggestions are unavailable; you can still add your own.
-              </span>
-            )}
-          </div>
-          <div className="form-field">
-            <label htmlFor={`submission-image-${item.id}`}>Thumbnail URL <span className="label-optional">Optional</span></label>
-            <input
-              id={`submission-image-${item.id}`}
-              type="url"
-              value={draft.imageUrl}
-              onChange={(event) => updateDraft('imageUrl', event.target.value)}
-              placeholder="https://"
-              data-testid={`input-submission-image-url-${item.id}`}
-            />
-          </div>
-          <div className="form-field">
-            <label htmlFor={`submission-description-${item.id}`}>Description <span className="label-optional">Optional</span></label>
-            <textarea
-              id={`submission-description-${item.id}`}
-              value={draft.description}
-              onChange={(event) => updateDraft('description', event.target.value)}
-              maxLength={1000}
-              data-testid={`input-submission-description-${item.id}`}
-            />
-            <span className="field-hint" style={{ textAlign: 'right' }}>{draft.description.length}/1000</span>
-          </div>
-          <div className="form-field">
-            <label htmlFor={`submission-source-${item.id}`}>Source URL</label>
-            <input
-              id={`submission-source-${item.id}`}
-              type="url"
-              value={draft.sourceUrl}
-              onChange={(event) => updateDraft('sourceUrl', event.target.value)}
-              required
-              data-testid={`input-submission-source-url-${item.id}`}
-            />
-          </div>
-          <div className="form-field">
-            <label htmlFor={`submission-contributor-${item.id}`}>Contributor <span className="label-optional">Optional</span></label>
-            <input
-              id={`submission-contributor-${item.id}`}
-              value={draft.contributor}
-              onChange={(event) => updateDraft('contributor', event.target.value)}
-              maxLength={100}
-              data-testid={`input-submission-contributor-${item.id}`}
-            />
-          </div>
-          <CatalogFacetEditor value={facets} onChange={setFacets} idPrefix={`submission-${item.id}`} />
-          {editError && (
-            <p className="form-error" role="alert" data-testid={`status-submission-edit-error-${item.id}`}>
-              {editError}
-            </p>
-          )}
+          </Sheet>
           <div className="form-actions split">
             <button type="button" className="btn btn-danger" onClick={() => onDecline(item.id)} disabled={busy} data-testid={`button-decline-${item.id}`}>Decline</button>
             <div className="review-card-actions">
               <button type="button" className="btn btn-text" onClick={cancelEditing} disabled={busy} data-testid={`button-cancel-edit-submission-${item.id}`}>Cancel</button>
-              <button type="submit" className="btn" disabled={busy} data-testid={`button-approve-${item.id}`}>Approve and publish</button>
+              <button type="submit" className="btn cc-button--framed" disabled={busy} data-testid={`button-approve-${item.id}`}>Approve and publish</button>
             </div>
           </div>
         </form>
@@ -459,20 +462,20 @@ export default function AdminPage() {
             <p className="t-body-l">Sign in to review pending catalog suggestions.</p>
           </div>
           <form className="form-surface" onSubmit={submitLogin} data-testid="form-owner-login">
-            <div className="form-field">
-              <label htmlFor="owner-email">Email</label>
-              <input id="owner-email" type="email" autoComplete="username" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} data-testid="input-owner-email" />
-            </div>
-            <div className="form-field">
-              <label htmlFor="owner-password">Password</label>
-              <input id="owner-password" type="password" autoComplete="current-password" required maxLength={1024} value={password} onChange={(event) => setPassword(event.target.value)} data-testid="input-owner-password" />
-            </div>
-            {loginError && <p className="form-error" role="alert" data-testid="status-login-error">{loginError}</p>}
-            <div className="form-actions">
-              <button type="submit" className="btn" disabled={loginMutation.isPending} data-testid="button-owner-login">
-                {loginMutation.isPending ? 'Signing in…' : 'Sign in'}
-              </button>
-            </div>
+            <Sheet label="Owner sign-in">
+              <SheetRow label="Email" htmlFor="owner-email">
+                <input id="owner-email" className="cc-input" type="email" autoComplete="username" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} data-testid="input-owner-email" />
+              </SheetRow>
+              <SheetRow label="Password" htmlFor="owner-password">
+                <input id="owner-password" className="cc-input" type="password" autoComplete="current-password" required maxLength={1024} value={password} onChange={(event) => setPassword(event.target.value)} data-testid="input-owner-password" />
+              </SheetRow>
+              {loginError && <p className="form-error" role="alert" style={{ gridColumn: '1 / -1' }} data-testid="status-login-error">{loginError}</p>}
+              <SheetActions>
+                <button type="submit" className="btn cc-button--framed" disabled={loginMutation.isPending} data-testid="button-owner-login">
+                  {loginMutation.isPending ? 'Signing in…' : 'Sign in'}
+                </button>
+              </SheetActions>
+            </Sheet>
           </form>
         </section>
       )}

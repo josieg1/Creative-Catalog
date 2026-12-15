@@ -5,30 +5,32 @@ import type { MetadataFacetValues } from '../../components/ui/metadata-facets';
 import { Guidelines } from '../parts';
 
 const item = {
-  title: 'The Printed Ephemera Archive',
-  category: 'Ephemera',
-  description: 'A collection of everyday printed things, saved for the details you might otherwise miss.',
+  title: 'Fonts In Use',
+  category: 'Typography',
+  groupId: 'design-and-type',
+  groupName: 'Design & Type',
+  extraCategories: ['Graphic Design', 'Ephemera'],
+  description: 'An independent archive of typography indexed by typeface, format, and topic, documenting printed matter and visual identity.',
   imageUrl: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=1000&q=80',
-  tags: ['topic:graphic-design', 'medium:paper', 'format:archive'],
+  tags: ['topic:lettering', 'medium:print', 'format:archive', 'era:1960s'],
   contributor: 'Mara',
   createdAt: 'December 13, 2026',
-  sourceUrl: 'https://archive.org/',
+  sourceUrl: 'https://fontsinuse.com/',
   facets: [
-    { label: 'Topics', value: 'Graphic design, publishing' },
-    { label: 'Era / date', value: '1950–1975' },
-    { label: 'Place', value: 'New York' },
+    { label: 'Topics', value: 'Lettering, editorial design' },
+    { label: 'Era / date', value: '1950–2026' },
+    { label: 'Place', value: 'International' },
   ],
-  index: '018',
 };
 
 const facetValues: MetadataFacetValues = {
-  topics: ['graphic-design', 'publishing'],
-  mediums: ['paper'],
+  topics: ['lettering', 'editorial-design'],
+  mediums: ['print'],
   formats: ['archive'],
   periods: ['mid-century'],
   dateStart: 1950,
-  dateEnd: 1975,
-  places: ['New York'],
+  dateEnd: 2026,
+  places: ['International'],
   creators: [],
   sourceType: 'independent archive',
   collectionType: 'index',
@@ -40,10 +42,23 @@ export function ResourceDetailsDemo() {
   return (
     <div className="cc-demo-stack">
       {!editing ? (
-        <ResourceDetails item={item} onBack={() => setNotice('Back navigation is app-owned.')} onEdit={() => setEditing(true)} onRemove={() => setNotice('Removal requires app confirmation.')} />
+        <ResourceDetails
+          item={item}
+          onBack={() => setNotice('Back navigation is app-owned.')}
+          onCopyLink={() => setNotice('Archive link copied in this preview.')}
+          onEdit={() => setEditing(true)}
+          onRemove={() => setNotice('Removal requires confirmation.')}
+        />
       ) : (
         <EditResourceForm
-          initialValues={{ title: item.title, sourceUrl: item.sourceUrl, category: item.category, imageUrl: item.imageUrl, description: item.description, contributor: item.contributor }}
+          initialValues={{
+            title: item.title,
+            sourceUrl: item.sourceUrl,
+            category: item.category,
+            imageUrl: item.imageUrl,
+            description: item.description,
+            contributor: item.contributor,
+          }}
           initialTags={item.tags}
           initialFacets={facetValues}
           tagSuggestions={[]}
@@ -52,8 +67,9 @@ export function ResourceDetailsDemo() {
       )}
       {notice && <p className="cc-field-hint" role="status">{notice}</p>}
       <Guidelines items={[
-        { kind: 'do', text: 'Let the image and title establish the entry before showing supporting catalog facts.' },
-        { kind: 'do', text: 'Keep the source link easy to find and visually distinct from edit actions.' },
+        { kind: 'do', text: 'Present the full image cleanly with no overlaid badges; show the main shelf and “Also on” shelves with their CategoryIcons.' },
+        { kind: 'do', text: 'Group structured catalog details and record facts inside GroupBoxes as two-column property-sheet rows.' },
+        { kind: 'do', text: 'Keep Visit archive as the framed primary action and place secondary/destructive actions in a MenuButton.' },
       ]} />
     </div>
   );

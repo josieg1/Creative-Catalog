@@ -1,7 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { PixelIcon } from './pixel-icon';
+import { categoryIcon } from './category-icon';
 import { Button } from './button';
 import { Input } from './input';
+import { Select } from './menu';
+import { Sheet, SheetRow } from './sheet';
 import {
   Dialog,
   DialogContent,
@@ -25,11 +28,13 @@ type Props = {
   initialStage?: 'url' | 'review';
 };
 
+const shelves = ['Typography', 'Posters', 'Ephemera', 'Graphic Design', 'Digital Interfaces', 'Photography'];
+
 const exampleDraft: CaptureDraft = {
   sourceUrl: '',
-  title: 'The Printed Ephemera Archive',
-  category: 'Ephemera',
-  description: 'A collection of everyday printed things, saved for the details you might otherwise miss.',
+  title: 'Fonts In Use',
+  category: 'Typography',
+  description: 'An independent archive of typography indexed by typeface, format, and topic.',
 };
 
 export function LinkCaptureDialog({ open, onOpenChange, onSave, initialStage = 'url' }: Props) {
@@ -59,7 +64,7 @@ export function LinkCaptureDialog({ open, onOpenChange, onSave, initialStage = '
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!draft.title.trim() || !draft.category.trim() || !/^https?:\/\//i.test(draft.sourceUrl.trim())) {
-      setError('Check the title, category, and source link before adding this find.');
+      setError('Check the title, shelf, and source link before adding this find.');
       return;
     }
     setError('');
@@ -84,40 +89,40 @@ export function LinkCaptureDialog({ open, onOpenChange, onSave, initialStage = '
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="cc-capture-dialog">
         <DialogHeader>
-          <span className="cc-dialog-kicker"><PixelIcon name="bookmark" /> A new find for the shelves</span>
-          <DialogTitle>{saved ? 'It’s on the shelves.' : stage === 'review' ? 'Give it a closer look.' : 'What have you found?'}</DialogTitle>
+          <span className="cc-dialog-kicker"><PixelIcon name="bookmark" className="pixel-icon--sm" /> Add to the catalog</span>
+          <DialogTitle>{saved ? 'Ready for review.' : stage === 'review' ? 'Review details' : 'Paste an archive link'}</DialogTitle>
           <DialogDescription>
             {stage === 'review'
-              ? 'Review every suggested detail before sharing.'
-              : 'Start with a link to an archive, collection, or visual rabbit hole worth passing along.'}
+              ? 'Check every suggested detail before submitting.'
+              : 'Start with a link to an archive, collection, or Are.na channel.'}
           </DialogDescription>
         </DialogHeader>
         {saved ? (
           <div className="cc-capture-success" role="status">
-            <p>Your reviewed entry is ready to join the collection.</p>
-            <Button onClick={() => close(false)}>Done</Button>
+            <p>Your reviewed entry is ready to join the catalog.</p>
+            <Button framed onClick={() => close(false)}>Done</Button>
           </div>
         ) : stage === 'url' ? (
           <form className="cc-capture-form" onSubmit={inspect}>
-            <div className="cc-field">
-              <label className="cc-field-label" htmlFor="capture-url">Source link</label>
-              <Input id="capture-url" type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://…" aria-invalid={Boolean(error)} aria-describedby={error ? 'capture-url-error' : undefined} />
-              <p className="cc-field-hint">A public page is best; the source link will be saved with your note.</p>
-            </div>
+            <Sheet label="Source link">
+              <SheetRow label="Source link" htmlFor="capture-url" hint="A public page works best; the link is saved with the entry.">
+                <Input id="capture-url" type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://…" aria-invalid={Boolean(error)} aria-describedby={error ? 'capture-url-error' : undefined} />
+              </SheetRow>
+            </Sheet>
             {error && <p className="cc-form-error" role="alert" id="capture-url-error">{error}</p>}
             {inspecting && (
               <div className="cc-capture-progress" role="status" aria-live="polite">
                 <span className="cc-capture-skeleton cc-capture-skeleton--wide" />
                 <span className="cc-capture-skeleton" />
-                <span><PixelIcon name="loading" /> Looking closely at the source…</span>
+                <span><PixelIcon name="loading" className="pixel-icon--sm" /> Reading the page…</span>
               </div>
             )}
             <DialogFooter>
               <button className="cc-inline-link" type="button" onClick={() => { setStage('review'); setDraft(exampleDraft); }}>
                 Enter details by hand <PixelIcon name="arrowUpRight" />
               </button>
-              <Button type="submit" disabled={inspecting}>
-                <span>{inspecting ? 'Reading the page…' : 'Find its details'}</span> <PixelIcon name="arrowRight" />
+              <Button type="submit" framed disabled={inspecting}>
+                <span>{inspecting ? 'Reading…' : 'Find details'}</span> <PixelIcon name="arrowRight" />
               </Button>
             </DialogFooter>
           </form>
@@ -127,34 +132,37 @@ export function LinkCaptureDialog({ open, onOpenChange, onSave, initialStage = '
               <span>Source inspected</span>
               <strong>{draft.sourceUrl || 'Entered by hand'}</strong>
             </div>
-            <div className="cc-capture-image">
-              <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=1000&q=80" alt="" />
-              <span>Suggested cover</span>
-            </div>
-            <div className="cc-form-grid">
-              <div className="cc-field">
-                <label className="cc-field-label" htmlFor="capture-review-url">Source URL</label>
+            <figure className="cc-capture-figure">
+              <div className="cc-capture-image">
+                <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=1000&q=80" alt="Suggested cover thumbnail" />
+              </div>
+              <figcaption className="cc-field-hint">Suggested cover thumbnail</figcaption>
+            </figure>
+            <Sheet label="Entry details">
+              <SheetRow label="Source URL" htmlFor="capture-review-url">
                 <Input id="capture-review-url" type="url" value={draft.sourceUrl} onChange={(event) => setDraft({ ...draft, sourceUrl: event.target.value })} required />
-              </div>
-              <div className="cc-field">
-                <label className="cc-field-label" htmlFor="capture-review-title">Title</label>
+              </SheetRow>
+              <SheetRow label="Title" htmlFor="capture-review-title">
                 <Input id="capture-review-title" value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} required maxLength={180} />
-              </div>
-              <div className="cc-field">
-                <label className="cc-field-label" htmlFor="capture-review-category">Category</label>
-                <Input id="capture-review-category" value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })} required maxLength={80} />
-              </div>
-              <div className="cc-field">
-                <label className="cc-field-label" htmlFor="capture-review-description">A note about it</label>
+              </SheetRow>
+              <SheetRow label="Main shelf">
+                <Select
+                  label="Main shelf"
+                  value={draft.category || null}
+                  onChange={(next) => setDraft({ ...draft, category: next })}
+                  options={shelves.map((name) => ({ value: name, label: name, icon: categoryIcon(name) }))}
+                />
+              </SheetRow>
+              <SheetRow label="Description" htmlFor="capture-review-description">
                 <textarea id="capture-review-description" className="cc-textarea" value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} maxLength={1000} />
-              </div>
-            </div>
+              </SheetRow>
+            </Sheet>
             {error && <p className="cc-form-error" role="alert">{error}</p>}
             <DialogFooter>
               <button className="cc-inline-link" type="button" onClick={() => { setStage('url'); setError(''); }}>
                 <PixelIcon name="arrowLeft" /> Use another link
               </button>
-              <Button type="submit">Add this find <PixelIcon name="arrowUpRight" /></Button>
+              <Button type="submit" framed>Add this find <PixelIcon name="arrowUpRight" /></Button>
             </DialogFooter>
           </form>
         )}

@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { PixelIcon } from './pixel-icon';
+import { categoryIcon } from './category-icon';
 import { Button } from './button';
 import { Input } from './input';
+import { Select } from './menu';
+import { GroupBox, Sheet, SheetActions, SheetRow } from './sheet';
 import { TagPicker } from './catalog-tags';
 
 export type ContributionValues = {
@@ -23,6 +26,8 @@ type Props = {
   submitting?: boolean;
 };
 
+const defaultCategories = ['Typography', 'Posters', 'Ephemera', 'Graphic Design', 'Digital Interfaces', 'Photography'];
+
 const initialValues: ContributionValues = {
   title: '',
   sourceUrl: '',
@@ -34,7 +39,7 @@ const initialValues: ContributionValues = {
 };
 
 export function ContributionForm({
-  categories = [],
+  categories = defaultCategories,
   tagSuggestions = [],
   onSubmit,
   errorText,
@@ -42,6 +47,7 @@ export function ContributionForm({
   submitting = false,
 }: Props) {
   const [values, setValues] = useState(initialValues);
+  const shelfList = categories.length ? categories : defaultCategories;
   const update = (field: keyof Omit<ContributionValues, 'tags'>, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
   };
@@ -52,61 +58,63 @@ export function ContributionForm({
 
   return (
     <div className="cc-contribution-layout">
-      <form className="cc-catalog-form" onSubmit={submit}>
-        <div className="cc-form-grid">
-          <div className="cc-field">
-            <label className="cc-field-label" htmlFor="contribution-title">What should we call it? <span>Required</span></label>
-            <Input id="contribution-title" value={values.title} onChange={(event) => update('title', event.target.value)} required maxLength={180} placeholder="e.g. The Printed Ephemera Archive" />
-          </div>
-          <div className="cc-field">
-            <label className="cc-field-label" htmlFor="contribution-url">Link to the archive <span>Required</span></label>
+      <form className="cc-catalog-form cc-stack" data-space="inset" onSubmit={submit}>
+        <Sheet label="Suggest an archive">
+          <SheetRow label="Title" htmlFor="contribution-title">
+            <Input id="contribution-title" value={values.title} onChange={(event) => update('title', event.target.value)} required maxLength={180} placeholder="e.g. Fonts In Use" />
+          </SheetRow>
+          <SheetRow label="Source link" htmlFor="contribution-url" hint="A direct link to the collection or source page.">
             <Input id="contribution-url" type="url" value={values.sourceUrl} onChange={(event) => update('sourceUrl', event.target.value)} required placeholder="https://…" />
-            <p className="cc-field-hint">A direct link to the collection or source page.</p>
-          </div>
-          <div className="cc-field">
-            <label className="cc-field-label" htmlFor="contribution-category">Category <span>Required</span></label>
-            <Input id="contribution-category" list="contribution-categories" value={values.category} onChange={(event) => update('category', event.target.value)} required maxLength={80} placeholder="Choose a shelf or name a new one" />
-            <datalist id="contribution-categories">{categories.map((category) => <option value={category} key={category} />)}</datalist>
-            <p className="cc-field-hint">For small printed artifacts, use “Ephemera”.</p>
-          </div>
-          <div className="cc-field">
-            <label className="cc-field-label">Tags <span>Optional</span></label>
-            <TagPicker
-              selected={values.tags}
-              suggestions={tagSuggestions}
-              onChange={(tags: string[]) => setValues((current) => ({ ...current, tags }))}
-              idPrefix="contribution"
+          </SheetRow>
+          <SheetRow label="Main shelf">
+            <Select
+              label="Main shelf"
+              value={values.category || null}
+              onChange={(next) => update('category', next)}
+              placeholder="Choose a shelf"
+              options={shelfList.map((name) => ({ value: name, label: name, icon: categoryIcon(name) }))}
             />
-          </div>
-          <div className="cc-field">
-            <label className="cc-field-label" htmlFor="contribution-image">Thumbnail image URL <span>Optional</span></label>
-            <Input id="contribution-image" type="url" value={values.imageUrl} onChange={(event) => update('imageUrl', event.target.value)} placeholder="A cover image helps it find its shelf" />
-          </div>
-          <div className="cc-field">
-            <label className="cc-field-label" htmlFor="contribution-note">A note about it <span>Optional</span></label>
-            <textarea id="contribution-note" className="cc-textarea" value={values.description} onChange={(event) => update('description', event.target.value)} maxLength={1000} placeholder="What makes this one worth a visit?" />
-            <p className="cc-field-hint">{values.description.length}/1000</p>
-          </div>
-          <div className="cc-field">
-            <label className="cc-field-label" htmlFor="contribution-name">Your name <span>Optional</span></label>
-            <Input id="contribution-name" value={values.contributor} onChange={(event) => update('contributor', event.target.value)} maxLength={100} placeholder="Optional credit" />
-          </div>
-        </div>
+          </SheetRow>
+          <SheetRow label="Thumbnail URL" htmlFor="contribution-image" hint="Optional — a cover image helps it find its shelf.">
+            <Input id="contribution-image" type="url" value={values.imageUrl} onChange={(event) => update('imageUrl', event.target.value)} placeholder="https://…" />
+          </SheetRow>
+          <SheetRow label="Description" htmlFor="contribution-note" hint={`${values.description.length}/1000 — what the archive contains.`}>
+            <textarea id="contribution-note" className="cc-textarea" value={values.description} onChange={(event) => update('description', event.target.value)} maxLength={1000} placeholder="What makes this archive worth a visit?" />
+          </SheetRow>
+          <SheetRow label="Your name" htmlFor="contribution-name" hint="Optional credit.">
+            <Input id="contribution-name" value={values.contributor} onChange={(event) => update('contributor', event.target.value)} maxLength={100} placeholder="Optional" />
+          </SheetRow>
+        </Sheet>
+
+        <GroupBox legend="Tags (optional)" dotted>
+          <TagPicker
+            selected={values.tags}
+            suggestions={tagSuggestions}
+            onChange={(tags: string[]) => setValues((current) => ({ ...current, tags }))}
+            idPrefix="contribution"
+          />
+        </GroupBox>
+
         {errorText && <p className="cc-form-error" role="alert">{errorText}</p>}
-        {successText && <p className="cc-form-success" role="status"><PixelIcon name="check" /> {successText}</p>}
-        <Button type="submit" disabled={submitting}>
-          {submitting ? 'Adding to the shelves…' : 'Add to the collection'} <PixelIcon name="arrowUpRight" />
-        </Button>
+        {successText && <p className="cc-form-success" role="status"><PixelIcon name="check" className="pixel-icon--sm" /> {successText}</p>}
+
+        <SheetActions>
+          <Button type="button" variant="ghost" onClick={() => setValues(initialValues)}>Reset</Button>
+          <Button type="submit" framed disabled={submitting}>
+            {submitting ? 'Submitting…' : 'Submit suggestion'} <PixelIcon name="arrowUpRight" />
+          </Button>
+        </SheetActions>
       </form>
-      <aside className="cc-contribution-aside">
-        <PixelIcon name="bookmark" color="var(--color-accent)" />
+
+      <aside className="cc-contribution-aside cc-stack" data-space="group">
+        <PixelIcon name="bookmark" className="pixel-icon--lg" />
         <h3>Good shelves are shared.</h3>
-        <p>This is a library assembled by curious people. Leave a little context, choose the closest category, and let the archive speak for itself.</p>
+        <p className="cc-measure">Leave a clear description of what the site or channel holds, choose the closest shelf, and let the archive speak for itself.</p>
         <ul>
-          <li>Archives of graphic and visual history</li>
-          <li>Collections of printed objects</li>
-          <li>Ephemera: the small things worth keeping</li>
-          <li>Odd, useful, beautiful rabbit holes</li>
+          <li>Visual archives and design history</li>
+          <li>Printed matter, type specimens, and books</li>
+          <li>Ephemera and everyday objects</li>
+          <li>Tools, directories, and Are.na channels</li>
         </ul>
       </aside>
     </div>

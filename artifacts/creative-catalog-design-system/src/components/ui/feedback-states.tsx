@@ -13,8 +13,8 @@ export function LoadingState({ label = 'Gathering the shelves' }: { label?: stri
 }
 
 export function EmptyState({
-  title = 'A fresh shelf, waiting.',
-  description = 'Be the first to add a good find to the collection.',
+  title = 'Nothing on this shelf yet.',
+  description = 'Try a different search, shelf, or tag combination.',
   actionLabel,
   onAction,
 }: {
@@ -25,17 +25,17 @@ export function EmptyState({
 }) {
   return (
     <section className="cc-feedback-empty">
-      <PixelIcon name="book" className="pixel-icon--lg" />
+      <PixelIcon name="searchRemove" className="pixel-icon--lg" />
       <h3>{title}</h3>
       <p>{description}</p>
-      {actionLabel && <Button onClick={onAction}>{actionLabel}</Button>}
+      {actionLabel && <Button variant="secondary" onClick={onAction}>{actionLabel}</Button>}
     </section>
   );
 }
 
 export function ErrorState({
-  title = 'The shelves are out of reach.',
-  description = 'We could not load the catalog just now. Give it another try.',
+  title = 'Couldn’t load the catalog.',
+  description = 'Check your connection and try again.',
   onRetry,
 }: {
   title?: string;
@@ -44,6 +44,7 @@ export function ErrorState({
 }) {
   return (
     <section className="cc-feedback-error" role="alert">
+      <PixelIcon name="cloudOff" className="pixel-icon--lg" />
       <h3>{title}</h3>
       <p>{description}</p>
       {onRetry && <Button onClick={onRetry}><PixelIcon name="refresh" /> Try again</Button>}
@@ -52,5 +53,5 @@ export function ErrorState({
 }
 
 export function SuccessState({ children }: { children: string }) {
-  return <p className="cc-feedback-success" role="status"><span aria-hidden="true">✓</span> {children}</p>;
+  return <p className="cc-feedback-success" role="status"><PixelIcon name="check" className="pixel-icon--sm" /> {children}</p>;
 }

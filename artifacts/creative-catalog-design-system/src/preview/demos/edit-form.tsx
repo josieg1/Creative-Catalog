@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { EditResourceForm } from '../../components/ui/edit-form';
-import { MetadataFacets, type MetadataFacetValues } from '../../components/ui/metadata-facets';
+import type { MetadataFacetValues } from '../../components/ui/metadata-facets';
+import { Button } from '../../components/ui/button';
+import { GroupBox } from '../../components/ui/sheet';
 import { SuccessState } from '../../components/ui/feedback-states';
 import { Guidelines } from '../parts';
 
 const initialFacets: MetadataFacetValues = {
-  topics: ['graphic-design'],
-  mediums: ['paper'],
+  topics: ['lettering'],
+  mediums: ['print'],
   formats: ['archive'],
   periods: [],
   dateStart: 1950,
-  dateEnd: 1975,
-  places: ['New York'],
+  dateEnd: 2026,
+  places: ['International'],
   creators: [],
   sourceType: null,
   collectionType: null,
@@ -24,29 +26,34 @@ export function EditFormDemo() {
       {saved && <SuccessState>Changes saved in this preview.</SuccessState>}
       <EditResourceForm
         initialValues={{
-          title: 'The Printed Ephemera Archive',
-          sourceUrl: 'https://archive.org/',
-          category: 'Ephemera',
+          title: 'Fonts In Use',
+          sourceUrl: 'https://fontsinuse.com/',
+          category: 'Typography',
           imageUrl: '',
-          description: 'A collection of everyday printed things, saved for the details you might otherwise miss.',
+          description: 'An independent archive of typography indexed by typeface, format, and topic.',
           contributor: 'Mara',
         }}
-        initialTags={['topic:graphic-design', 'medium:paper']}
+        initialTags={['topic:lettering', 'medium:print']}
         initialFacets={initialFacets}
-        tagSuggestions={[{ tag: 'topic:graphic-design', count: 18 }, { tag: 'medium:paper', count: 14 }]}
+        tagSuggestions={[{ tag: 'topic:lettering', count: 18 }, { tag: 'medium:print', count: 14 }]}
         onSave={() => setSaved(true)}
       />
-      <section className="cc-demo-panel">
-        <p className="cc-eyebrow">Metadata review before apply</p>
+      <GroupBox legend="Metadata review before apply" dotted>
         <div className="cc-review-panel">
           <p className="cc-field-hint">Review suggestions and existing values. Changes do not apply until the editor chooses an action.</p>
-          <dl><div><dt>Creators found on page</dt><dd>Mara, Archive team</dd></div><div><dt>Places found on page</dt><dd>New York</dd></div></dl>
-          <div className="cc-demo-row"><button className="cc-button cc-button--primary cc-button--md" type="button">Apply to edit form</button><button className="cc-button cc-button--secondary cc-button--md" type="button">Discard preview</button></div>
+          <dl>
+            <div><dt>Creators found on page</dt><dd>Stephen Coles, Florian Hardwig</dd></div>
+            <div><dt>Topics found on page</dt><dd>Typography, editorial design</dd></div>
+          </dl>
+          <div className="cc-demo-row">
+            <Button variant="secondary" size="sm">Discard preview</Button>
+            <Button size="sm" framed>Apply to edit form</Button>
+          </div>
         </div>
-      </section>
+      </GroupBox>
       <Guidelines items={[
-        { kind: 'do', text: 'Keep edit actions attached to the resource they change.' },
-        { kind: 'do', text: 'Let people review refreshed metadata before applying it to unsaved form values.' },
+        { kind: 'do', text: 'Use Sheet rows with unavailable inputs for system-owned values and a framed Save button last.' },
+        { kind: 'do', text: 'Let editors review refreshed metadata before applying it to unsaved form values.' },
       ]} />
     </div>
   );

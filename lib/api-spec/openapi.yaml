@@ -323,6 +323,12 @@ paths:
           required: true
           schema:
             type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatalogItemUpdate"
       responses:
         "201":
           description: Catalog item created from the approved submission
@@ -330,8 +336,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CatalogItem"
+        "400":
+          description: Submission ID or edited fields are invalid
         "401":
           description: Owner authentication required
+        "403":
+          description: Request origin is not allowed
         "404":
           description: Submission not found
         "409":

@@ -12,68 +12,320 @@ import {
   getGetOwnerSubmissionsQueryKey,
   useApproveOwnerSubmission,
   useDeclineOwnerSubmission,
+  useGetCatalogCategories,
+  useGetCatalogTags,
   useGetOwnerSession,
   useGetOwnerSubmissions,
   useLoginOwner,
   useLogoutOwner,
 } from '@workspace/api-client-react';
-import type { AdminCatalogSubmission } from '@workspace/api-client-react';
+import type {
+  AdminCatalogSubmission,
+  CatalogCategory,
+  CatalogItemUpdate,
+  CatalogTag,
+} from '@workspace/api-client-react';
+import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
+import { TagPicker } from '@/components/catalog-tags';
+import { ShelfPicker } from '@/components/shelf-picker';
+
+type SubmissionDraft = {
+  title: string;
+  sourceUrl: string;
+  category: string;
+  imageUrl: string;
+  description: string;
+  contributor: string;
+};
+
+function draftFromSubmission(item: AdminCatalogSubmission): SubmissionDraft {
+  return {
+    title: item.title,
+    sourceUrl: item.sourceUrl,
+    category: item.category,
+    imageUrl: item.imageUrl ?? '',
+    description: item.description ?? '',
+    contributor: item.contributor ?? '',
+  };
+}
+
+function facetsFromSubmission(item: AdminCatalogSubmission): CatalogFacetFormValues {
+  return {
+    topics: item.topics ?? [],
+    mediums: item.mediums ?? [],
+    formats: item.formats ?? [],
+    periods: item.periods ?? [],
+    dateStart: item.dateStart ?? null,
+    dateEnd: item.dateEnd ?? null,
+    places: item.places ?? [],
+    creators: item.creators ?? [],
+    sourceType: item.sourceType ?? null,
+    collectionType: item.collectionType ?? null,
+  };
+}
 
 function apiErrorMessage(error: unknown, fallback: string) {
   if (error && typeof error === 'object') {
-    const candidate = error as { status?: number; message?: string; data?: { message?: string } };
+    const candidate = error as { status?: number; message?: string; data?: { error?: string; message?: string } };
     if (candidate.status === 401 || candidate.status === 403) return 'Your owner session has expired. Sign in again to continue.';
+    if (candidate.data?.error) return candidate.data.error;
     if (candidate.data?.message) return candidate.data.message;
     if (candidate.message && candidate.message !== 'Request failed') return candidate.message;
   }
   return fallback;
 }
 
-function SubmissionCard({ item, onApprove, onDecline, busy }: {
+function SubmissionCard({
+  item,
+  categories,
+  tagSuggestions,
+  tagsError,
+  onApprove,
+  onDecline,
+  busy,
+}: {
   item: AdminCatalogSubmission;
-  onApprove: (id: number) => void;
+  categories: CatalogCategory[];
+  tagSuggestions: CatalogTag[];
+  tagsError: boolean;
+  onApprove: (id: number, edits?: CatalogItemUpdate) => void;
   onDecline: (id: number) => void;
   busy: boolean;
 }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<SubmissionDraft>(() => draftFromSubmission(item));
+  const [extraCategories, setExtraCategories] = useState<string[]>(() => item.extraCategories ?? []);
+  const [tags, setTags] = useState<string[]>(() => item.tags ?? []);
+  const [facets, setFacets] = useState<CatalogFacetFormValues>(() => facetsFromSubmission(item));
+  const [editError, setEditError] = useState('');
+
+  const resetDraft = () => {
+    setDraft(draftFromSubmission(item));
+    setExtraCategories(item.extraCategories ?? []);
+    setTags(item.tags ?? []);
+    setFacets(facetsFromSubmission(item));
+    setEditError('');
+  };
+
+  const openEditor = () => {
+    resetDraft();
+    setEditing(true);
+  };
+
+  const cancelEditing = () => {
+    resetDraft();
+    setEditing(false);
+  };
+
+  const updateDraft = (field: keyof SubmissionDraft, value: string) => {
+    setDraft((current) => ({ ...current, [field]: value }));
+  };
+
+  const submitEditedApproval = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const title = draft.title.trim();
+    const category = draft.category.trim();
+    const sourceUrl = draft.sourceUrl.trim();
+    const imageUrl = draft.imageUrl.trim();
+
+    if (!title || !category || !/^https?:\/\/\S+$/i.test(sourceUrl)) {
+      setEditError('Add a title, shelf, and a valid http(s) source link before approving.');
+      return;
+    }
+    if (imageUrl && !/^https?:\/\/\S+$/i.test(imageUrl)) {
+      setEditError('Thumbnail URL must start with http:// or https://.');
+      return;
+    }
+    if (facets.dateStart != null && facets.dateEnd != null && facets.dateStart > facets.dateEnd) {
+      setEditError('The start year must be earlier than or equal to the end year.');
+      return;
+    }
+
+    setEditError('');
+    const edits: CatalogItemUpdate = {
+      title,
+      sourceUrl,
+      category,
+      extraCategories: extraCategories.filter((name) => name.trim().toLowerCase() !== category.toLowerCase()),
+      imageUrl: imageUrl || null,
+      description: draft.description.trim() || null,
+      contributor: draft.contributor.trim() || null,
+      tags,
+      ...facets,
+    };
+    onApprove(item.id, edits);
+  };
+
+  const previewImageUrl = editing
+    ? (/^https?:\/\/\S+$/i.test(draft.imageUrl.trim()) ? draft.imageUrl.trim() : null)
+    : item.imageUrl;
+
   return (
     <article className="form-surface review-card" data-testid={`submission-${item.id}`}>
-      {item.imageUrl && (
+      {previewImageUrl && (
         <div className="review-image">
-          <img src={item.imageUrl} alt="" onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }} />
+          <img
+            key={previewImageUrl}
+            src={previewImageUrl}
+            alt=""
+            onError={(event) => { event.currentTarget.style.visibility = 'hidden'; }}
+          />
         </div>
       )}
       <div className="review-card-heading">
         <div>
           <p className="detail-overline">Pending submission #{item.id}</p>
-          <h2 className="t-title-l" data-testid={`text-submission-title-${item.id}`}>{item.title}</h2>
+          <h2 className="t-title-l" data-testid={`text-submission-title-${item.id}`}>
+            {editing ? (draft.title.trim() || item.title) : item.title}
+          </h2>
         </div>
-        <span className="tile-badge">Pending</span>
+        <span className="tile-badge">{editing ? 'Editing' : 'Pending'}</span>
       </div>
-      <dl className="info-list review-details">
-        <div className="info-row"><dt>Category</dt><dd>{item.category}{item.extraCategories.length ? `; also on ${item.extraCategories.join(', ')}` : ''}</dd></div>
-        <div className="info-row"><dt>Contributor</dt><dd>{item.contributor || 'Name not provided'}</dd></div>
-        <div className="info-row"><dt>Source</dt><dd><a className="text-link" href={item.sourceUrl} target="_blank" rel="noreferrer" data-testid={`link-submission-source-${item.id}`}>{item.sourceUrl}</a></dd></div>
-        <div className="info-row"><dt>Submitted</dt><dd>{new Date(item.createdAt).toLocaleString()}</dd></div>
-        {item.description && <div className="info-row"><dt>Description</dt><dd>{item.description}</dd></div>}
-        {(item.topics.length || item.mediums.length || item.formats.length || item.periods.length || item.places.length || item.creators.length) > 0 && (
-          <div className="info-row"><dt>Catalog details</dt><dd>{[
-            item.topics.length ? `Topics: ${item.topics.join(', ')}` : '',
-            item.mediums.length ? `Mediums: ${item.mediums.join(', ')}` : '',
-            item.formats.length ? `Formats: ${item.formats.join(', ')}` : '',
-            item.periods.length ? `Periods: ${item.periods.join(', ')}` : '',
-            item.places.length ? `Places: ${item.places.join(', ')}` : '',
-            item.creators.length ? `Creators: ${item.creators.join(', ')}` : '',
-          ].filter(Boolean).join('; ')}</dd></div>
-        )}
-        {(item.dateStart != null || item.dateEnd != null) && <div className="info-row"><dt>Date range</dt><dd>{item.dateStart ?? '—'} to {item.dateEnd ?? '—'}</dd></div>}
-        {item.sourceType && <div className="info-row"><dt>Source type</dt><dd>{item.sourceType}</dd></div>}
-        {item.collectionType && <div className="info-row"><dt>Collection type</dt><dd>{item.collectionType}</dd></div>}
-      </dl>
-      {item.tags.length > 0 && <p className="review-tags"><span className="field-label">Tags</span> {item.tags.join(', ')}</p>}
-      <div className="form-actions split">
-        <button type="button" className="btn btn-danger" onClick={() => onDecline(item.id)} disabled={busy} data-testid={`button-decline-${item.id}`}>Decline</button>
-        <button type="button" className="btn" onClick={() => onApprove(item.id)} disabled={busy} data-testid={`button-approve-${item.id}`}>Approve and publish</button>
-      </div>
+
+      {!editing ? (
+        <>
+          <dl className="info-list review-details">
+            <div className="info-row"><dt>Category</dt><dd>{item.category}{item.extraCategories.length ? `; also on ${item.extraCategories.join(', ')}` : ''}</dd></div>
+            <div className="info-row"><dt>Contributor</dt><dd>{item.contributor || 'Name not provided'}</dd></div>
+            <div className="info-row"><dt>Source</dt><dd><a className="text-link" href={item.sourceUrl} target="_blank" rel="noreferrer" data-testid={`link-submission-source-${item.id}`}>{item.sourceUrl}</a></dd></div>
+            <div className="info-row"><dt>Submitted</dt><dd>{new Date(item.createdAt).toLocaleString()}</dd></div>
+            {item.description && <div className="info-row"><dt>Description</dt><dd>{item.description}</dd></div>}
+            {(item.topics.length || item.mediums.length || item.formats.length || item.periods.length || item.places.length || item.creators.length) > 0 && (
+              <div className="info-row"><dt>Catalog details</dt><dd>{[
+                item.topics.length ? `Topics: ${item.topics.join(', ')}` : '',
+                item.mediums.length ? `Mediums: ${item.mediums.join(', ')}` : '',
+                item.formats.length ? `Formats: ${item.formats.join(', ')}` : '',
+                item.periods.length ? `Periods: ${item.periods.join(', ')}` : '',
+                item.places.length ? `Places: ${item.places.join(', ')}` : '',
+                item.creators.length ? `Creators: ${item.creators.join(', ')}` : '',
+              ].filter(Boolean).join('; ')}</dd></div>
+            )}
+            {(item.dateStart != null || item.dateEnd != null) && <div className="info-row"><dt>Date range</dt><dd>{item.dateStart ?? '—'} to {item.dateEnd ?? '—'}</dd></div>}
+            {item.sourceType && <div className="info-row"><dt>Source type</dt><dd>{item.sourceType}</dd></div>}
+            {item.collectionType && <div className="info-row"><dt>Collection type</dt><dd>{item.collectionType}</dd></div>}
+          </dl>
+          {item.tags.length > 0 && <p className="review-tags"><span className="field-label">Tags</span> {item.tags.join(', ')}</p>}
+          <div className="form-actions split">
+            <button type="button" className="btn btn-danger" onClick={() => onDecline(item.id)} disabled={busy} data-testid={`button-decline-${item.id}`}>Decline</button>
+            <div className="review-card-actions">
+              <button type="button" className="btn btn-outlined" onClick={openEditor} disabled={busy} data-testid={`button-edit-submission-${item.id}`}>
+                <PixelIcon name="edit" /> Edit
+              </button>
+              <button type="button" className="btn" onClick={() => onApprove(item.id)} disabled={busy} data-testid={`button-approve-${item.id}`}>Approve and publish</button>
+            </div>
+          </div>
+        </>
+      ) : (
+        <form className="review-edit-form" onSubmit={submitEditedApproval} data-testid={`form-edit-submission-${item.id}`}>
+          <div className="form-field">
+            <label htmlFor={`submission-title-${item.id}`}>Title</label>
+            <input
+              id={`submission-title-${item.id}`}
+              value={draft.title}
+              onChange={(event) => updateDraft('title', event.target.value)}
+              maxLength={180}
+              required
+              data-testid={`input-submission-title-${item.id}`}
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor={`submission-category-${item.id}`}>Shelf</label>
+            <input
+              id={`submission-category-${item.id}`}
+              list={`submission-categories-${item.id}`}
+              value={draft.category}
+              onChange={(event) => updateDraft('category', event.target.value)}
+              maxLength={80}
+              required
+              data-testid={`input-submission-category-${item.id}`}
+            />
+            <datalist id={`submission-categories-${item.id}`}>
+              {categories.map((category) => <option value={category.name} key={category.name} />)}
+            </datalist>
+          </div>
+          {categories.length > 0 && (
+            <ShelfPicker
+              mainShelf={draft.category}
+              value={extraCategories}
+              onChange={setExtraCategories}
+              shelves={categories}
+              idPrefix={`submission-${item.id}`}
+            />
+          )}
+          <div className="form-field">
+            <span className="field-label">Tags</span>
+            <div className="tag-field">
+              <TagPicker
+                selected={tags}
+                suggestions={tagSuggestions}
+                onChange={setTags}
+                idPrefix={`submission-${item.id}`}
+              />
+            </div>
+            {tagsError && (
+              <span className="field-hint" role="status">
+                Existing tag suggestions are unavailable; you can still add your own.
+              </span>
+            )}
+          </div>
+          <div className="form-field">
+            <label htmlFor={`submission-image-${item.id}`}>Thumbnail URL <span className="label-optional">Optional</span></label>
+            <input
+              id={`submission-image-${item.id}`}
+              type="url"
+              value={draft.imageUrl}
+              onChange={(event) => updateDraft('imageUrl', event.target.value)}
+              placeholder="https://"
+              data-testid={`input-submission-image-url-${item.id}`}
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor={`submission-description-${item.id}`}>Description <span className="label-optional">Optional</span></label>
+            <textarea
+              id={`submission-description-${item.id}`}
+              value={draft.description}
+              onChange={(event) => updateDraft('description', event.target.value)}
+              maxLength={1000}
+              data-testid={`input-submission-description-${item.id}`}
+            />
+            <span className="field-hint" style={{ textAlign: 'right' }}>{draft.description.length}/1000</span>
+          </div>
+          <div className="form-field">
+            <label htmlFor={`submission-source-${item.id}`}>Source URL</label>
+            <input
+              id={`submission-source-${item.id}`}
+              type="url"
+              value={draft.sourceUrl}
+              onChange={(event) => updateDraft('sourceUrl', event.target.value)}
+              required
+              data-testid={`input-submission-source-url-${item.id}`}
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor={`submission-contributor-${item.id}`}>Contributor <span className="label-optional">Optional</span></label>
+            <input
+              id={`submission-contributor-${item.id}`}
+              value={draft.contributor}
+              onChange={(event) => updateDraft('contributor', event.target.value)}
+              maxLength={100}
+              data-testid={`input-submission-contributor-${item.id}`}
+            />
+          </div>
+          <CatalogFacetEditor value={facets} onChange={setFacets} idPrefix={`submission-${item.id}`} />
+          {editError && (
+            <p className="form-error" role="alert" data-testid={`status-submission-edit-error-${item.id}`}>
+              {editError}
+            </p>
+          )}
+          <div className="form-actions split">
+            <button type="button" className="btn btn-danger" onClick={() => onDecline(item.id)} disabled={busy} data-testid={`button-decline-${item.id}`}>Decline</button>
+            <div className="review-card-actions">
+              <button type="button" className="btn btn-text" onClick={cancelEditing} disabled={busy} data-testid={`button-cancel-edit-submission-${item.id}`}>Cancel</button>
+              <button type="submit" className="btn" disabled={busy} data-testid={`button-approve-${item.id}`}>Approve and publish</button>
+            </div>
+          </div>
+        </form>
+      )}
     </article>
   );
 }
@@ -81,8 +333,15 @@ function SubmissionCard({ item, onApprove, onDecline, busy }: {
 export default function AdminPage() {
   const queryClient = useQueryClient();
   const sessionQuery = useGetOwnerSession({ query: { queryKey: getGetOwnerSessionQueryKey() } });
+  const owner = sessionQuery.data?.authenticated === true;
   const inboxQuery = useGetOwnerSubmissions({
-    query: { enabled: sessionQuery.data?.authenticated === true, queryKey: getGetOwnerSubmissionsQueryKey() },
+    query: { enabled: owner, queryKey: getGetOwnerSubmissionsQueryKey() },
+  });
+  const categoriesQuery = useGetCatalogCategories({
+    query: { enabled: owner, queryKey: getGetCatalogCategoriesQueryKey() },
+  });
+  const tagsQuery = useGetCatalogTags({
+    query: { enabled: owner, queryKey: getGetCatalogTagsQueryKey() },
   });
   const loginMutation = useLoginOwner();
   const logoutMutation = useLogoutOwner();
@@ -93,7 +352,6 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState('');
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
-  const owner = sessionQuery.data?.authenticated === true;
   const busy = approveMutation.isPending || declineMutation.isPending;
 
   const submitLogin = (event: FormEvent<HTMLFormElement>) => {
@@ -132,10 +390,10 @@ export default function AdminPage() {
     });
   };
 
-  const approve = (id: number) => {
+  const approve = (id: number, edits?: CatalogItemUpdate) => {
     setActionError('');
     setNotice('');
-    approveMutation.mutate({ id }, {
+    approveMutation.mutate({ id, data: edits }, {
       onSuccess: async (item) => {
         queryClient.setQueryData(getGetCatalogItemQueryKey(item.id), item);
         await Promise.all([
@@ -224,7 +482,7 @@ export default function AdminPage() {
           <div className="admin-heading">
             <div className="form-intro">
               <h1 id="admin-title" className="t-headline-m">Pending submissions</h1>
-              <p className="t-body-l">Review suggestions before deciding whether to publish them to the shared catalog.</p>
+              <p className="t-body-l">Review or edit suggestions before deciding whether to publish them to the shared catalog.</p>
             </div>
             <button type="button" className="btn btn-outlined" onClick={logout} disabled={logoutMutation.isPending} data-testid="button-owner-logout">
               {logoutMutation.isPending ? 'Signing out…' : 'Sign out'}
@@ -255,7 +513,16 @@ export default function AdminPage() {
           {!inboxQuery.isLoading && !inboxQuery.isError && (inboxQuery.data ?? []).length > 0 && (
             <div className="review-list" data-testid="list-pending-submissions">
               {(inboxQuery.data ?? []).map((item) => (
-                <SubmissionCard key={item.id} item={item} onApprove={approve} onDecline={decline} busy={busy} />
+                <SubmissionCard
+                  key={item.id}
+                  item={item}
+                  categories={categoriesQuery.data ?? []}
+                  tagSuggestions={tagsQuery.data ?? []}
+                  tagsError={tagsQuery.isError}
+                  onApprove={approve}
+                  onDecline={decline}
+                  busy={busy}
+                />
               ))}
             </div>
           )}

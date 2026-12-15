@@ -758,8 +758,10 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 .contribute-loading .skeleton:first-child { height: 48px; width: 100%; }
 .review-card .detail-overline { margin-top: 0; }
 .review-card .form-actions { margin-top: 24px; padding-top: 16px; background: var(--ascii-rule) top left / 100% 1px no-repeat; }
+.review-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @media (max-width: 599px) {
   .admin-heading { flex-direction: column; }
   .admin-heading > .btn { align-self: flex-end; }
   .review-details .info-row { grid-template-columns: 1fr; gap: 2px; }
+  .review-card-actions { width: 100%; }
 }

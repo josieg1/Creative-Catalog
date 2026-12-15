@@ -1066,14 +1066,29 @@ export const getApproveOwnerSubmissionUrl = (id: number,) => {
 /**
  * @summary Approve a pending submission and publish it to the catalog
  */
-export const approveOwnerSubmission = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<CatalogItem> => {
+export const approveOwnerSubmission = async (id: number,
+    catalogItemUpdate?: CatalogItemUpdate, options?: Parameters<typeof customFetch>[1]): Promise<CatalogItem> => {
 
-  return customFetch<CatalogItem>(getApproveOwnerSubmissionUrl(id),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CatalogItem>(getApproveOwnerSubmissionUrl(id),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(catalogItemUpdate)
   }
 );}
 
@@ -1098,9 +1113,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveOwnerSubmission>>, ApproveOwnerSubmissionMutationVariables> = (props) => {
-          const {id} = props ?? {};
+          const {id,data} = props ?? {};
 
-          return  approveOwnerSubmission(id,requestOptions)
+          return  approveOwnerSubmission(id,data,requestOptions)
         }
 
 
@@ -1111,9 +1126,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ApproveOwnerSubmissionMutationResult = NonNullable<Awaited<ReturnType<typeof approveOwnerSubmission>>>
-
+    export type ApproveOwnerSubmissionMutationBody = BodyType<CatalogItemUpdate> | undefined
     export type ApproveOwnerSubmissionMutationError = ErrorType<void>
-    export type ApproveOwnerSubmissionMutationVariables = {id: number}
+    export type ApproveOwnerSubmissionMutationVariables = {id: number;data?: BodyType<CatalogItemUpdate>}
 
     /**
  * @summary Approve a pending submission and publish it to the catalog

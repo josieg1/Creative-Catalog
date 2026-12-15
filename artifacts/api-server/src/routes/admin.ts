@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { Router, type IRouter, type Request } from "express";
 import {
+  ApproveOwnerSubmissionBody,
   ApproveOwnerSubmissionParams,
   ApproveOwnerSubmissionResponse,
   DeclineOwnerSubmissionParams,
@@ -48,26 +49,60 @@ function allowLoginAttempt(key: string): boolean {
   return true;
 }
 
-function submissionCatalogValues(submission: typeof catalogSubmissionsTable.$inferSelect) {
+type ApproveSubmissionEdits = ReturnType<typeof ApproveOwnerSubmissionBody.parse>;
+
+function cleanExtraShelves(extra: string[] | undefined, mainShelf: string): string[] {
+  const seen = new Set([mainShelf.trim().toLowerCase()]);
+  const output: string[] = [];
+  for (const raw of extra ?? []) {
+    const name = raw.trim();
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    output.push(name);
+  }
+  return output;
+}
+
+function cleanStringList(values: string[] | undefined, fallback: string[]): string[] {
+  if (values === undefined) return fallback;
+  const seen = new Set<string>();
+  const output: string[] = [];
+  for (const raw of values) {
+    const value = raw.trim();
+    if (!value || seen.has(value)) continue;
+    seen.add(value);
+    output.push(value);
+  }
+  return output;
+}
+
+function submissionCatalogValues(
+  submission: typeof catalogSubmissionsTable.$inferSelect,
+  edits: ApproveSubmissionEdits,
+) {
+  const category = edits.category !== undefined ? edits.category.trim() : submission.category;
   return {
-    title: submission.title,
-    sourceUrl: submission.sourceUrl,
-    category: submission.category,
-    extraCategories: submission.extraCategories,
-    imageUrl: submission.imageUrl,
-    description: submission.description,
-    contributor: submission.contributor,
-    tags: submission.tags,
-    topics: submission.topics,
-    mediums: submission.mediums,
-    formats: submission.formats,
-    periods: submission.periods,
-    dateStart: submission.dateStart,
-    dateEnd: submission.dateEnd,
-    places: submission.places,
-    creators: submission.creators,
-    sourceType: submission.sourceType,
-    collectionType: submission.collectionType,
+    title: edits.title !== undefined ? edits.title.trim() : submission.title,
+    sourceUrl: edits.sourceUrl !== undefined ? edits.sourceUrl.trim() : submission.sourceUrl,
+    category,
+    extraCategories: cleanExtraShelves(
+      edits.extraCategories ?? submission.extraCategories,
+      category,
+    ),
+    imageUrl: edits.imageUrl !== undefined ? (edits.imageUrl?.trim() || null) : submission.imageUrl,
+    description: edits.description !== undefined ? (edits.description?.trim() || null) : submission.description,
+    contributor: edits.contributor !== undefined ? (edits.contributor?.trim() || null) : submission.contributor,
+    tags: edits.tags !== undefined ? [...new Set(edits.tags)] : submission.tags,
+    topics: cleanStringList(edits.topics, submission.topics),
+    mediums: cleanStringList(edits.mediums, submission.mediums),
+    formats: cleanStringList(edits.formats, submission.formats),
+    periods: cleanStringList(edits.periods, submission.periods),
+    dateStart: edits.dateStart === undefined ? submission.dateStart : edits.dateStart,
+    dateEnd: edits.dateEnd === undefined ? submission.dateEnd : edits.dateEnd,
+    places: cleanStringList(edits.places, submission.places),
+    creators: cleanStringList(edits.creators, submission.creators),
+    sourceType: edits.sourceType !== undefined ? (edits.sourceType?.trim() || null) : submission.sourceType,
+    collectionType: edits.collectionType !== undefined ? (edits.collectionType?.trim() || null) : submission.collectionType,
     createdAt: submission.createdAt,
   };
 }
@@ -126,6 +161,29 @@ router.post("/admin/submissions/:id/approve", requireOwner, requireSameOrigin, a
     return;
   }
 
+  const parsedBody = ApproveOwnerSubmissionBody.safeParse(req.body ?? {});
+  if (!parsedBody.success) {
+    res.status(400).json({ error: parsedBody.error.message });
+    return;
+  }
+  const edits = parsedBody.data;
+  if (edits.title !== undefined && !edits.title.trim()) {
+    res.status(400).json({ error: "Title cannot be empty." });
+    return;
+  }
+  if (edits.category !== undefined && !edits.category.trim()) {
+    res.status(400).json({ error: "Category cannot be empty." });
+    return;
+  }
+  if (edits.sourceUrl !== undefined && !/^https?:\/\//i.test(edits.sourceUrl.trim())) {
+    res.status(400).json({ error: "Archive link must start with http:// or https://." });
+    return;
+  }
+  if (edits.imageUrl != null && !/^https?:\/\//i.test(edits.imageUrl.trim())) {
+    res.status(400).json({ error: "Thumbnail URL must start with http:// or https://." });
+    return;
+  }
+
   const result = await db.transaction(async (tx) => {
     const [submission] = await tx
       .select()
@@ -136,9 +194,18 @@ router.post("/admin/submissions/:id/approve", requireOwner, requireSameOrigin, a
     if (!submission) return { kind: "missing" as const };
     if (submission.status !== "pending") return { kind: "not-pending" as const };
 
+    const nextDateStart = edits.dateStart === undefined ? submission.dateStart : edits.dateStart;
+    const nextDateEnd = edits.dateEnd === undefined ? submission.dateEnd : edits.dateEnd;
+    if (nextDateStart != null && nextDateEnd != null && nextDateStart > nextDateEnd) {
+      return {
+        kind: "invalid" as const,
+        error: "The start year must be earlier than or equal to the end year.",
+      };
+    }
+
     const [item] = await tx
       .insert(catalogItemsTable)
-      .values(submissionCatalogValues(submission))
+      .values(submissionCatalogValues(submission, edits))
       .returning();
     await tx
       .update(catalogSubmissionsTable)
@@ -157,6 +224,10 @@ router.post("/admin/submissions/:id/approve", requireOwner, requireSameOrigin, a
   }
   if (result.kind === "not-pending") {
     res.status(409).json({ error: "This submission is no longer waiting for review." });
+    return;
+  }
+  if (result.kind === "invalid") {
+    res.status(400).json({ error: result.error });
     return;
   }
   res.status(201).json(ApproveOwnerSubmissionResponse.parse(result.item));

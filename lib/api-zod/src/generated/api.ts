@@ -603,6 +603,82 @@ export const ApproveOwnerSubmissionParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const approveOwnerSubmissionBodyTitleMax = 180;
+
+export const approveOwnerSubmissionBodyCategoryMax = 80;
+
+export const approveOwnerSubmissionBodyExtraCategoriesItemMax = 80;
+
+export const approveOwnerSubmissionBodyExtraCategoriesMax = 6;
+
+export const approveOwnerSubmissionBodyDescriptionMax = 1000;
+
+export const approveOwnerSubmissionBodyContributorMax = 100;
+
+export const approveOwnerSubmissionBodyTagsItemMin = 3;
+export const approveOwnerSubmissionBodyTagsItemMax = 60;
+
+
+export const approveOwnerSubmissionBodyTagsItemRegExp = new RegExp('^(topic|medium|format|era|place|creator|source|source-type|collection-type):[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const approveOwnerSubmissionBodyTagsMax = 12;
+
+export const approveOwnerSubmissionBodyTopicsItemMax = 80;
+
+export const approveOwnerSubmissionBodyTopicsMax = 12;
+
+export const approveOwnerSubmissionBodyMediumsItemMax = 80;
+
+export const approveOwnerSubmissionBodyMediumsMax = 12;
+
+export const approveOwnerSubmissionBodyFormatsItemMax = 80;
+
+export const approveOwnerSubmissionBodyFormatsMax = 12;
+
+export const approveOwnerSubmissionBodyPeriodsItemMax = 80;
+
+export const approveOwnerSubmissionBodyPeriodsMax = 12;
+
+export const approveOwnerSubmissionBodyDateStartMin = 1000;
+export const approveOwnerSubmissionBodyDateStartMax = 2100;
+
+export const approveOwnerSubmissionBodyDateEndMin = 1000;
+export const approveOwnerSubmissionBodyDateEndMax = 2100;
+
+export const approveOwnerSubmissionBodyPlacesItemMax = 80;
+
+export const approveOwnerSubmissionBodyPlacesMax = 12;
+
+export const approveOwnerSubmissionBodyCreatorsItemMax = 100;
+
+export const approveOwnerSubmissionBodyCreatorsMax = 12;
+
+export const approveOwnerSubmissionBodySourceTypeMax = 80;
+
+export const approveOwnerSubmissionBodyCollectionTypeMax = 80;
+
+
+
+export const ApproveOwnerSubmissionBody = zod.object({
+  "title": zod.string().min(1).max(approveOwnerSubmissionBodyTitleMax).optional(),
+  "sourceUrl": zod.string().url().optional(),
+  "category": zod.string().min(1).max(approveOwnerSubmissionBodyCategoryMax).optional(),
+  "extraCategories": zod.array(zod.string().min(1).max(approveOwnerSubmissionBodyExtraCategoriesItemMax)).max(approveOwnerSubmissionBodyExtraCategoriesMax).optional().describe('Further shelves the item also appears on, besides its main shelf (category).'),
+  "imageUrl": zod.string().url().nullish(),
+  "description": zod.string().max(approveOwnerSubmissionBodyDescriptionMax).nullish(),
+  "contributor": zod.string().max(approveOwnerSubmissionBodyContributorMax).nullish(),
+  "tags": zod.array(zod.string().min(approveOwnerSubmissionBodyTagsItemMin).max(approveOwnerSubmissionBodyTagsItemMax).regex(approveOwnerSubmissionBodyTagsItemRegExp)).max(approveOwnerSubmissionBodyTagsMax).optional(),
+  "topics": zod.array(zod.string().min(1).max(approveOwnerSubmissionBodyTopicsItemMax)).max(approveOwnerSubmissionBodyTopicsMax).optional(),
+  "mediums": zod.array(zod.string().min(1).max(approveOwnerSubmissionBodyMediumsItemMax)).max(approveOwnerSubmissionBodyMediumsMax).optional(),
+  "formats": zod.array(zod.string().min(1).max(approveOwnerSubmissionBodyFormatsItemMax)).max(approveOwnerSubmissionBodyFormatsMax).optional(),
+  "periods": zod.array(zod.string().min(1).max(approveOwnerSubmissionBodyPeriodsItemMax)).max(approveOwnerSubmissionBodyPeriodsMax).optional(),
+  "dateStart": zod.number().int().min(approveOwnerSubmissionBodyDateStartMin).max(approveOwnerSubmissionBodyDateStartMax).nullish(),
+  "dateEnd": zod.number().int().min(approveOwnerSubmissionBodyDateEndMin).max(approveOwnerSubmissionBodyDateEndMax).nullish(),
+  "places": zod.array(zod.string().min(1).max(approveOwnerSubmissionBodyPlacesItemMax)).max(approveOwnerSubmissionBodyPlacesMax).optional(),
+  "creators": zod.array(zod.string().min(1).max(approveOwnerSubmissionBodyCreatorsItemMax)).max(approveOwnerSubmissionBodyCreatorsMax).optional(),
+  "sourceType": zod.string().max(approveOwnerSubmissionBodySourceTypeMax).nullish(),
+  "collectionType": zod.string().max(approveOwnerSubmissionBodyCollectionTypeMax).nullish()
+})
+
 export const approveOwnerSubmissionResponseDateStartMin = 1000;
 export const approveOwnerSubmissionResponseDateStartMax = 2100;
 

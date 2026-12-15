@@ -351,4 +351,132 @@ describe("owner-reviewed catalog contributions", { skip: !canRunDatabaseTests },
     const afterCount = (await (await request("/catalog/summary")).json() as { totalItems: number }).totalItems;
     assert.equal(afterCount, beforeCount);
   });
+
+  test("applies owner edits on approval, rejects invalid edits without publishing, and keeps guest/declined isolation intact", async () => {
+    const editedMarker = `${marker}-edited`;
+    const [pendingSubmission] = await db
+      .insert(catalogSubmissionsTable)
+      .values({
+        title: `${editedMarker}-rough-title`,
+        sourceUrl: `https://owner-review.example.test/${editedMarker}-source`,
+        category: "Compilations",
+        extraCategories: ["Books & Libraries"],
+        imageUrl: null,
+        description: "Rough guest description.",
+        contributor: "Guest Suggester",
+        tags: [`topic:${editedMarker}-rough`],
+        topics: ["visual reference"],
+        mediums: ["Digital"],
+        formats: ["Directory"],
+      })
+      .returning();
+    submissionIds.push(pendingSubmission.id);
+
+    const unauthenticatedEditedApprove = await request(`/admin/submissions/${pendingSubmission.id}/approve`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "Unauthorized override" }),
+    });
+    assert.equal(unauthenticatedEditedApprove.status, 401);
+
+    const loginResponse = await request("/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: ownerEmail, password: ownerPassword }),
+    });
+    assert.equal(loginResponse.status, 200);
+    const setCookie = loginResponse.headers.get("set-cookie");
+    assert.ok(setCookie);
+    ownerCookie = setCookie.split(";")[0];
+
+    try {
+      const blankTitleRes = await request(`/admin/submissions/${pendingSubmission.id}/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "   " }),
+      });
+      assert.equal(blankTitleRes.status, 400);
+
+      const badDateRangeRes = await request(`/admin/submissions/${pendingSubmission.id}/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dateStart: 1990, dateEnd: 1980 }),
+      });
+      assert.equal(badDateRangeRes.status, 400);
+
+      const badThumbnailRes = await request(`/admin/submissions/${pendingSubmission.id}/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageUrl: "javascript:alert(1)" }),
+      });
+      assert.equal(badThumbnailRes.status, 400);
+
+      const [stillPending] = await db
+        .select()
+        .from(catalogSubmissionsTable)
+        .where(eq(catalogSubmissionsTable.id, pendingSubmission.id))
+        .limit(1);
+      assert.equal(stillPending?.status, "pending");
+
+      const editedPayload = {
+        title: `Polished ${editedMarker}`,
+        category: "Typography & Type",
+        extraCategories: ["Typography & Type", "Graphic Design", "Graphic Design"],
+        tags: [`topic:${editedMarker}-polished`, "format:archive"],
+        imageUrl: `https://owner-review.example.test/${editedMarker}-thumb.png`,
+        description: "Polished owner description ready for publication.",
+        contributor: "Guest Suggester (edited)",
+        dateStart: 1975,
+        dateEnd: 1995,
+      };
+      const approveRes = await request(`/admin/submissions/${pendingSubmission.id}/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editedPayload),
+      });
+      assert.equal(approveRes.status, 201);
+      const published = await approveRes.json() as {
+        id: number;
+        title: string;
+        category: string;
+        extraCategories: string[];
+        tags: string[];
+        imageUrl: string | null;
+        description: string | null;
+        contributor: string | null;
+        dateStart: number | null;
+        dateEnd: number | null;
+      };
+      itemIds.push(published.id);
+
+      assert.equal(published.title, editedPayload.title);
+      assert.equal(published.category, "Typography & Type");
+      assert.deepEqual(published.extraCategories, ["Graphic Design"]);
+      assert.deepEqual(published.tags, [`topic:${editedMarker}-polished`, "format:archive"]);
+      assert.equal(published.imageUrl, editedPayload.imageUrl);
+      assert.equal(published.description, editedPayload.description);
+      assert.equal(published.contributor, editedPayload.contributor);
+      assert.equal(published.dateStart, 1975);
+      assert.equal(published.dateEnd, 1995);
+
+      const [approvedSubmission] = await db
+        .select()
+        .from(catalogSubmissionsTable)
+        .where(eq(catalogSubmissionsTable.id, pendingSubmission.id))
+        .limit(1);
+      assert.equal(approvedSubmission?.status, "approved");
+      assert.equal(approvedSubmission?.approvedCatalogItemId, published.id);
+      assert.ok(approvedSubmission?.reviewedAt);
+
+      const publicItemRes = await request(`/catalog/items/${published.id}`);
+      assert.equal(publicItemRes.status, 200);
+      const publicItem = await publicItemRes.json() as { title: string; category: string; description: string | null };
+      assert.equal(publicItem.title, editedPayload.title);
+      assert.equal(publicItem.category, "Typography & Type");
+      assert.equal(publicItem.description, editedPayload.description);
+    } finally {
+      await request("/admin/logout", { method: "POST" });
+      ownerCookie = "";
+    }
+  });
 });

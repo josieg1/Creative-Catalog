@@ -8,3 +8,5 @@ When importing Are.na or similar public channel lists from Markdown, leading `+`
 **Why:** A bulk channel import exposed that Markdown parsing can silently strip punctuation-led titles, while broad fallback categories can hide useful subject differences.
 
 **How to apply:** Validate every imported title against the canonical source, sample each channel's contents, and verify direct-link uniqueness, nonempty titles and tags, and thumbnail availability.
+
+**Descriptions:** Josie does not want filler in descriptions. Describe what the archive or channel is about in a sentence or two, and nothing else. Do not list a channel's opening, early or sampled blocks ("Opening selections include…"), give block counts, restate the item's tags, formats, media or category ("The record includes subject tags for…"), add generic praise ("A useful reference for…"), or credit the contributor. Use content samples only to choose categories, tags and thumbnails, never as description text. `pnpm run descriptions:trim` removes these patterns from existing rows.

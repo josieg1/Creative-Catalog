@@ -27,3 +27,17 @@ test("keeps descriptive sentences and abbreviations intact", () => {
   assert.equal(result.description, text);
   assert.equal(trimDescriptionFiller(null).description, null);
 });
+
+test("cuts Are.na channel samples, as sentences or trailing clauses", () => {
+  assert.equal(
+    trimDescriptionFiller("A channel of hand-painted shop signs. Opening selections include a Lisbon bakery sign, a 1970s pharmacy cross and a neon barber pole.").description,
+    "A channel of hand-painted shop signs.",
+  );
+  assert.equal(trimDescriptionFiller("Risograph zines and flyers. The channel opens with a Tokyo gig poster. Early blocks include scans from Riso Club.").description, "Risograph zines and flyers.");
+  assert.equal(trimDescriptionFiller("Mid-century airline ephemera, with opening selections including KLM menus and Pan Am stickers.").description, "Mid-century airline ephemera.");
+  assert.equal(trimDescriptionFiller("Opening selections: a KLM menu, a Pan Am sticker.").description, null);
+});
+
+test("checks what is left after a padding clause is trimmed", () => {
+  assert.equal(trimDescriptionFiller("Poster scans. The record includes tags for posters, making it a useful reference.").description, "Poster scans.");
+});

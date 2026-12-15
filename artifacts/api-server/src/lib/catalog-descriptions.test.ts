@@ -20,12 +20,55 @@ test("clears descriptions that are only filler", () => {
   assert.equal(trimDescriptionFiller("Visit Website").description, null);
 });
 
+test("removes curation credits and standalone block counts", () => {
+  const result = trimDescriptionFiller(
+    "A channel of independent typography references. Curated by Josie. 2.3k blocks.",
+  );
+  assert.equal(result.description, "A channel of independent typography references.");
+  assert.deepEqual(result.removed.map(({ reason }) => reason), ["contributor credit", "block count"]);
+  assert.deepEqual(result.reviewReasons, []);
+});
+
+test("removes trailing credits and count clauses without losing useful subject text", () => {
+  const result = trimDescriptionFiller(
+    "A channel of hand-painted transit signs, with 2.3k blocks, curated by Josie.",
+  );
+  assert.equal(result.description, "A channel of hand-painted transit signs.");
+  assert.equal(result.removed.length, 2);
+});
+
+test("keeps mixed block-count sentences unchanged and flags them for manual review", () => {
+  const text = "This channel has 2.3k blocks and documents independent type foundries.";
+  const result = trimDescriptionFiller(text);
+  assert.equal(result.description, text);
+  assert.equal(result.changed, false);
+  assert.match(result.reviewReasons[0] ?? "", /^Ambiguous:/);
+});
+
+test("flags descriptions emptied by filler removal and generic remnants", () => {
+  const empty = trimDescriptionFiller("Curated by Josie. 2.3k blocks.");
+  assert.equal(empty.description, null);
+  assert.ok(empty.reviewReasons.some((reason) => reason.startsWith("No descriptive text remains")));
+
+  const remnant = trimDescriptionFiller("A channel. Opening selections include poster scans.");
+  assert.equal(remnant.description, "A channel.");
+  assert.ok(remnant.reviewReasons.some((reason) => reason.startsWith("Ambiguous:")));
+});
+
 test("keeps descriptive sentences and abbreviations intact", () => {
   const text = "Swiss-style poster archive, approx. 300 items, e.g. Müller-Brockmann and Hofmann. The site also hosts interviews with printers.";
   const result = trimDescriptionFiller(text);
   assert.equal(result.changed, false);
   assert.equal(result.description, text);
   assert.equal(trimDescriptionFiller(null).description, null);
+});
+
+test("keeps useful descriptions that explain supported file formats", () => {
+  const text =
+    "Converts images to thresholded black and white without grayscale, supporting common image formats such as JPG, PNG, and GIF.";
+  const result = trimDescriptionFiller(text);
+  assert.equal(result.changed, false);
+  assert.equal(result.description, text);
 });
 
 test("cuts Are.na channel samples, as sentences or trailing clauses", () => {

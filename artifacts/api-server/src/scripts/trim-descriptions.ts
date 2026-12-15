@@ -1,6 +1,6 @@
 /**
- * Trims filler from every catalog description: sentences that restate the item's
- * tags or category, generic praise, contributor credits and scraped link labels.
+ * Previews filler removal and flags descriptions that become empty or ambiguous.
+ * Ambiguous text stays unchanged; even --apply skips those rows for manual review.
  *
  *   pnpm run descriptions:trim              # preview every change, nothing is saved
  *   pnpm run descriptions:trim -- --apply   # save the changes
@@ -22,25 +22,36 @@ async function main(): Promise<void> {
   console.log(`${withText.length} of ${rows.length} items have a description${apply ? "" : " — preview only, nothing is saved"}\n`);
 
   let changed = 0;
+  let review = 0;
+  let skippedForReview = 0;
   let cleared = 0;
   let sentences = 0;
   const reasons = new Map<string, number>();
   for (const row of withText) {
     const result = trimDescriptionFiller(row.description);
-    if (!result.changed) continue;
-    changed += 1;
+    if (!result.changed && !result.reviewReasons.length) continue;
+    if (result.changed) changed += 1;
+    if (result.reviewReasons.length) review += 1;
     if (!result.description) cleared += 1;
     sentences += result.removed.length;
     for (const { reason } of result.removed) reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
     console.log(`#${row.id} ${row.title}`);
     for (const { sentence, reason } of result.removed) console.log(`   - cut (${reason}): ${sentence}`);
-    console.log(`   = ${result.description ?? "(cleared: nothing left but filler)"}\n`);
-    if (apply) await db.update(catalogItemsTable).set({ description: result.description }).where(eq(catalogItemsTable.id, row.id));
+    console.log(`   old: ${JSON.stringify(row.description)}`);
+    console.log(`   new: ${result.description === null ? "(cleared: nothing left but filler)" : JSON.stringify(result.description)}`);
+    for (const reason of result.reviewReasons) console.log(`   ! review: ${reason}`);
+    console.log("");
+    const ambiguous = result.reviewReasons.some((reason) => reason.startsWith("Ambiguous:"));
+    if (apply && result.changed && !ambiguous) {
+      await db.update(catalogItemsTable).set({ description: result.description }).where(eq(catalogItemsTable.id, row.id));
+    } else if (apply && ambiguous) {
+      skippedForReview += 1;
+    }
   }
 
   const breakdown = [...reasons].map(([reason, count]) => `${count} ${reason}`).join(" · ");
-  console.log(`${changed} descriptions ${apply ? "trimmed" : "would be trimmed"} (${sentences} sentences cut${breakdown ? `: ${breakdown}` : ""}), ${cleared} ${apply ? "cleared" : "would be cleared"}.`);
-  if (!apply && changed) console.log("Run again with --apply to save these.");
+  console.log(`${changed} descriptions ${apply ? "trimmed" : "would be trimmed"} (${sentences} sentences cut${breakdown ? `: ${breakdown}` : ""}), ${cleared} ${apply ? "cleared" : "would be cleared"}, ${review} flagged for manual review${apply ? `, ${skippedForReview} ambiguous rows skipped` : ""}.`);
+  if (!apply && changed) console.log("Run again with --apply to save safe changes; ambiguous rows stay unchanged.");
 }
 
 main()

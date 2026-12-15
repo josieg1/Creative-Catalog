@@ -212,7 +212,7 @@ function tagValue(tag: string, group: string): string | null {
   return tag.slice(group.length + 1).replaceAll("-", " ");
 }
 
-function slug(value: string): string {
+export function slug(value: string): string {
   return value
     .toLowerCase()
     .replace(/&/g, " and ")

@@ -13,7 +13,9 @@
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
     "test:catalog-images": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-images.test.ts",
     "descriptions:trim": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/trim-descriptions.ts",
-    "test:catalog-descriptions": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-descriptions.test.ts"
+    "test:catalog-descriptions": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-descriptions.test.ts",
+    "tags:merge": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/merge-tags.ts",
+    "test:tag-merge": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-tag-merge.test.ts"
   },
   "private": true,
   "dependencies": {

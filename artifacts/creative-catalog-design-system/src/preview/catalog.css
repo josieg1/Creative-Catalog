@@ -241,7 +241,7 @@ button { cursor: pointer; }
 .cc-cover-title { max-width: 90%; font: 700 15px/20px var(--app-font-sans); overflow-wrap: anywhere; }
 .cc-resource-meta { display: flex; flex-direction: column; gap: var(--space-related); padding: 12px var(--space-group) var(--space-group); }
 .cc-resource-card--tile .cc-resource-meta { padding: 0 2px; gap: var(--space-tight); }
-.cc-resource-meta h3 { margin: 0; font: 700 15px/20px var(--app-font-sans); letter-spacing: 0; }
+.cc-resource-meta h3 { margin: 0; font: 700 18px/24px var(--app-font-sans); letter-spacing: 0; }
 .cc-resource-card--tile .cc-resource-meta h3 { overflow-wrap: anywhere; }
 .cc-resource-card--tile .cc-resource-sub { flex-direction: column; align-items: flex-start; white-space: normal; overflow: visible; gap: var(--space-tight); }
 .cc-resource-card--tile .cc-shelf-pill { max-width: none; }

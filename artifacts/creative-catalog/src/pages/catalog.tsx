@@ -32,8 +32,8 @@ const sidebarWidthStorageKey = 'creative-catalog:sidebar-width';
 const defaultSidebarWidth = 304;
 const minSidebarWidth = 240;
 const maxSidebarWidth = 480;
-type ViewMode = 'images' | 'grid' | 'list';
-const viewModes: ViewMode[] = ['images', 'grid', 'list'];
+type ViewMode = 'grid' | 'list';
+const viewModes: ViewMode[] = ['grid', 'list'];
 
 function clampSidebarWidth(width: number) {
   const clamped = Math.min(maxSidebarWidth, Math.max(minSidebarWidth, width));
@@ -74,21 +74,21 @@ function ListingMeta({ item }: { item: CatalogItem }) {
 function readViewMode(): ViewMode {
   try {
     const stored = window.localStorage.getItem(viewStorageKey);
-    return viewModes.includes(stored as ViewMode) ? stored as ViewMode : 'images';
+    if (stored === 'images') return 'grid';
+    return viewModes.includes(stored as ViewMode) ? stored as ViewMode : 'grid';
   } catch {
-    return 'images';
+    return 'grid';
   }
 }
 
 function LoadingGrid({ view }: { view: ViewMode }) {
-  if (view === 'images') return <div className="image-wall" aria-label="Loading catalog" aria-busy="true">
-    {Array.from({ length: 18 }, (_, index) => <div className="tile" key={index}><div className="tile-media skeleton" /><div className="skeleton tile-skeleton-text" /></div>)}
+  if (view === 'grid') return <div className="image-wall" aria-label="Loading catalog" aria-busy="true">
+    {Array.from({ length: 16 }, (_, index) => <div className="tile" key={index}><div className="tile-media skeleton" /><div className="skeleton tile-skeleton-text" /></div>)}
   </div>;
-  return <div className="card-grid" aria-label="Loading catalog" aria-busy="true">
-    {Array.from({ length: 12 }, (_, index) => <div className="skeleton-card" key={index}>
-      <div className="skeleton skeleton-media" />
-      <div className="skeleton skeleton-text" />
-      <div className="skeleton skeleton-text short" />
+  return <div className="item-list" aria-label="Loading catalog" aria-busy="true">
+    {Array.from({ length: 12 }, (_, index) => <div className="list-item" key={index}>
+      <div className="list-thumb skeleton" />
+      <div className="list-text"><div className="skeleton tile-skeleton-text" /></div>
     </div>)}
   </div>;
 }
@@ -435,37 +435,36 @@ export default function CatalogPage() {
         <main className="browse-main cc-page">
           <div className="results-header">
             <div className="results-heading">
+              {selectedShelf?.groupId && hasGroups && (
+                <nav className="results-crumb" aria-label="Breadcrumb">
+                  <button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)} data-testid="button-crumb-group">
+                    <CategoryIcon groupId={selectedShelf.groupId} className="pixel-icon--sm" />{selectedShelf.groupName}
+                  </button>
+                </nav>
+              )}
               <h1 className="results-title t-headline-s">
                 {(selectedShelfName || selectedGroup) && <CategoryIcon shelf={selectedShelfName || null} groupId={selectedShelf?.groupId ?? selectedGroup?.id} className="results-title-icon" />}
                 {selectedShelfName || selectedGroup?.name || 'All items'}
               </h1>
-              <div className="results-sub">
-                {selectedShelf?.groupId && hasGroups && (
-                  <nav className="results-crumb" aria-label="Breadcrumb">
-                    <button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)} data-testid="button-crumb-group">
-                      <CategoryIcon groupId={selectedShelf.groupId} className="pixel-icon--sm" />{selectedShelf.groupName}
-                    </button>
-                  </nav>
-                )}
+              <div className="results-bar">
                 <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">
                   {resultMeta}
                 </p>
+                <div className="results-actions">
+                  <button type="button" className="btn btn-outlined filters-toggle" onClick={() => setPaneOpen(true)} aria-controls="filter-pane" aria-expanded={paneOpen} data-testid="button-open-filters">
+                    <PixelIcon name="sliders" /> Filters {filterCount > 0 && <span className="badge">{filterCount}</span>}
+                  </button>
+                  <ChoiceGroup
+                    label="Layout"
+                    value={view}
+                    onChange={changeView}
+                    options={[
+                      { value: 'grid', label: <><PixelIcon name="grid" /><span className="seg-label">Grid</span></>, testId: 'button-view-grid' },
+                      { value: 'list', label: <><PixelIcon name="list" /><span className="seg-label">List</span></>, testId: 'button-view-list' },
+                    ]}
+                  />
+                </div>
               </div>
-            </div>
-            <div className="results-actions">
-              <button type="button" className="btn btn-outlined filters-toggle" onClick={() => setPaneOpen(true)} aria-controls="filter-pane" aria-expanded={paneOpen} data-testid="button-open-filters">
-                <PixelIcon name="sliders" /> Filters {filterCount > 0 && <span className="badge">{filterCount}</span>}
-              </button>
-              <ChoiceGroup
-                label="Layout"
-                value={view}
-                onChange={changeView}
-                options={[
-                  { value: 'images', label: <><PixelIcon name="image" /><span className="seg-label">Images</span></>, testId: 'button-view-images' },
-                  { value: 'grid', label: <><PixelIcon name="grid" /><span className="seg-label">Grid</span></>, testId: 'button-view-grid' },
-                  { value: 'list', label: <><PixelIcon name="list" /><span className="seg-label">List</span></>, testId: 'button-view-list' },
-                ]}
-              />
             </div>
           </div>
 
@@ -507,7 +506,7 @@ export default function CatalogPage() {
                 {!isStaticSite && !hasFilters && <Link className="btn" href="/contribute" data-testid="link-first-contribution"><PixelIcon name="plus" /> Add an archive</Link>}
               </div>
             </div>
-          ) : view === 'images' ? (
+          ) : view === 'grid' ? (
             <div className="image-wall">
               {visibleItems.map((item) => (
                 <Link key={item.id} href={`/items/${item.id}`} className="tile" onClick={() => rememberItemReturn(item.id)} title={item.title} data-testid={`card-item-${item.id}`}>
@@ -519,18 +518,6 @@ export default function CatalogPage() {
                     {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge">GIF</span>}
                   </span>
                   <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}><ListingMeta item={item} /></span>
-                </Link>
-              ))}
-            </div>
-          ) : view === 'grid' ? (
-            <div className="card-grid">
-              {visibleItems.map((item) => (
-                <Link key={item.id} href={`/items/${item.id}`} className="card state" onClick={() => rememberItemReturn(item.id)} data-testid={`card-item-${item.id}`}>
-                  <div className="card-media"><ItemThumbnail item={item} /></div>
-                  <div className="card-body">
-                    <h2 className="card-title" data-testid={`link-item-title-${item.id}`}><span className="title-ink">{item.title}</span></h2>
-                    <p className="card-supporting"><ListingMeta item={item} /></p>
-                  </div>
                 </Link>
               ))}
             </div>

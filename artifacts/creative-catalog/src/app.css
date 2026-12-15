@@ -400,10 +400,10 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
   .pane-header h2 { margin: 0; }
   .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: var(--md-scrim); opacity: 0; pointer-events: none; }
   .scrim.open { opacity: 1; pointer-events: auto; }
-  .filters-toggle { display: inline-flex; }
+  .filters-toggle { display: inline-flex; padding: 0 12px; }
   .browse-main { padding-top: var(--space-group); padding-bottom: var(--space-region); }
-  .results-header { flex-direction: column; align-items: stretch; gap: var(--space-group); }
-  .results-actions { width: 100%; justify-content: space-between; }
+  .results-header { flex-direction: column; align-items: stretch; gap: var(--space-related); }
+  .results-actions { justify-content: flex-end; }
   .card-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); }
   .image-wall { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); row-gap: var(--space-group); }
   .tile-title { font-size: 13px; line-height: 20px; }
@@ -658,10 +658,10 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .meta-pill .category-icon, .detail-shelf .category-icon { --icon-size: calc(var(--icon-size-sm) * 0.75); margin: -2px var(--space-tight) 0 0; }
 .shelf-picker .category-icon { margin: -2px var(--space-related) 0 0; }
 
-/* Results heading: headline on top, parent group pill + item count on one sub-row below
-   (mirroring the title + category pill + metadata rhythm on each listing). */
-.results-heading { display: grid; justify-items: start; gap: var(--space-related); min-width: 0; }
-.results-sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-related); }
+/* Results heading: parent group pill above the headline, then a single horizontal bar
+   holding the item count on the left and the Filters + Grid/List controls on the right. */
+.results-heading { display: grid; justify-items: start; gap: var(--space-related); width: 100%; min-width: 0; }
+.results-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-related); width: 100%; min-width: 0; }
 .results-crumb { display: flex; }
 .results-crumb .crumb { position: static; display: inline-flex; align-items: center; gap: var(--space-tight); padding: 2px var(--space-related); border: 1px solid var(--md-on-surface); background: var(--md-surface); color: var(--md-on-surface); clip-path: none; font: 500 11px/16px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .results-crumb .crumb::before, .results-crumb .crumb::after { content: none; }

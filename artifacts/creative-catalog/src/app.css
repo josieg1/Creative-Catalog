@@ -427,7 +427,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
   .results-header { flex-direction: column; align-items: stretch; gap: var(--space-related); }
   .results-actions { justify-content: flex-end; }
   .card-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); }
-  .image-wall { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); row-gap: var(--space-section); }
+  .image-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-section); }
   .tile-title { font-size: 16px; line-height: var(--baseline); }
   .tile-meta { font-size: 11px; }
   .detail-media { min-height: 0; position: static; }

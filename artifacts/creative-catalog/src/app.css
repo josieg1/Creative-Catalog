@@ -647,3 +647,88 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 }
 .brand-name { white-space: nowrap; }
 @media (max-width: 1023px) { .brand-name { font-size: 20px; line-height: 24px; } .brand { gap: 10px; } }
+
+/* ===================================================================
+   ASCII interaction grammar (mirrors the design system)
+   1 Hover, boxed control ...... reverse video (ink and paper swap)
+   2 Hover, text action ........ [ brackets ] appear around the label
+   3 Selected ................. reverse video; list rows add a "> " caret
+   4 Focus .................... 1px dashed outline (inset on boxed controls)
+   5 Pressed .................. nudge 1px down-right
+   6 Disabled ................. dashed box, muted ink, no hover
+   7 Disclosure ............... [+] closed, [-] open
+   8 Busy ..................... stepped spinner, stepped scanline skeleton
+   No easing, fades or zoom anywhere: states switch like a terminal redraw.
+   =================================================================== */
+:root { --ink: var(--md-on-surface); --paper: var(--md-surface); --dash: 1px dashed currentColor; }
+::selection { background: var(--ink); color: var(--paper); }
+*, *::before, *::after { transition: none !important; }
+.state::after { display: none; }
+
+/* 1 · boxed controls: reverse video */
+@media (hover: hover) {
+  .nav-item:hover, .icon-btn:hover:not(:disabled), button.chip:hover:not(.chip-input), .segmented button[aria-pressed='false']:hover,
+  .tag-group-toggle:hover, .facet-editor > summary:hover, .capture-dialog > button[class*='absolute']:hover {
+    background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); }
+  .nav-item:hover .nav-count, .tag-group-toggle:hover .tag-group-meta, .facet-editor > summary:hover .facet-meta, button.chip:hover .chip-meta { color: inherit; opacity: 1; }
+  button.chip.selected:hover { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+}
+.nav-item, .tag-group-toggle, .facet-editor > summary, .capture-dialog > button[class*='absolute'] { border-radius: 0; }
+
+/* 2 · text actions: brackets (reserved, so nothing shifts) */
+.crumb, .text-link { text-decoration: none; }
+.crumb::before, .text-link::before { content: '['; margin-right: 2px; font-family: var(--font-mono); font-weight: 500; visibility: hidden; }
+.crumb::after, .text-link::after { content: ']'; margin-left: 2px; font-family: var(--font-mono); font-weight: 500; visibility: hidden; }
+.crumb:is(:hover, :focus-visible)::before, .crumb:is(:hover, :focus-visible)::after,
+.text-link:is(:hover, :focus-visible)::before, .text-link:is(:hover, :focus-visible)::after { visibility: visible; }
+.text-link { color: var(--ink); border-bottom: 1px dotted currentColor; }
+.text-link:hover { text-decoration: none; border-bottom-style: solid; }
+.crumb:hover { color: var(--ink); }
+
+/* 3 · selected */
+.nav-item.active, .nav-item.active:hover { background: var(--ink); color: var(--paper); box-shadow: none; font-weight: 700; }
+.nav-item.active .nav-count { color: inherit; }
+
+/* 4 · focus: dashed everywhere; inset on boxed controls */
+:focus-visible { outline: var(--dash); outline-offset: 2px; }
+.btn:focus-visible, .fab:focus-visible, .icon-btn:focus-visible, .chip:focus-visible, .nav-item:focus-visible, .nav-expand:focus-visible,
+.tag-group-toggle:focus-visible, .segmented button:focus-visible, .card:focus-visible, .list-item:focus-visible, .facet-editor > summary:focus-visible { outline: var(--dash); outline-offset: -4px; }
+.tile:focus-visible .tile-media { outline: var(--dash); outline-offset: -4px; color: var(--ink); }
+
+/* 5 · pressed */
+.nav-item:active, .tag-group-toggle:active, .facet-editor > summary:active, .list-item:active, .card:active, .tile:active { transform: translate(1px, 1px); }
+
+/* 6 · disabled */
+.icon-btn:disabled { opacity: 1; color: color-mix(in srgb, var(--ink) 38%, transparent); outline: 1px dashed var(--md-outline); outline-offset: -4px; cursor: not-allowed; }
+.form-field :is(input, textarea, select):disabled { box-shadow: none; outline: 1px dashed var(--md-outline); outline-offset: -1px; color: var(--md-on-surface-variant); cursor: not-allowed; }
+
+/* 7 · disclosure: [+] / [-] in place of rotating chevrons */
+.nav-expand svg, .tag-group-toggle svg, .facet-editor > summary .facet-meta svg { display: none; }
+.icon-btn.nav-expand.state::after, .tag-group-toggle.state::after, .facet-editor > summary::after {
+  content: '[+]'; display: inline; position: static; inset: auto; z-index: auto; opacity: 1; background: none; border-radius: 0;
+  flex: none; font: 500 13px/1 var(--font-mono); letter-spacing: 0; pointer-events: none; }
+.icon-btn.nav-expand[aria-expanded='true'].state::after, .tag-group-toggle[aria-expanded='true'].state::after, .facet-editor[open] > summary::after { content: '[-]'; }
+.tag-group-toggle .tag-group-meta { margin-left: auto; margin-right: 8px; }
+
+/* inputs: hard 1px rule, ink on hover, dashed focus, block caret where supported */
+.form-field :is(input, textarea), .search-bar input, .tag-search input { caret-color: var(--ink); caret-shape: block; }
+@media (hover: hover) { .search-bar:hover, .tag-search:hover { box-shadow: inset 0 0 0 1px var(--ink); } }
+.form-field input:focus-visible, .form-field textarea:focus-visible, .form-field select:focus-visible { box-shadow: inset 0 0 0 1px var(--ink); outline: var(--dash); outline-offset: 2px; }
+.search-bar:focus-within, .tag-search:focus-within { box-shadow: inset 0 0 0 1px var(--ink); outline: var(--dash); outline-offset: 2px; color: var(--ink); }
+.search-bar input:focus-visible, .tag-search input:focus-visible { outline: 0; }
+
+/* images: no zoom; a hard frame and a reversed title instead */
+.tile-media img, .card-media img { transform: none !important; }
+.title-ink { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@media (hover: hover) {
+  .tile:hover .tile-media, .card:hover .card-media, .list-item:hover .list-thumb { outline: 1px solid var(--ink); outline-offset: -1px; }
+  .tile:hover .title-ink, .card:hover .title-ink, .list-item:hover .title-ink { background: var(--ink); color: var(--paper); }
+  .tile:hover .tile-title { text-decoration: none; }
+  .card:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+}
+
+/* 8 · busy: stepped motion only */
+.spin { animation: spin 0.8s steps(8) infinite; }
+.skeleton { background: repeating-linear-gradient(0deg, var(--md-surface-container) 0 2px, var(--md-surface-container-high) 2px 4px); background-size: auto; animation: scan 1.2s steps(4) infinite; }
+@keyframes scan { to { background-position: 0 8px; } }
+[data-state='open'][role='dialog'], [data-state='open'].fixed, [data-state='closed'] { animation: none !important; }

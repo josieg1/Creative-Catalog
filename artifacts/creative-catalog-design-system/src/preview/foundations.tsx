@@ -213,15 +213,23 @@ export function LayoutPage() {
         <p className="cc-field-hint">No rounding. Controls and containers are square with a 2px notch cut from each corner, like the pixel icons; dashed text-mode boxes mark empty, disabled and focus states.</p>
       </section>
       <section className="cc-foundation-panel">
-        <p className="cc-eyebrow">Interaction states</p>
+        <p className="cc-eyebrow">Interaction · ascii grammar</p>
         <div className="cc-state-samples">
           <span>Default</span>
           <span className="is-hover">Hover</span>
+          <span className="is-text">Text hover</span>
           <span className="is-selected">Selected</span>
+          <span className="is-focus">Focus</span>
+          <span className="is-pressed">Pressed</span>
           <span className="is-disabled">Disabled</span>
-          <button type="button">Focusable</button>
+          <span className="is-disclosure">Group</span>
+          <button type="button">Try me</button>
         </div>
-        <p className="cc-field-hint">Focus each sample with Tab. Focus rings use the semantic ring token and stay distinct from hover and selection.</p>
+        <pre className="cc-ascii-legend">{`hover   boxed  ->  reverse video        selected  ->  reverse video + "> "
+hover   text   ->  [ label ]            focus     ->  1px dashed outline
+pressed        ->  nudge 1px            disabled  ->  dashed box, muted ink
+disclosure     ->  [+] closed  [-] open busy      ->  stepped spinner, scanlines`}</pre>
+        <p className="cc-field-hint">Every state switches instantly, like a terminal redraw: no easing, fades or zoom. Hover and focus the last sample to see the live states.</p>
       </section>
     </div>
   );

@@ -387,7 +387,7 @@ export default function CatalogPage() {
                     {item.imageUrl ? <ItemThumbnail item={item} /> : <span className="tile-fallback">{item.title}</span>}
                   </span>
                   <span className="tile-caption">
-                    <span className="tile-title">{item.title}</span>
+                    <span className="tile-title"><span className="title-ink">{item.title}</span></span>
                     {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge">GIF</span>}
                   </span>
                   <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}><ListingMeta item={item} /></span>
@@ -400,7 +400,7 @@ export default function CatalogPage() {
                 <Link key={item.id} href={`/items/${item.id}`} className="card state" onClick={() => rememberItemReturn(item.id)} data-testid={`card-item-${item.id}`}>
                   <div className="card-media"><ItemThumbnail item={item} /></div>
                   <div className="card-body">
-                    <h2 className="card-title" data-testid={`link-item-title-${item.id}`}>{item.title}</h2>
+                    <h2 className="card-title" data-testid={`link-item-title-${item.id}`}><span className="title-ink">{item.title}</span></h2>
                     <p className="card-supporting"><ListingMeta item={item} /></p>
                   </div>
                 </Link>
@@ -414,7 +414,7 @@ export default function CatalogPage() {
                     <ItemThumbnail item={item} size="small" />
                   </Link>
                   <Link href={`/items/${item.id}`} className="list-text" onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-title-${item.id}`}>
-                    <span className="list-headline">{item.title}</span>
+                    <span className="list-headline"><span className="title-ink">{item.title}</span></span>
                     <span className="list-supporting"><ListingMeta item={item} /></span>
                   </Link>
                   <div className="list-trailing">

@@ -90,6 +90,28 @@ requires credit — "Icons by Streamline" with links to the set and licence — 
 the icons ship; the preview's Pixel icons page carries it. Icon size is responsive:
 set `--icon-size` (or use `pixel-icon--sm|lg|xl`) rather than fixed pixel sizes.
 
+## Interaction (ASCII grammar)
+
+Every interactive element follows the same eight rules, defined once at the end of
+`src/preview/catalog.css` (the consuming app mirrors them). States switch instantly,
+like a terminal redraw: no easing, fades, zoom or rotating chevrons.
+
+| State | Boxed control (button, chip, row, toggle) | Text action (link, back, quiet button) |
+|---|---|---|
+| Hover | Reverse video: ink and paper swap | `[ label ]` brackets appear; space is reserved so nothing shifts |
+| Selected | Reverse video; list rows add a `> ` caret | — |
+| Focus | 1px dashed outline, inset 4px (survives the corner notch) | 1px dashed outline, 2px outside |
+| Pressed | Nudge 1px down and right | — |
+| Disabled | Dashed box, muted ink, no hover | Brackets stay hidden |
+| Disclosure | `[+]` closed, `[-]` open, in Red Hat Mono | — |
+| Busy | Spinner turns in 8 steps; skeletons are stepped scanlines | — |
+| Cards | Image gets a hard 1px frame; the title reverses | — |
+
+Inputs keep a hard 1px rule that turns to ink on hover and gains the dashed focus
+outline; the caret is a block where the browser supports `caret-shape`. Text
+selection is reverse video. Do not add hover colors, shadows or transitions outside
+these rules; if a new control needs a state, pick the row above that fits it.
+
 ## Editing and maintaining the design system
 
 Edit `tokens.json` only, then run `pnpm tokens`; the dev server also regenerates

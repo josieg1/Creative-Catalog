@@ -2,9 +2,6 @@ import { useState } from 'react';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import type { CatalogItem } from '@workspace/api-client-react';
 
-/** Shared collection types (kept in step with the API's catalog-collection-types.ts). */
-const collectionTypeSuggestions = ['Archive', 'Collection', 'Index', 'Directory', 'Gallery', 'Moodboard', 'Library', 'Publication', 'Portfolio', 'Tool', 'Shop'];
-
 export type CatalogFacetFormValues = Pick<
   CatalogItem,
   'topics' | 'mediums' | 'formats' | 'periods' | 'dateStart' | 'dateEnd' | 'places' | 'creators' | 'sourceType' | 'collectionType'
@@ -138,13 +135,9 @@ export default function CatalogFacetEditor({
             value={value.collectionType ?? ''}
             onChange={(event) => onChange({ ...value, collectionType: event.target.value || null })}
             maxLength={80}
-            list={`${idPrefix}-collection-types`}
-            placeholder="e.g. archive, gallery, index"
+            placeholder="e.g. index, gallery, film archive"
             data-testid={`${idPrefix}-collection-type`}
           />
-          <datalist id={`${idPrefix}-collection-types`}>
-            {collectionTypeSuggestions.map((type) => <option key={type} value={type} />)}
-          </datalist>
         </div>
       </div>
       </div>

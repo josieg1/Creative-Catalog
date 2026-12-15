@@ -525,4 +525,100 @@ describe("owner-reviewed catalog contributions", { skip: !canRunDatabaseTests },
     const lockedAfterReset = await loginFromIp(resetIp, "wrong-after-reset-6");
     assert.equal(lockedAfterReset.status, 429);
   });
+
+  test("rejects cross-origin owner mutations across approve, decline, edit, delete, and logout without changing the database", async () => {
+    const [pendingSubmission] = await db
+      .insert(catalogSubmissionsTable)
+      .values({
+        title: `${marker}-cors-pending`,
+        sourceUrl: `https://owner-review.example.test/${marker}-cors-pending`,
+        category: "Compilations",
+        contributor: "CORS guard contributor",
+        description: "Pending submission that must stay pending.",
+      })
+      .returning();
+    submissionIds.push(pendingSubmission.id);
+
+    const originalTitle = `${marker}-cors-item`;
+    const originalDescription = "Published item that must stay unchanged on cross-origin requests.";
+    const [publishedItem] = await db
+      .insert(catalogItemsTable)
+      .values({
+        title: originalTitle,
+        sourceUrl: `https://owner-review.example.test/${marker}-cors-item`,
+        category: "Compilations",
+        contributor: "CORS guard owner",
+        description: originalDescription,
+      })
+      .returning();
+    itemIds.push(publishedItem.id);
+
+    const beforeCount = (await (await request("/catalog/summary")).json() as { totalItems: number }).totalItems;
+    const validCookie = `${ownerSessionCookie}=${createOwnerSession()}`;
+
+    const crossOriginRequest = (path: string, options: RequestInit = {}) => {
+      const headers = new Headers(options.headers);
+      headers.set("Origin", "https://untrusted.example.test");
+      headers.set("Cookie", validCookie);
+      return fetch(`${baseUrl}/api${path}`, { ...options, headers });
+    };
+
+    const approveRes = await crossOriginRequest(`/admin/submissions/${pendingSubmission.id}/approve`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "Hijacked approval" }),
+    });
+    assert.equal(approveRes.status, 403);
+
+    const declineRes = await crossOriginRequest(`/admin/submissions/${pendingSubmission.id}/decline`, {
+      method: "POST",
+    });
+    assert.equal(declineRes.status, 403);
+
+    const editRes = await crossOriginRequest(`/catalog/items/${publishedItem.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "Hijacked edit", description: "Must not save." }),
+    });
+    assert.equal(editRes.status, 403);
+
+    const deleteRes = await crossOriginRequest(`/catalog/items/${publishedItem.id}`, {
+      method: "DELETE",
+    });
+    assert.equal(deleteRes.status, 403);
+
+    const logoutRes = await crossOriginRequest("/admin/logout", {
+      method: "POST",
+    });
+    assert.equal(logoutRes.status, 403);
+    assert.equal(logoutRes.headers.get("set-cookie"), null);
+
+    const sessionStillValid = await fetch(`${baseUrl}/api/admin/session`, {
+      headers: { Cookie: validCookie },
+    });
+    assert.equal(sessionStillValid.status, 200);
+    assert.deepEqual(await sessionStillValid.json(), { authenticated: true });
+
+    const [submissionAfter] = await db
+      .select()
+      .from(catalogSubmissionsTable)
+      .where(eq(catalogSubmissionsTable.id, pendingSubmission.id))
+      .limit(1);
+    assert.ok(submissionAfter);
+    assert.equal(submissionAfter.status, "pending");
+    assert.equal(submissionAfter.reviewedAt, null);
+    assert.equal(submissionAfter.approvedCatalogItemId, null);
+
+    const [itemAfter] = await db
+      .select()
+      .from(catalogItemsTable)
+      .where(eq(catalogItemsTable.id, publishedItem.id))
+      .limit(1);
+    assert.ok(itemAfter);
+    assert.equal(itemAfter.title, originalTitle);
+    assert.equal(itemAfter.description, originalDescription);
+
+    const afterCount = (await (await request("/catalog/summary")).json() as { totalItems: number }).totalItems;
+    assert.equal(afterCount, beforeCount);
+  });
 });

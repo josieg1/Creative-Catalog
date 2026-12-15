@@ -129,7 +129,7 @@ export function DesignSystemBrowser() {
         <div className="cc-sidebar-brand">
           <span className="cc-brand-mark"><PixelIcon name="book" /></span>
           <div>
-            <p className="cc-brand-wordmark">Margin Notes</p>
+            <p className="cc-brand-wordmark">Creative Catalog</p>
             <p className="cc-brand-subtitle">Design system</p>
           </div>
         </div>

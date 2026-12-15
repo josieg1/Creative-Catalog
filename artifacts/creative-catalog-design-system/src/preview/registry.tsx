@@ -56,7 +56,7 @@ export const NAV_GROUPS: NavGroup[] = [
     entries: [{
       id: 'brand-wordmark',
       name: 'Wordmark',
-      description: 'The existing Margin Notes header treatment; no standalone logo asset was supplied.',
+      description: 'The Creative Catalog header wordmark; no standalone logo asset was supplied.',
       Page: BrandPage,
     }],
   },

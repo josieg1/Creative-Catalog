@@ -24,9 +24,9 @@ export function AppBar({ search, onSearchChange }: Props) {
 
   return (
     <header className="app-bar">
-      <Link href="/" className="brand state" data-testid="link-home" aria-label="Margin Notes home">
+      <Link href="/" className="brand state" data-testid="link-home" aria-label="Creative Catalog home">
         <span className="brand-mark"><PixelIcon name="book" /></span>
-        <span className="brand-name">Margin Notes</span>
+        <span className="brand-name">Creative Catalog</span>
       </Link>
       <form className="search-bar" role="search" onSubmit={submit}>
         <PixelIcon name="search" />

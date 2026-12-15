@@ -41,11 +41,12 @@ function writeCatalogUrl(state: CatalogUrlState, mode: 'push' | 'replace') {
   else window.history.replaceState(window.history.state, '', nextUrl);
 }
 
-/** Short context line for a thumbnail: shelf · era · source site. */
-function tileMeta(item: CatalogItem) {
+/** Context under a listing: the shelf as a pill, then era and source site. */
+function ListingMeta({ item }: { item: CatalogItem }) {
   const era = item.periods?.[0]
     ?? (item.dateStart != null && item.dateEnd != null && item.dateStart !== item.dateEnd ? `${item.dateStart}–${item.dateEnd}` : item.dateStart ?? item.dateEnd ?? null);
-  return [item.category, era, sourceHost(item.sourceUrl)].filter(Boolean).join(' · ');
+  const rest = [era, sourceHost(item.sourceUrl)].filter(Boolean).join(' · ');
+  return <><span className="meta-pill">{item.category}</span><span className="meta-rest">{rest}</span></>;
 }
 
 function readViewMode(): ViewMode {
@@ -380,7 +381,7 @@ export default function CatalogPage() {
                     <span className="tile-title">{item.title}</span>
                     {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge">GIF</span>}
                   </span>
-                  <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}>{tileMeta(item)}</span>
+                  <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}><ListingMeta item={item} /></span>
                 </Link>
               ))}
             </div>
@@ -391,7 +392,7 @@ export default function CatalogPage() {
                   <div className="card-media"><ItemThumbnail item={item} /></div>
                   <div className="card-body">
                     <h2 className="card-title" data-testid={`link-item-title-${item.id}`}>{item.title}</h2>
-                    <p className="card-supporting"><span>{item.category}</span><span aria-hidden>·</span><span>{sourceHost(item.sourceUrl)}</span></p>
+                    <p className="card-supporting"><ListingMeta item={item} /></p>
                   </div>
                 </Link>
               ))}
@@ -405,7 +406,7 @@ export default function CatalogPage() {
                   </Link>
                   <Link href={`/items/${item.id}`} className="list-text" onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-title-${item.id}`}>
                     <span className="list-headline">{item.title}</span>
-                    <span className="list-supporting">{item.category} · {sourceHost(item.sourceUrl)}</span>
+                    <span className="list-supporting"><ListingMeta item={item} /></span>
                   </Link>
                   <div className="list-trailing">
                     <div className="list-tags"><TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} limit={2} /></div>

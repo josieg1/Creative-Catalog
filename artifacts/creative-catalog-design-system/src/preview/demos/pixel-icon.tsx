@@ -61,6 +61,14 @@ export function PixelIconDemo() {
         </div>
       </section>
       <section className="cc-demo-panel">
+        <p className="cc-eyebrow">Weights</p>
+        <div className="cc-icon-sizes">
+          {(['regular', 'bold', 'heavy'] as const).map((weight) => (
+            <span key={weight}><PixelIcon name="edit" size={42} weight={weight} /><code>{weight}{weight === 'bold' ? ' (default)' : ''}</code></span>
+          ))}
+        </div>
+      </section>
+      <section className="cc-demo-panel">
         <p className="cc-eyebrow">Credit</p>
         <p className="cc-body-copy">
           Icons by <a href="https://www.streamlinehq.com/icons/pixel">Streamline</a>, licensed{' '}

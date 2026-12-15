@@ -1,5 +1,5 @@
 /*
- * Margin Notes — Material 3 styling.
+ * Creative Catalog — Material 3 styling.
  * Strict grayscale (white canvas in light mode, black in dark mode) following the device appearance.
  * Token names follow the Material 3 color roles so the palette can be swapped in one place.
  */
@@ -619,3 +619,11 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 .chip-input { box-shadow: inset 0 0 0 1px var(--md-outline); }
 @media (hover: hover) { .chip-input:hover { background: var(--md-on-surface); color: var(--md-surface); box-shadow: none; } }
 .btn.btn-text:hover::after, .btn.btn-text:focus-visible::after, .btn.btn-text:active::after { opacity: 1; }
+
+/* ---------- Category pill under listings ---------- */
+.tile-meta, .card-supporting, .list-supporting { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.tile-meta { margin-top: -2px; }
+.meta-pill { flex: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; background: var(--md-surface-container-highest); color: var(--md-on-surface); font-family: var(--font-mono); font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0; clip-path: var(--notch); }
+.meta-rest { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.list-supporting .meta-pill { font-size: 12px; }
+.card-supporting span:first-child { max-width: 70%; }

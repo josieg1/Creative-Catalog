@@ -54,7 +54,7 @@ inventory; the unrelated stock shadcn families and demos have been removed.
 The first five families formed the reviewed pilot; all remaining inventory chunks
 were built after approval.
 
-The source uses a “Margin Notes” wordmark (Redaction 70) and the pixel `book` icon in the app header but
+The source uses a “Creative Catalog” wordmark (Redaction 70) and the pixel `book` icon in the app header but
 has no standalone logo asset. The preview uses that existing treatment and does
 not treat the placeholder favicon as a logo.
 

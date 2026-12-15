@@ -25,10 +25,10 @@
   --cc-ctl-paper: hsl(var(--background));
   --cc-ctl-muted: hsl(var(--muted-foreground));
   --cc-ctl-rule: hsl(var(--input));
-  /* Heights follow density: 4px less per step (see layout.css [data-density]). */
-  --cc-ctl-height: calc(36px + var(--density, 0) * var(--density-step, 4px));
-  --cc-ctl-height-sm: calc(28px + var(--density, 0) * var(--density-step, 4px));
-  --cc-row-height: calc(28px + var(--density, 0) * var(--density-step, 4px));
+  /* Heights follow the 8pt scale (40px default, 32px small/row) and density (-4px per step). */
+  --cc-ctl-height: calc(40px + var(--density, 0) * var(--density-step, 4px));
+  --cc-ctl-height-sm: calc(32px + var(--density, 0) * var(--density-step, 4px));
+  --cc-row-height: calc(32px + var(--density, 0) * var(--density-step, 4px));
 }
 
 /* ---------- Choice buttons (one or several of a set; the chosen ones are black) ---------- */
@@ -47,11 +47,11 @@
 /* ---------- Tabs (property-sheet pages) ---------- */
 .cc-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--cc-ctl-ink); }
 .cc-tabs .cc-choice { margin-bottom: -1px; font-weight: 600; }
-.cc-tabpanel { padding: 20px 0 0; }
+.cc-tabpanel { padding: var(--space-group) 0 0; }
 .cc-tabpanel:focus-visible { outline: 1px dashed var(--cc-ctl-ink); outline-offset: 4px; }
 
 /* ---------- Checkboxes (an X) and radios (round: the one round control) ---------- */
-.cc-check { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: var(--cc-row-height); font: 500 13px/18px var(--app-font-sans); color: var(--cc-ctl-ink); cursor: pointer; user-select: none; }
+.cc-check { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: var(--cc-row-height); font: 500 13px/20px var(--app-font-sans); color: var(--cc-ctl-ink); cursor: pointer; user-select: none; }
 .cc-check input { position: relative; appearance: none; flex: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--cc-ctl-ink); border-radius: 0; background: var(--cc-ctl-paper); cursor: inherit; }
 .cc-check input[type='checkbox']:checked { background:
   linear-gradient(to top right, transparent calc(50% - 0.8px), var(--cc-ctl-ink) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)),
@@ -93,16 +93,16 @@
 .cc-select + .cc-menu { top: calc(100% + 4px); left: 0; }
 
 /* ---------- Property-sheet layout and group boxes ---------- */
-.cc-sheet { display: grid; grid-template-columns: minmax(120px, max-content) minmax(0, 1fr); gap: 12px 20px; align-items: center; }
-.cc-sheet-label { font: 500 13px/18px var(--app-font-sans); color: var(--cc-ctl-ink); }
+.cc-sheet { display: grid; grid-template-columns: minmax(120px, max-content) minmax(0, 1fr); gap: var(--space-group) var(--space-inset); align-items: center; }
+.cc-sheet-label { font: 500 13px/20px var(--app-font-sans); color: var(--cc-ctl-ink); }
 .cc-sheet-label--muted { color: var(--cc-ctl-muted); }
-.cc-sheet-control { display: grid; gap: 4px; min-width: 0; }
-.cc-sheet-hint { font: 11px/15px var(--app-font-mono); color: var(--cc-ctl-muted); }
-.cc-sheet-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; padding-top: 16px; border-top: 1px solid var(--cc-ctl-ink); }
-@media (max-width: 599px) { .cc-sheet { grid-template-columns: minmax(0, 1fr); gap: 8px; } .cc-sheet-label { margin-top: 8px; } }
+.cc-sheet-control { display: grid; gap: var(--space-tight); min-width: 0; }
+.cc-sheet-hint { font: 11px/16px var(--app-font-mono); color: var(--cc-ctl-muted); }
+.cc-sheet-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-related); padding-top: var(--space-group); border-top: 1px solid var(--cc-ctl-ink); }
+@media (max-width: 599px) { .cc-sheet { grid-template-columns: minmax(0, 1fr); gap: var(--space-related); } .cc-sheet-label { margin-top: var(--space-related); } }
 
-.cc-groupbox { margin: 0; padding: 20px 16px 16px; border: 1px solid var(--cc-ctl-ink); min-width: 0; }
-.cc-groupbox > legend { padding: 0 8px; margin-left: -4px; font: 500 11px/14px var(--app-font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.cc-groupbox { margin: 0; padding: var(--space-inset) var(--space-group) var(--space-group); border: 1px solid var(--cc-ctl-ink); min-width: 0; }
+.cc-groupbox > legend { padding: 0 var(--space-related); margin-left: -4px; font: 500 11px/16px var(--app-font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .cc-groupbox--dotted { border-style: dotted; }
 
 /* ---------- Refinements to existing controls ---------- */

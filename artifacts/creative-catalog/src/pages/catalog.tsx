@@ -333,7 +333,6 @@ export default function CatalogPage() {
                   <button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)} data-testid="button-crumb-group">
                     <CategoryIcon groupId={selectedShelf.groupId} className="pixel-icon--sm" />{selectedShelf.groupName}
                   </button>
-                  <span className="results-crumb-sep" aria-hidden="true">/</span>
                 </nav>
               )}
               <h1 className="results-title t-headline-s">

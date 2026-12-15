@@ -712,14 +712,16 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 .shelf-picker .category-icon { margin: -2px 6px 0 0; }
 .shelf-picker-group-name { display: inline-flex; align-items: center; }
 
-/* Results heading: a path-style breadcrumb above the headline, the count below, all three lines
-   on one left edge (the icon's). The crumb's hover brackets sit outside it, so nothing shifts. */
-.results-heading { display: grid; justify-items: start; gap: 2px; min-width: 0; }
-.results-crumb { display: flex; align-items: center; gap: 14px; font: 500 11px/16px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--md-on-surface-variant); }
-.results-crumb .crumb { position: relative; display: inline-flex; align-items: center; gap: 6px; clip-path: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
-.results-crumb .crumb::before { position: absolute; right: calc(100% + 2px); margin: 0; }
-.results-crumb .crumb::after { position: absolute; left: calc(100% + 2px); margin: 0; }
-.results-crumb .crumb:hover { color: var(--ink); }
-.results-crumb-sep { color: var(--md-outline); }
-.results-crumb .crumb .category-icon { margin: -2px 0 0; }
+/* Results heading: the parent group as a pill above the headline, the count below, all three
+   lines on one left edge (the icon's), with room between them. The pill is a boxed control in the
+   ASCII grammar: it inverts on hover, no brackets. */
+.results-header { padding: 16px 0 12px; }
+.results-heading { display: grid; justify-items: start; gap: 12px; min-width: 0; }
+.results-crumb { display: flex; }
+.results-crumb .crumb { position: static; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container-highest); color: var(--md-on-surface); clip-path: var(--notch); font: 500 11px/16px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.results-crumb .crumb::before, .results-crumb .crumb::after { content: none; }
+@media (hover: hover) { .results-crumb .crumb:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); } }
+.results-crumb .crumb:active { transform: translate(1px, 1px); }
+.results-crumb .crumb:focus-visible { outline: var(--dash); outline-offset: 2px; clip-path: none; }
+.results-crumb .crumb .category-icon { --icon-size: calc(var(--icon-size-sm) * 0.75); margin: -1px 0 0; }
 .results-heading .results-meta { margin: 0; }

@@ -11,7 +11,7 @@ import {
 } from "./catalog-facets";
 import { findImageCandidates } from "./catalog-images";
 
-const MAX_HTML_BYTES = 1_000_000;
+const MAX_HTML_BYTES = 2 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 8_000;
 const MAX_REDIRECTS = 4;
 const MAX_PAGE_TEXT_CHARS = 7_000;
@@ -55,6 +55,9 @@ export function decodeHtmlResponseBody(body: Buffer, rawEncoding?: string | stri
     return decoded;
   } catch (error) {
     if (error instanceof CatalogInspectError) throw error;
+    if (error && typeof error === "object" && "code" in error && error.code === "ERR_BUFFER_TOO_LARGE") {
+      throw new CatalogInspectError("That page is too large to preview.", 422);
+    }
     throw new CatalogInspectError("That page uses an unsupported response format.", 422);
   }
 }

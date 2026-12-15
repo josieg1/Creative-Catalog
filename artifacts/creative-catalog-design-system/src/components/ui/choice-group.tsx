@@ -5,7 +5,7 @@
  */
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 
-export type Choice<T extends string> = { value: T; label: ReactNode; disabled?: boolean };
+export type Choice<T extends string> = { value: T; label: ReactNode; disabled?: boolean; testId?: string };
 
 type Common<T extends string> = {
   options: Choice<T>[];
@@ -49,6 +49,7 @@ export function ChoiceGroup<T extends string>({ options, value, onChange, label,
       {options.map((option, index) => (
         <button key={option.value} ref={(node) => { refs.current[index] = node; }} type="button" role="radio" className="cc-choice"
           aria-checked={option.value === value} tabIndex={option.value === value ? 0 : -1} disabled={option.disabled}
+          data-testid={option.testId}
           onClick={() => onChange(option.value)}>{option.label}</button>
       ))}
     </div>
@@ -62,6 +63,7 @@ export function MultiChoice<T extends string>({ options, values, onChange, label
         const on = values.includes(option.value);
         return (
           <button key={option.value} type="button" className="cc-choice" aria-pressed={on} aria-checked={on} disabled={option.disabled}
+            data-testid={option.testId}
             onClick={() => onChange(on ? values.filter((current) => current !== option.value) : [...values, option.value])}>{option.label}</button>
         );
       })}

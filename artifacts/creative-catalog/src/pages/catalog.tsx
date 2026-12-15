@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import { CategoryIcon } from '@workspace/creative-catalog-design-system/components/ui/category-icon';
+import { ChoiceGroup } from '@workspace/creative-catalog-design-system/components/ui/choice-group';
 import {
   getGetCatalogItemsQueryKey,
   useGetCatalogCategories,
@@ -291,7 +292,7 @@ export default function CatalogPage() {
                     <button type="button" className={`nav-item state${groupSelected ? ' active' : ''}${activeGroupId === group.id && !groupSelected ? ' contains-active' : ''}`} aria-current={groupSelected ? 'true' : undefined} onClick={() => chooseGroup(group.id)} data-testid={`filter-group-${group.id}`}>
                       <span><CategoryIcon groupId={group.id} />{group.name}</span><span className="nav-count">{group.count}</span>
                     </button>
-                    <button type="button" className="icon-btn state nav-expand" aria-expanded={expanded} aria-controls={`group-${group.id}`} aria-label={`${expanded ? 'Hide' : 'Show'} shelves in ${group.name}`} onClick={() => toggleGroup(group.id)} data-testid={`toggle-group-${group.id}`}>
+                    <button type="button" className="icon-btn state nav-expand cc-target" aria-expanded={expanded} aria-controls={`group-${group.id}`} aria-label={`${expanded ? 'Hide' : 'Show'} shelves in ${group.name}`} onClick={() => toggleGroup(group.id)} data-testid={`toggle-group-${group.id}`}>
                       <PixelIcon name="chevronDown" />
                     </button>
                   </div>
@@ -347,17 +348,16 @@ export default function CatalogPage() {
               <button type="button" className="btn btn-outlined filters-toggle" onClick={() => setPaneOpen(true)} aria-controls="filter-pane" aria-expanded={paneOpen} data-testid="button-open-filters">
                 <PixelIcon name="sliders" /> Filters {filterCount > 0 && <span className="badge">{filterCount}</span>}
               </button>
-              <div className="segmented" role="group" aria-label="Layout">
-                <button type="button" className="state" aria-pressed={view === 'images'} onClick={() => changeView('images')} data-testid="button-view-images">
-                  {view === 'images' ? <PixelIcon name="check" /> : <PixelIcon name="image" />}<span className="seg-label">Images</span>
-                </button>
-                <button type="button" className="state" aria-pressed={view === 'grid'} onClick={() => changeView('grid')} data-testid="button-view-grid">
-                  {view === 'grid' ? <PixelIcon name="check" /> : <PixelIcon name="grid" />}<span className="seg-label">Grid</span>
-                </button>
-                <button type="button" className="state" aria-pressed={view === 'list'} onClick={() => changeView('list')} data-testid="button-view-list">
-                  {view === 'list' ? <PixelIcon name="check" /> : <PixelIcon name="list" />}<span className="seg-label">List</span>
-                </button>
-              </div>
+              <ChoiceGroup
+                label="Layout"
+                value={view}
+                onChange={changeView}
+                options={[
+                  { value: 'images', label: <><PixelIcon name="image" /><span className="seg-label">Images</span></>, testId: 'button-view-images' },
+                  { value: 'grid', label: <><PixelIcon name="grid" /><span className="seg-label">Grid</span></>, testId: 'button-view-grid' },
+                  { value: 'list', label: <><PixelIcon name="list" /><span className="seg-label">List</span></>, testId: 'button-view-list' },
+                ]}
+              />
             </div>
           </div>
 

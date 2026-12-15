@@ -25,7 +25,7 @@ export function SpacingDemo() {
       <section className="cc-foundation-panel">
         <p className="cc-eyebrow">Three cooperating grids · 12-column · 24px baseline · 8pt spacing</p>
         <p className="cc-field-hint">Horizontal placement, vertical text rhythm, and UI spacing work at different resolutions. The three systems cooperate because every shared unit is a multiple of 8px: gutters are 16px or 24px, the text baseline is 24px (3×8pt), and controls are 32, 40, or 48px. Use the 12-col, Baseline, and 8pt toggles in the top bar to inspect any tab.</p>
-        <table className="cc-window-table">
+        <table className="cc-window-table cc-window-table--wrap">
           <thead>
             <tr><th>Grid</th><th>Axis / role</th><th>Default</th><th>CSS primitive</th></tr>
           </thead>

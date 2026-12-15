@@ -263,8 +263,8 @@ export default function CatalogPage() {
         search={search}
         onSearchChange={(value) => { writeCatalogUrl({ search: value, selectedShelfId, legacyCategory, selectedGroupId, selectedTags, page: 0 }, 'replace'); setSearch(value); setPage(0); }}
       />
-      <div className="browse">
-        <div className={`scrim${paneOpen ? ' open' : ''}`} onClick={() => setPaneOpen(false)} aria-hidden />
+      <div className={`scrim${paneOpen ? ' open' : ''}`} onClick={() => setPaneOpen(false)} aria-hidden />
+      <div className="browse cc-panes">
         <aside className={`filter-pane${paneOpen ? ' open' : ''}`} aria-label="Filter collection" id="filter-pane">
           <div className="pane-header">
             <h2 className="t-title-l">Filters</h2>
@@ -311,8 +311,8 @@ export default function CatalogPage() {
           </nav>
           <hr className="divider" />
           <h2 className="pane-heading">Tags</h2>
-          <div style={{ padding: '0 4px' }}>
-            {tagsQuery.isLoading ? <div className="skeleton" style={{ height: 160, borderRadius: 12 }} data-testid="skeleton-tag-filters" /> : tagsQuery.isError ? (
+          <div className="pane-tags">
+            {tagsQuery.isLoading ? <div className="skeleton" style={{ height: 160 }} data-testid="skeleton-tag-filters" /> : tagsQuery.isError ? (
               <p className="inline-error" role="status" data-testid="error-tag-filters">
                 Tag filters are unavailable.<button type="button" onClick={() => tagsQuery.refetch()} data-testid="button-retry-tags">Retry</button>
               </p>
@@ -325,7 +325,7 @@ export default function CatalogPage() {
           </p>
         </aside>
 
-        <main className="browse-main">
+        <main className="browse-main cc-page">
           <div className="results-header">
             <div className="results-heading">
               {selectedShelf?.groupId && hasGroups && (

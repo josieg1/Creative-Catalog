@@ -387,6 +387,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 @media (min-width: 1200px) {
   :root { --window-margin: var(--space-12); }
   .catalog-shell { --pane-spacer: var(--space-12); }
+  .browse-main { padding-top: var(--space-12); }
   .list-tags { display: flex; }
 }
 @media (max-width: 1199px) {
@@ -409,7 +410,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
   .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: var(--md-scrim); opacity: 0; pointer-events: none; }
   .scrim.open { opacity: 1; pointer-events: auto; }
   .filters-toggle { display: inline-flex; padding: 0 12px; }
-  .browse-main { padding-top: var(--space-group); padding-bottom: var(--space-region); }
+  .browse-main { padding-top: var(--space-inset); padding-bottom: var(--space-region); }
   .results-header { flex-direction: column; align-items: stretch; gap: var(--space-related); }
   .results-actions { justify-content: flex-end; }
   .card-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); }

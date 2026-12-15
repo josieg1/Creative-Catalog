@@ -119,7 +119,7 @@ export default function ContributePage() {
   return (
     <main className="form-page" data-testid="page-contribute">
       <div className="page-top">
-        <Link href="/" className="btn btn-outlined" data-testid="link-back-from-contribute"><PixelIcon name="arrowLeft" /> Back to catalog</Link>
+        <Link href="/" className="btn btn-outlined btn-back cc-target" data-testid="link-back-from-contribute"><PixelIcon name="arrowLeft" /> Back to catalog</Link>
       </div>
       <div className="form-intro">
         <h1 className="t-headline-m">{owner ? 'Add to the catalog' : 'Suggest a find'}</h1>

@@ -261,7 +261,7 @@ export default function ItemPage() {
 
   const backLink = (testId: string) => (
     <div className="page-top">
-      <Link href="/" className="btn btn-outlined" onClick={handleBackToCatalog} data-testid={testId}><PixelIcon name="arrowLeft" /> Back to catalog</Link>
+      <Link href="/" className="btn btn-outlined btn-back cc-target" onClick={handleBackToCatalog} data-testid={testId}><PixelIcon name="arrowLeft" /> Back to catalog</Link>
     </div>
   );
 

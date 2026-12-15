@@ -437,7 +437,7 @@ export default function AdminPage() {
   return (
     <main className="page admin-page" data-testid="page-admin">
       <div className="page-top">
-        <Link href="/" className="btn btn-outlined" data-testid="link-back-from-admin"><PixelIcon name="arrowLeft" /> Back to catalog</Link>
+        <Link href="/" className="btn btn-outlined btn-back cc-target" data-testid="link-back-from-admin"><PixelIcon name="arrowLeft" /> Back to catalog</Link>
       </div>
       {sessionQuery.isLoading && (
         <section className="admin-loading" role="status" aria-live="polite" data-testid="status-admin-loading">

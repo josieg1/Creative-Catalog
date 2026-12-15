@@ -743,3 +743,6 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 @media (max-width: 839px) and (prefers-reduced-motion: reduce) {
   .filter-pane, .filter-pane.open, .scrim { transition: none !important; }
 }
+
+/* Drawer title uses the category headline face (Redaction 20, bold) */
+.pane-header h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 32px; letter-spacing: 0; }

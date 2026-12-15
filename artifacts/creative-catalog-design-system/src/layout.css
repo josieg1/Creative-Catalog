@@ -19,7 +19,11 @@
   --cc-layout-rule: hsl(var(--border));
   --cc-layout-grid: hsl(var(--foreground) / 0.14);
   --cc-layout-grid-minor: hsl(var(--foreground) / 0.05);
+  --cc-layout-col: hsl(var(--foreground) / 0.06);
+  --grid-columns: 4;
 }
+@media (min-width: 600px) { :root { --grid-columns: 8; } }
+@media (min-width: 840px) { :root { --grid-columns: 12; } }
 
 /* ---------- Page and panes ---------- */
 .cc-page {
@@ -53,6 +57,20 @@
   grid-template-columns: repeat(auto-fill, minmax(min(var(--feed-min), 100%), 1fr));
   gap: var(--window-gutter);
 }
+
+/* ---------- Responsive column grid (4 / 8 / 12 columns on the 8pt scale) ---------- */
+.cc-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: var(--window-gutter);
+}
+.cc-col-2  { grid-column: span min(2, var(--grid-columns)); }
+.cc-col-3  { grid-column: span min(3, var(--grid-columns)); }
+.cc-col-4  { grid-column: span min(4, var(--grid-columns)); }
+.cc-col-6  { grid-column: span min(6, var(--grid-columns)); }
+.cc-col-8  { grid-column: span min(8, var(--grid-columns)); }
+.cc-col-9  { grid-column: span min(9, var(--grid-columns)); }
+.cc-col-12 { grid-column: span var(--grid-columns); }
 
 /* ---------- Spacing by relationship ---------- */
 .cc-stack { display: flex; flex-direction: column; gap: var(--stack-space, var(--space-group)); }

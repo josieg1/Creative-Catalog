@@ -185,10 +185,10 @@ export function DesignSystemBrowser() {
               className={`cc-theme-option cc-grid-toggle${showGrid ? ' is-active' : ''}`}
               onClick={() => setShowGrid((value) => !value)}
               aria-pressed={showGrid}
-              title="Toggle 8px / 4px grid overlay on this tab"
+              title="Toggle 8-point baseline and responsive column grid overlay on this tab"
             >
               <PixelIcon name="grid" className="pixel-icon--sm" />
-              <span className="cc-theme-option-label">8px grid</span>
+              <span className="cc-theme-option-label">8pt grid</span>
             </button>
             <div className="cc-theme-control" role="group" aria-label="Color appearance">
               {([
@@ -212,6 +212,13 @@ export function DesignSystemBrowser() {
           </div>
         </header>
         <div className={`cc-page-content${showGrid ? ' cc-show-grid' : ''}`}>
+          {showGrid && (
+            <div className="cc-col-overlay" aria-hidden="true">
+              {Array.from({ length: 12 }, (_, index) => (
+                <span key={index} className="cc-col-overlay-track" data-col={index + 1} />
+              ))}
+            </div>
+          )}
           <Suspense fallback={<div className="cc-loading-page" role="status">Loading preview…</div>}>
             <ActivePage />
           </Suspense>

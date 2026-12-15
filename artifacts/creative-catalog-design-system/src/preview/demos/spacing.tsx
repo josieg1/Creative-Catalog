@@ -23,8 +23,19 @@ export function SpacingDemo() {
   return (
     <div className="cc-foundation-stack">
       <section className="cc-foundation-panel">
+        <p className="cc-eyebrow">The 8-point grid system</p>
+        <p className="cc-field-hint">Every dimension, spacing gap, element height, line-height, and column gutter is a multiple of 8px. 4px half steps are reserved strictly for micro-spacing inside a single control (icon + label, tag padding). Turn on “8pt grid” in the top bar to see the live 8px baseline and 4 / 8 / 12-column layout grid on any tab.</p>
+        <div className="cc-grid cc-grid-summary">
+          <div className="cc-col-3 cc-grid-stat"><span>Base unit</span><strong>8px</strong><p>All layout spacing & sizing</p></div>
+          <div className="cc-col-3 cc-grid-stat"><span>Half step</span><strong>4px</strong><p>Inside one control only</p></div>
+          <div className="cc-col-3 cc-grid-stat"><span>Controls</span><strong>32 / 40 / 48</strong><p>Exact 8pt heights</p></div>
+          <div className="cc-col-3 cc-grid-stat"><span>Columns</span><strong>4 / 8 / 12</strong><p>Compact / Medium / Desktop</p></div>
+        </div>
+      </section>
+
+      <section className="cc-foundation-panel">
         <p className="cc-eyebrow">Scale · 8-point grid with 4px half steps · --space-*</p>
-        <p className="cc-field-hint">Every padding, margin, gap and offset is one of these steps. Solid bars are 8px major steps (between components and layout regions); dithered bars are 4px half steps (only inside a single control, such as icon + label or tag padding). 1px and 2px are only for hairlines and the 2px notch. Use the “8px grid” button in the top bar to inspect any tab.</p>
+        <p className="cc-field-hint">Solid bars are 8px major steps (between components and layout regions); dithered bars are 4px half steps (only inside a single control). 1px and 2px are only for hairlines and the 2px notch.</p>
         <div className="cc-space-scale">
           {Object.entries(tokens.space).map(([step, value]) => {
             const num = px(value);
@@ -41,6 +52,33 @@ export function SpacingDemo() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      <section className="cc-foundation-panel">
+        <p className="cc-eyebrow">Element sizing on the 8pt scale</p>
+        <p className="cc-field-hint">Controls sit on 8px height steps so adjacent inputs, buttons, pills, and thumbnails align cleanly on every row.</p>
+        <div className="cc-size-specimens">
+          <div className="cc-size-specimen">
+            <span className="cc-tag">typography</span>
+            <code>24px · 3×8</code>
+            <span>Tag / pill</span>
+          </div>
+          <div className="cc-size-specimen">
+            <Button size="sm" variant="outline">Compact</Button>
+            <code>32px · 4×8</code>
+            <span>Small button</span>
+          </div>
+          <div className="cc-size-specimen">
+            <Button size="default">Default</Button>
+            <code>40px · 5×8</code>
+            <span>Button &amp; input</span>
+          </div>
+          <div className="cc-size-specimen">
+            <Button size="lg" framed>Primary</Button>
+            <code>48px · 6×8</code>
+            <span>Large / touch target</span>
+          </div>
         </div>
       </section>
 
@@ -120,26 +158,53 @@ export function WindowClassesDemo() {
         <p className="cc-field-hint">Layouts change only at these widths. Tailwind’s responsive prefixes follow them: sm: medium, md: expanded, lg: large, xl: extra-large. The design check fails any other width breakpoint.</p>
         <table className="cc-window-table">
           <thead>
-            <tr><th>Class</th><th>Width</th><th>Margin</th><th>Gutter</th><th>Pane spacer</th><th>Fixed pane</th><th>Panes</th></tr>
+            <tr><th>Class</th><th>Width</th><th>Columns</th><th>Margin</th><th>Gutter</th><th>Pane spacer</th><th>Fixed pane</th><th>Panes</th></tr>
           </thead>
           <tbody>
             {classes.map(([name, c], index) => {
               const next = classes[index + 1]?.[1];
+              const min = px(c.minWidth);
+              const cols = min >= 840 ? 12 : min >= 600 ? 8 : 4;
               return (
                 <tr key={name} aria-current={live.name === name ? 'true' : undefined}>
                   <td>{live.name === name ? '> ' : ''}{className(name)}</td>
                   <td>{next ? `${c.minWidth}–${px(next.minWidth) - 1}px` : `${c.minWidth} and up`}</td>
+                  <td>{cols}</td>
                   <td>{c.margin}</td>
                   <td>{c.gutter}</td>
                   <td>{c.spacer}</td>
                   <td>{c.pane}</td>
-                  <td>{px(c.minWidth) >= 840 ? '2 side by side' : '1 (others stack or slide in)'}</td>
+                  <td>{min >= 840 ? '2 side by side' : '1 (others stack or slide in)'}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
         <p className="cc-field-hint" data-testid="window-class-live">This window: {live.width}px, {className(live.name)}. Resize to watch the row move.</p>
+      </section>
+
+      <section className="cc-foundation-panel">
+        <p className="cc-eyebrow">Responsive column grid · .cc-grid (4 / 8 / 12 columns)</p>
+        <p className="cc-field-hint">Margins and gutters are multiples of 8px and scale with the window class: 4 columns on compact (0–599px), 8 on medium (600–839px), and 12 on expanded and wider (840px+).</p>
+        <div className="cc-stack" data-space="related">
+          <div className="cc-grid cc-col-demo">
+            {Array.from({ length: 12 }, (_, index) => (
+              <div key={index} className="cc-col-cell">{index + 1}</div>
+            ))}
+          </div>
+          <div className="cc-grid cc-col-demo">
+            <div className="cc-col-6 cc-col-cell cc-col-cell--span">6 cols · .cc-col-6</div>
+            <div className="cc-col-6 cc-col-cell cc-col-cell--span">6 cols · .cc-col-6</div>
+          </div>
+          <div className="cc-grid cc-col-demo">
+            <div className="cc-col-4 cc-col-cell cc-col-cell--span">4 cols · .cc-col-4</div>
+            <div className="cc-col-8 cc-col-cell cc-col-cell--span">8 cols · .cc-col-8</div>
+          </div>
+          <div className="cc-grid cc-col-demo">
+            <div className="cc-col-3 cc-col-cell cc-col-cell--span">3 cols · .cc-col-3</div>
+            <div className="cc-col-9 cc-col-cell cc-col-cell--span">9 cols · .cc-col-9</div>
+          </div>
+        </div>
       </section>
 
       <section className="cc-foundation-panel">

@@ -99,9 +99,15 @@ function canonicalEra(raw: string): string[] {
 }
 
 function valuesFromTags(row: CatalogRetagRow, group: FacetGroup): string[] {
+  const facetValues = group === "topic" ? row.topics :
+    group === "medium" ? row.mediums :
+      group === "format" ? row.formats :
+        group === "era" ? row.periods : [];
+  const facetSlugs = new Set(facetValues.map(slug));
   return row.tags.flatMap((tag) => {
     const split = splitTag(tag);
     if (!split || split[0] !== group) return [];
+    if (facetSlugs.has(split[1])) return [];
     return [readableTagValue(split[1])];
   });
 }

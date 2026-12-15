@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { planCatalogRetag, type CatalogRetagRow } from "./catalog-retag";
-import { tagsFromCatalogFacets } from "./catalog-facets";
+import { mergeCatalogFacets, tagsFromCatalogFacets } from "./catalog-facets";
 import { defaultCatalogTags } from "./catalog-tags";
 import { canonicalCatalogValues, catalogTagSlug, catalogVocabulary, inferCatalogTopics, isApprovedCatalogValue } from "./catalog-vocabulary";
 import { catalogValueReviewDecisions } from "./catalog-value-review";
@@ -182,6 +182,55 @@ test("facet columns and tags are synchronized after retagging", () => {
   assert.ok(next.tags.includes("era:1950s"));
   assert.deepEqual(next.places, ["New York"]);
   assert.deepEqual(next.creators, ["Casey Reas"]);
+});
+
+test("new import values stay visible in facets and tags and appear as unreviewed", () => {
+  const category = "Compilations";
+  const sourceUrl = "https://example.org/unmapped-vocabulary";
+  const unfamiliar = {
+    topic: "Glacial Microtopography",
+    medium: "Thermal Transfer Foil",
+    format: "Field-note Folio",
+  };
+  const facets = mergeCatalogFacets({
+    topics: [unfamiliar.topic],
+    mediums: [unfamiliar.medium],
+    formats: [unfamiliar.format],
+  }, {
+    sourceUrl,
+    title: "Unfamiliar catalog item",
+  }, category);
+  const tags = tagsFromCatalogFacets(facets, category, sourceUrl);
+  const imported = row({
+    title: "Unfamiliar catalog item",
+    sourceUrl,
+    category,
+    topics: facets.topics,
+    mediums: facets.mediums,
+    formats: facets.formats,
+    tags,
+  });
+
+  assert.ok(imported.topics.includes(unfamiliar.topic));
+  assert.ok(imported.tags.includes(`topic:${catalogTagSlug(unfamiliar.topic)}`));
+  assert.ok(imported.mediums.includes(unfamiliar.medium));
+  assert.ok(imported.tags.includes(`medium:${catalogTagSlug(unfamiliar.medium)}`));
+  assert.ok(imported.formats.includes(unfamiliar.format));
+  assert.ok(imported.tags.includes(`format:${catalogTagSlug(unfamiliar.format)}`));
+
+  const preview = planCatalogRetag([imported]);
+  const previewRow = preview.updates[0]?.next ?? imported;
+  assert.ok(previewRow.topics.includes(unfamiliar.topic));
+  assert.ok(previewRow.tags.includes(`topic:${catalogTagSlug(unfamiliar.topic)}`));
+  assert.ok(previewRow.mediums.includes(unfamiliar.medium));
+  assert.ok(previewRow.tags.includes(`medium:${catalogTagSlug(unfamiliar.medium)}`));
+  assert.ok(previewRow.formats.includes(unfamiliar.format));
+  assert.ok(previewRow.tags.includes(`format:${catalogTagSlug(unfamiliar.format)}`));
+  assert.deepEqual(preview.unmappedValues, [
+    { group: "format", value: unfamiliar.format, entries: 1 },
+    { group: "medium", value: unfamiliar.medium, entries: 1 },
+    { group: "topic", value: unfamiliar.topic, entries: 1 },
+  ]);
 });
 
 test("flags place and creator near-duplicates without changing their values", () => {

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { Link } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import { CategoryIcon } from '@workspace/creative-catalog-design-system/components/ui/category-icon';
 import { ChoiceGroup } from '@workspace/creative-catalog-design-system/components/ui/choice-group';
+import { GroupBox } from '@workspace/creative-catalog-design-system/components/ui/sheet';
 import {
   getGetCatalogItemsQueryKey,
   useGetCatalogCategories,
@@ -27,8 +28,27 @@ import { isStaticSite } from '@/lib/static-site';
 
 const pageSize = 48;
 const viewStorageKey = 'margin-notes:view';
+const sidebarWidthStorageKey = 'creative-catalog:sidebar-width';
+const defaultSidebarWidth = 304;
+const minSidebarWidth = 240;
+const maxSidebarWidth = 480;
 type ViewMode = 'images' | 'grid' | 'list';
 const viewModes: ViewMode[] = ['images', 'grid', 'list'];
+
+function clampSidebarWidth(width: number) {
+  const clamped = Math.min(maxSidebarWidth, Math.max(minSidebarWidth, width));
+  return Math.round(clamped / 8) * 8;
+}
+
+function readSidebarWidth() {
+  try {
+    const raw = window.localStorage.getItem(sidebarWidthStorageKey);
+    const parsed = raw ? Number(raw) : NaN;
+    return Number.isFinite(parsed) ? clampSidebarWidth(parsed) : defaultSidebarWidth;
+  } catch {
+    return defaultSidebarWidth;
+  }
+}
 
 function readCatalogUrlState(): { state: CatalogUrlState; hasCatalogParams: boolean } {
   return parseCatalogUrlState(window.location.search);
@@ -191,6 +211,8 @@ export default function CatalogPage() {
   };
 
   const [view, setView] = useState<ViewMode>(readViewMode);
+  const [sidebarWidth, setSidebarWidth] = useState<number>(readSidebarWidth);
+  const [resizingPane, setResizingPane] = useState(false);
   const [paneOpen, setPaneOpen] = useState(() => {
     try {
       if (window.sessionStorage.getItem(openFiltersFlag) !== '1') return false;
@@ -198,6 +220,49 @@ export default function CatalogPage() {
       return true;
     } catch { return false; }
   });
+
+  const persistSidebarWidth = (next: number) => {
+    const snapped = clampSidebarWidth(next);
+    setSidebarWidth(snapped);
+    try { window.localStorage.setItem(sidebarWidthStorageKey, String(snapped)); } catch { /* storage unavailable */ }
+  };
+
+  const onResizerPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setResizingPane(true);
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+  };
+
+  const onResizerPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!resizingPane) return;
+    persistSidebarWidth(event.clientX);
+  };
+
+  const endResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!resizingPane) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    setResizingPane(false);
+    document.body.style.userSelect = '';
+    document.body.style.cursor = '';
+  };
+
+  const onResizerKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowLeft') { event.preventDefault(); persistSidebarWidth(sidebarWidth - 16); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); persistSidebarWidth(sidebarWidth + 16); }
+    else if (event.key === 'Home') { event.preventDefault(); persistSidebarWidth(minSidebarWidth); }
+    else if (event.key === 'End') { event.preventDefault(); persistSidebarWidth(maxSidebarWidth); }
+    else if (event.key === 'Enter' || event.key === '0') { event.preventDefault(); persistSidebarWidth(defaultSidebarWidth); }
+  };
+
+  useEffect(() => () => {
+    document.body.style.userSelect = '';
+    document.body.style.cursor = '';
+  }, []);
 
   const changeView = (next: ViewMode) => {
     setView(next);
@@ -257,7 +322,7 @@ export default function CatalogPage() {
         : `${rangeStart}–${rangeEnd}${knownTotal != null ? ` of ${knownTotal}` : hasNextPage ? '+' : ''} items`;
 
   return (
-    <>
+    <div className="catalog-shell" style={{ '--pane-fixed': `${sidebarWidth}px` } as CSSProperties}>
       <AppBar
         onOpenFilters={() => setPaneOpen(true)}
         filtersOpen={paneOpen}
@@ -266,64 +331,105 @@ export default function CatalogPage() {
       />
       <div className={`scrim${paneOpen ? ' open' : ''}`} onClick={() => setPaneOpen(false)} aria-hidden />
       <div className="browse cc-panes">
-        <aside className={`filter-pane${paneOpen ? ' open' : ''}`} aria-label="Filter collection" id="filter-pane">
+        <aside className={`filter-pane${paneOpen ? ' open' : ''}${resizingPane ? ' resizing' : ''}`} aria-label="Filter collection" id="filter-pane">
           <div className="pane-header">
             <h2 className="t-title-l">Filters</h2>
             <button type="button" className="icon-btn state" onClick={() => setPaneOpen(false)} aria-label="Close filters"><PixelIcon name="close" /></button>
           </div>
-          <h2 className="pane-heading">Categories</h2>
-          <nav className="nav-list" data-testid="category-shelf-strip" aria-label="Categories">
-            <button type="button" className={`nav-item state${!hasShelf ? ' active' : ''}`} aria-current={!hasShelf ? 'true' : undefined} onClick={() => chooseShelf('')} data-testid="filter-category-all">
-              <span>All items</span><span className="nav-count">{totalCount ?? ''}</span>
-            </button>
-            {categoriesQuery.isLoading && Array.from({ length: 6 }, (_, index) => <div key={index} className="skeleton skeleton-nav" data-testid="skeleton-categories" />)}
-            {!hasGroups && categories.map((category) => (
-              <button type="button" key={category.id ?? category.name} className={`nav-item state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
-                onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
-                <span><CategoryIcon shelf={category.name} groupId={category.groupId} />{category.name}</span><span className="nav-count">{category.count}</span>
+          <div className="pane-toolbar">
+            <span className="pane-toolbar-label">
+              <PixelIcon name="sliders" className="pixel-icon--sm" />
+              <span>Filters</span>
+              {filterCount > 0 && <span className="pane-toolbar-count">[{filterCount}]</span>}
+            </span>
+            {hasFilters && (
+              <button
+                type="button"
+                className="pane-reset"
+                onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedGroupId: '', selectedTags: [] })}
+              >
+                Reset
               </button>
-            ))}
-            {groups.map((group) => {
-              const expanded = expandedGroups.has(group.id);
-              const groupSelected = Boolean(selectedGroup) && selectedGroup?.id === group.id && !selectedShelfId && !legacyCategory;
-              return (
-                <div className="nav-group" key={group.id}>
-                  <div className="nav-group-row">
-                    <button type="button" className={`nav-item state${groupSelected ? ' active' : ''}${activeGroupId === group.id && !groupSelected ? ' contains-active' : ''}`} aria-current={groupSelected ? 'true' : undefined} onClick={() => chooseGroup(group.id)} data-testid={`filter-group-${group.id}`}>
-                      <span><CategoryIcon groupId={group.id} />{group.name}</span><span className="nav-count">{group.count}</span>
-                    </button>
-                    <button type="button" className="icon-btn state nav-expand cc-target" aria-expanded={expanded} aria-controls={`group-${group.id}`} aria-label={`${expanded ? 'Hide' : 'Show'} shelves in ${group.name}`} onClick={() => toggleGroup(group.id)} data-testid={`toggle-group-${group.id}`}>
-                      <PixelIcon name="chevronDown" />
-                    </button>
-                  </div>
-                  {expanded && (
-                    <div className="nav-sublist" id={`group-${group.id}`} role="group" aria-label={group.name}>
-                      {group.shelves.map((category) => (
-                        <button type="button" key={category.id} className={`nav-item nav-subitem state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
-                          onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
-                          <span><CategoryIcon shelf={category.name} groupId={category.groupId} />{category.name}</span><span className="nav-count">{category.count}</span>
+            )}
+          </div>
+          <div className="pane-sections cc-stack" data-space="group">
+            <GroupBox legend="Categories" className="pane-box">
+              <nav className="nav-list" data-testid="category-shelf-strip" aria-label="Categories">
+                <button type="button" className={`nav-item state${!hasShelf ? ' active' : ''}`} aria-current={!hasShelf ? 'true' : undefined} onClick={() => chooseShelf('')} data-testid="filter-category-all">
+                  <span>All items</span><span className="nav-count">{totalCount ?? ''}</span>
+                </button>
+                {categoriesQuery.isLoading && Array.from({ length: 6 }, (_, index) => <div key={index} className="skeleton skeleton-nav" data-testid="skeleton-categories" />)}
+                {!hasGroups && categories.map((category) => (
+                  <button type="button" key={category.id ?? category.name} className={`nav-item state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
+                    onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
+                    <span><CategoryIcon shelf={category.name} groupId={category.groupId} />{category.name}</span><span className="nav-count">{category.count}</span>
+                  </button>
+                ))}
+                {groups.map((group) => {
+                  const expanded = expandedGroups.has(group.id);
+                  const groupSelected = Boolean(selectedGroup) && selectedGroup?.id === group.id && !selectedShelfId && !legacyCategory;
+                  return (
+                    <div className="nav-group" key={group.id}>
+                      <div className="nav-group-row">
+                        <button type="button" className={`nav-item state${groupSelected ? ' active' : ''}${activeGroupId === group.id && !groupSelected ? ' contains-active' : ''}`} aria-current={groupSelected ? 'true' : undefined} onClick={() => chooseGroup(group.id)} data-testid={`filter-group-${group.id}`}>
+                          <span><CategoryIcon groupId={group.id} />{group.name}</span><span className="nav-count">{group.count}</span>
                         </button>
-                      ))}
+                        <button type="button" className="icon-btn state nav-expand cc-target" aria-expanded={expanded} aria-controls={`group-${group.id}`} aria-label={`${expanded ? 'Hide' : 'Show'} shelves in ${group.name}`} onClick={() => toggleGroup(group.id)} data-testid={`toggle-group-${group.id}`}>
+                          <PixelIcon name="chevronDown" />
+                        </button>
+                      </div>
+                      {expanded && (
+                        <div className="nav-sublist" id={`group-${group.id}`} role="group" aria-label={group.name}>
+                          {group.shelves.map((category) => (
+                            <button type="button" key={category.id} className={`nav-item nav-subitem state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
+                              onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
+                              <span><CategoryIcon shelf={category.name} groupId={category.groupId} />{category.name}</span><span className="nav-count">{category.count}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              );
-            })}
-          </nav>
-          <hr className="divider" />
-          <h2 className="pane-heading">Tags</h2>
-          <div className="pane-tags">
-            {tagsQuery.isLoading ? <div className="skeleton" style={{ height: 160 }} data-testid="skeleton-tag-filters" /> : tagsQuery.isError ? (
-              <p className="inline-error" role="status" data-testid="error-tag-filters">
-                Tag filters are unavailable.<button type="button" onClick={() => tagsQuery.refetch()} data-testid="button-retry-tags">Retry</button>
-              </p>
-            ) : <TagPicker selected={selectedTags} suggestions={tagsQuery.data ?? []} onChange={(tags) => applyFilters({ selectedTags: tags })} idPrefix="filter" mode="filter" />}
+                  );
+                })}
+              </nav>
+            </GroupBox>
+
+            <GroupBox legend="Tags" dotted className="pane-box">
+              <div className="pane-tags">
+                {tagsQuery.isLoading ? <div className="skeleton" style={{ height: 160 }} data-testid="skeleton-tag-filters" /> : tagsQuery.isError ? (
+                  <p className="inline-error" role="status" data-testid="error-tag-filters">
+                    Tag filters are unavailable.<button type="button" onClick={() => tagsQuery.refetch()} data-testid="button-retry-tags">Retry</button>
+                  </p>
+                ) : <TagPicker selected={selectedTags} suggestions={tagsQuery.data ?? []} onChange={(tags) => applyFilters({ selectedTags: tags })} idPrefix="filter" mode="filter" />}
+              </div>
+            </GroupBox>
           </div>
           <p className="pane-credit">
             Icons by <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noreferrer">Streamline</a>,{' '}
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
             {' · '}<a href={`${import.meta.env.BASE_URL}design-system/`} data-testid="link-design-system">Design system</a>
           </p>
+          <div
+            className="pane-resizer"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize filter sidebar"
+            aria-valuenow={sidebarWidth}
+            aria-valuemin={minSidebarWidth}
+            aria-valuemax={maxSidebarWidth}
+            tabIndex={0}
+            title="Drag to resize sidebar (double-click to reset)"
+            data-resizing={resizingPane ? 'true' : undefined}
+            data-testid="filter-sidebar-resizer"
+            onPointerDown={onResizerPointerDown}
+            onPointerMove={onResizerPointerMove}
+            onPointerUp={endResize}
+            onPointerCancel={endResize}
+            onDoubleClick={() => persistSidebarWidth(defaultSidebarWidth)}
+            onKeyDown={onResizerKeyDown}
+          >
+            <span className="pane-resizer-grip" aria-hidden="true" />
+          </div>
         </aside>
 
         <main className="browse-main cc-page">
@@ -459,6 +565,6 @@ export default function CatalogPage() {
           )}
         </main>
       </div>
-    </>
+    </div>
   );
 }

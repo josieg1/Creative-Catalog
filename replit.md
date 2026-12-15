@@ -1,19 +1,74 @@
-# [Project name]
+# Creative Catalog
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A shared, image-first index of visual archives, printed matter, tools and Are.na channels: people browse entries by shelf, group and tag, and add or edit finds.
+
+## Design system — read before any UI change
+
+The UI has one design system: `artifacts/creative-catalog-design-system`. Its rules live in
+`artifacts/creative-catalog-design-system/docs/AGENTS.md`. Read it (and the relevant
+`docs/references/components/*.md`) before changing anything visual, in the design system
+or in the app. Do not invent colours, fonts, radii, shadows, motion or icons.
+
+The hard rules, in short:
+
+- **Colour:** strict grayscale. Light mode is white, dark mode is black, and dark mode follows the device. No cream, green or orange, and no accent colour. Use the token variables only (`--md-*` in the app, `--color-*` in the design system); never hex, rgb or hsl in components.
+- **Type:**
+
+  | Use | Font |
+  | --- | --- |
+  | Headlines | Redaction 20, bold |
+  | Wordmark | Redaction 70 |
+  | Titles and UI | Red Hat Display |
+  | Body | Red Hat Text |
+  | Small info (counts, labels, metadata) | Red Hat Mono |
+
+  Always use the font variables (`--font-display`, `--font-ui`, `--font-mono` …). Never use the small Redaction cuts.
+- **Geometry:** square corners with the 2px pixel notch (`--notch`), dashed ASCII rules, `>` markers and `[ ]` brackets. No rounded corners and no drop shadows.
+- **Icons:** Streamline Pixel, through `PixelIcon` from `@workspace/creative-catalog-design-system/components/ui/pixel-icon`. Never use Lucide. Size icons with `--icon-size` or the `pixel-icon--sm|lg|xl` classes, never fixed pixels. Keep the "Icons by Streamline, CC BY 4.0" credit.
+- **Interaction (the ASCII grammar):**
+  - Hover on a boxed control inverts it (reverse video). Hover on a text action shows `[ brackets ]`.
+  - Selected is reverse video plus a `> ` caret.
+  - Focus is a 1px dashed outline. Pressed nudges the control 1px. Disabled is a dashed box with muted text.
+  - Disclosure is `[+]` / `[-]`. Loading is stepped, never smooth.
+  - No easing, fades or zoom. The one exception is the phone filters drawer, which slides in 6 steps.
+- **Layout:**
+  - Images lead: thumbnails, with titles below them, never over them. Under each listing is a category pill and a quiet metadata line.
+  - The Add button sits at the right of the top bar.
+  - On phones, the site icon opens the filters drawer.
+
+Where the styles live:
+
+- **Tokens:** `tokens.json` in the design system is the source of truth for its tokens. `pnpm tokens` regenerates `src/index.css` and `src/generated/tokens.tsx` from it; never hand-edit generated files.
+- **The app's styles:** `artifacts/creative-catalog/src/app.css`. It mirrors the design system's tokens and interaction rules, because app components don't import design-system components yet. When you change a rule, change the design system first, then `app.css`. New ASCII-grammar rules go in the grammar blocks at the end of each file.
+- **Shadcn kit:** `artifacts/creative-catalog/src/components/ui/*` is Replit's scaffolded shadcn kit. Only a few files are used; build new UI from design-system components or the app's classes, not new kit components.
+
+**Enforcement:** `pnpm run typecheck` ends with `pnpm run check:design` (`scripts/check-design.mjs`). It fails on:
+
+- hard-coded colours;
+- `rounded-*`, `shadow-*`, `transition`, `duration-*`, `ease-*` and `animate-*` classes;
+- Lucide imports;
+- raw font families;
+- new shadcn-kit imports.
+
+Fix what it reports. Only add a `design-check-ignore` comment with a stated reason.
 
 ## Run & Operate
 
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
+- `pnpm run typecheck` — full typecheck across all packages, then the design check
+- `pnpm run check:design` — the design check on its own
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- `pnpm --filter @workspace/creative-catalog-design-system run tokens` / `run icons` — regenerate tokens / the pixel icon set
+- Tests: `pnpm run test:catalog-pagination`, `test:catalog-images`, `test:catalog-descriptions`, `test:tag-merge`, `test:shelf-sort`
+- Data scripts (preview by default, `-- --apply` saves; development database first): `descriptions:trim`, `tags:merge`, `shelves:sort`, `thumbnails:backfill`
 - Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- App: React + Vite, wouter, TanStack Query
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
@@ -22,24 +77,43 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/creative-catalog` — the app (pages in `src/pages`, shared pieces in `src/components`, styles in `src/app.css`)
+- `artifacts/creative-catalog-design-system` — the design system package and its living style guide
+- `artifacts/api-server` — the API (`src/routes/catalog.ts`); catalog logic in `src/lib` (shelves, facets, tags, descriptions, shelf sorting); data scripts in `src/scripts`
+- `lib/api-spec/openapi.yaml` — API contract (regenerate the client after changes)
+- `lib/db/src/schema/catalog-items.ts` — DB schema
+- `artifacts/api-server/src/lib/catalog-shelves.ts` — shelves (stable ids) and the six shelf groups
+- `.agents/memory/` — import rules and the outstanding shelves-and-tags plan (`catalog-shelves-and-tags-plan.md`)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Each shelf has a stable ID. To rename a shelf, keep its ID and add the old name to `legacyNames`.
+- An entry has one main shelf (`category`) plus optional extra shelves (`extraCategories`). Shelf and group filters, and their counts, include the extra shelves; group totals count each entry once.
+- Tags are `group:value` slugs (topic, medium, format, era, place, creator, source, source-type, collection-type) and drive the filters. Each entry's facet columns hold the full values.
+- Data clean-ups ship as scripts that preview first. They are never run at startup.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Browse:** an image wall, grid or list, 48 per page. Shelves are in six selectable groups, with tag filters and search.
+- **Entries:** each entry page shows its main shelf, its "also on" shelves and its details, and can be edited (including thumbnail refresh).
+- **Adding:** paste a link, review the details it finds, then save.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Minimal Material-style UI on the grayscale palette, following the design system above.
+- Descriptions say what the site or channel is about, with no filler. That means no restated tags, "Curated by …", block counts, "Opening selections", or generic praise.
+- Tags should be shared across entries so they connect. Reuse existing tags instead of making variants.
+- Are.na channels go on the topical shelves they fit.
+- Data changes are previewed before they're applied.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Run `pnpm install` after pulling if a workspace package was added (for example, the design system is an app dependency).
+- After an API spec change, run codegen. After a schema change, run `db push` (development) before using the new fields; production needs the same column before `sync:catalog-production`.
+- Restart the API workflow after pulling server changes.
 
 ## Pointers
 
 - See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Design system rules: `artifacts/creative-catalog-design-system/docs/AGENTS.md`
+- Outstanding shelves and tags work: `.agents/memory/catalog-shelves-and-tags-plan.md`

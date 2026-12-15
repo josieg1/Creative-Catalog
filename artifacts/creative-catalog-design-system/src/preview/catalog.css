@@ -304,7 +304,7 @@ button { cursor: pointer; }
 .cc-review-panel dt { color: var(--color-muted-foreground); font: 8px var(--app-font-mono); text-transform: uppercase; }
 .cc-review-panel dd { margin: 0; }
 
-.cc-dialog-overlay { position: fixed; z-index: 50; inset: 0; background: rgb(0 0 0 / .68); animation: cc-fade 150ms ease-out; }
+.cc-dialog-overlay { /* design-check-ignore: the scrim stays black in both themes */ position: fixed; z-index: 50; inset: 0; background: rgb(0 0 0 / .68); animation: cc-fade 150ms ease-out; }
 .cc-dialog-content { position: fixed; z-index: 51; top: 50%; left: 50%; width: min(520px, calc(100vw - 28px)); max-height: min(88vh, 840px); overflow: auto; padding: 28px; border: 1px solid var(--color-border); border-radius: 0; clip-path: var(--cc-notch); background: var(--color-card); color: var(--color-card-foreground); transform: translate(-50%, -50%); animation: cc-dialog-in 160ms ease-out; }
 .cc-dialog-content:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; }
 .cc-dialog-close { position: absolute; top: 12px; right: 12px; display: grid; width: 36px; height: 36px; place-items: center; border: 0; background: transparent; color: var(--color-muted-foreground); }

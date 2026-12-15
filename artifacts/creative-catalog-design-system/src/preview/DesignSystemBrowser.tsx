@@ -92,7 +92,7 @@ export function DesignSystemBrowser() {
     document.documentElement.classList.toggle('dark', dark);
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     window.localStorage.setItem('creative-catalog-theme-mode', themeMode);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#ffffff');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#ffffff'); // design-check-ignore: browser theme-color meta needs literal colours
   }, [dark, themeMode]);
 
   const filteredGroups = useMemo(

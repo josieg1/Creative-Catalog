@@ -1,8 +1,16 @@
 # Creative Catalog Design System design system
 
 This package defines a reusable visual language for the Creative Catalog. Other
-artifacts can consume its tokens and components through the workspace package;
-the existing catalog has not been migrated.
+artifacts can consume its tokens and components through the workspace package.
+
+**How the catalog app uses it today.** The app (`artifacts/creative-catalog`) imports
+its icons from here (`PixelIcon`). It follows the same tokens, fonts, pixel geometry and
+ASCII interaction grammar through its own stylesheet, `artifacts/creative-catalog/src/app.css`,
+which mirrors this package's rules; app components are not yet imported from here.
+So a change to a rule is made in both places, here first, then in `app.css`.
+`pnpm run check:design` (also run by `pnpm run typecheck`) fails on hard-coded colours,
+rounded/shadow/transition/animate classes, Lucide icons, raw font families and new
+shadcn-kit imports in the app and in this package.
 Its current visual direction uses a strict grayscale palette with white light-mode
 and black dark-mode canvases; the preview follows the device appearance by default
 and also offers explicit Light and Dark choices.
@@ -185,6 +193,10 @@ the package and run the consumer's typecheck and dev server. Proceed only after
 the import resolves and the primitive uses this design system's theme.
 
 ## Universal rules
+
+- Run `pnpm run typecheck` (which includes `pnpm run check:design`) after any UI change
+  and fix what it reports rather than adding `design-check-ignore`; use that comment
+  only with a stated reason, for a value that genuinely cannot be a token.
 
 - Match exact token values. Do not invent colors, fonts, spacing, or radii in a
   consuming app.

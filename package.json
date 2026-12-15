@@ -10,14 +10,15 @@
     "thumbnails:backfill": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/backfill-thumbnails.ts",
     "build:pages": "pnpm run export:static-catalog && pnpm --filter @workspace/creative-catalog run build:pages",
     "typecheck:libs": "tsc --build",
-    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck && node scripts/check-design.mjs",
     "test:catalog-images": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-images.test.ts",
     "descriptions:trim": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/trim-descriptions.ts",
     "test:catalog-descriptions": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-descriptions.test.ts",
     "tags:merge": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/merge-tags.ts",
     "test:tag-merge": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-tag-merge.test.ts",
     "shelves:sort": "pnpm --filter @workspace/scripts exec tsx ../artifacts/api-server/src/scripts/sort-shelves.ts",
-    "test:shelf-sort": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-shelf-sort.test.ts"
+    "test:shelf-sort": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-shelf-sort.test.ts",
+    "check:design": "node scripts/check-design.mjs"
   },
   "private": true,
   "dependencies": {

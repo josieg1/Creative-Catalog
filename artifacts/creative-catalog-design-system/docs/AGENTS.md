@@ -127,6 +127,8 @@ states, empty states). Icon size is responsive: set `--icon-size` (or use
 - Directory selections are full-width, square reverse-video bars. Do not notch or round these rows. Expanded child lists have no vertical left rule or inset container margin; indent only their labels.
 - Shelf pills and tag labels use paper backgrounds and 1px hairline borders, not flat gray fills. Tag labels separate an uppercase group prefix from its value with a dotted vertical rule.
 - Applied filters appear in a compact strip with removable chips and a small outlined `Clear all` button. Do not add a visible `ACTIVE` label; retain the accessible “Active filters” name.
+- Secondary navigation and dialog escape actions (such as `Back to catalog` and `Enter manually`) use crisp 1px outlined buttons (`btn-outlined` / `variant="outline"`), not bare text links, so every primary/secondary action sits inside an unmistakable retro button frame.
+- On compact and medium viewports (< 840px), the top bar, results heading, `Filters` button, and `Images / Grid / List` choice group align flush to `--window-margin` on both edges (`justify-content: space-between` on the controls row) so controls lock cleanly to the grid below.
 - Keep Images / Grid / List together on one non-wrapping row. If space runs out, move the whole group beneath the heading instead of splitting its options.
 - Searches use paper backgrounds and hard 1px hairlines. Pressed controls stay stationary.
 - Desktop filter widths may resize from 240–480px in 8px steps, defaulting to 304px. Preserve the mobile drawer, align the top bar, and offer keyboard resizing and reset.

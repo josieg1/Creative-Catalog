@@ -257,7 +257,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                 </div>
               )}
               <div className="form-actions split">
-                <Link href="/contribute" className="btn btn-text" onClick={() => changeOpen(false)} data-testid="link-manual-entry">
+                <Link href="/contribute" className="btn btn-outlined" onClick={() => changeOpen(false)} data-testid="link-manual-entry">
                   Enter manually
                 </Link>
                 <button className="btn cc-button--framed" type="submit" disabled={inspectMutation.isPending || !url.trim()} data-testid="button-inspect-link">

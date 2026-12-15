@@ -118,9 +118,9 @@ export function LinkCaptureDialog({ open, onOpenChange, onSave, initialStage = '
               </div>
             )}
             <DialogFooter>
-              <button className="cc-inline-link" type="button" onClick={() => { setStage('review'); setDraft(exampleDraft); }}>
-                Enter details by hand <PixelIcon name="arrowUpRight" />
-              </button>
+              <Button variant="outline" type="button" onClick={() => { setStage('review'); setDraft(exampleDraft); }}>
+                Enter manually
+              </Button>
               <Button type="submit" framed disabled={inspecting}>
                 <span>{inspecting ? 'Reading…' : 'Find details'}</span> <PixelIcon name="arrowRight" />
               </Button>

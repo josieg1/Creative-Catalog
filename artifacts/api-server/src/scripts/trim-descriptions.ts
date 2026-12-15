@@ -1,6 +1,6 @@
 /**
  * Previews filler removal and flags descriptions that become empty or ambiguous.
- * Ambiguous text stays unchanged; even --apply skips those rows for manual review.
+ * Rows flagged for manual review stay unchanged, even when --apply is used.
  *
  *   pnpm run descriptions:trim              # preview every change, nothing is saved
  *   pnpm run descriptions:trim -- --apply   # save the changes
@@ -41,17 +41,17 @@ async function main(): Promise<void> {
     console.log(`   new: ${result.description === null ? "(cleared: nothing left but filler)" : JSON.stringify(result.description)}`);
     for (const reason of result.reviewReasons) console.log(`   ! review: ${reason}`);
     console.log("");
-    const ambiguous = result.reviewReasons.some((reason) => reason.startsWith("Ambiguous:"));
-    if (apply && result.changed && !ambiguous) {
+    const needsReview = result.reviewReasons.length > 0;
+    if (apply && result.changed && !needsReview) {
       await db.update(catalogItemsTable).set({ description: result.description }).where(eq(catalogItemsTable.id, row.id));
-    } else if (apply && ambiguous) {
+    } else if (apply && needsReview && result.changed) {
       skippedForReview += 1;
     }
   }
 
   const breakdown = [...reasons].map(([reason, count]) => `${count} ${reason}`).join(" · ");
   console.log(`${changed} descriptions ${apply ? "trimmed" : "would be trimmed"} (${sentences} sentences cut${breakdown ? `: ${breakdown}` : ""}), ${cleared} ${apply ? "cleared" : "would be cleared"}, ${review} flagged for manual review${apply ? `, ${skippedForReview} ambiguous rows skipped` : ""}.`);
-  if (!apply && changed) console.log("Run again with --apply to save safe changes; ambiguous rows stay unchanged.");
+  if (!apply && changed) console.log("Run again with --apply to save safe changes; rows flagged for review stay unchanged.");
 }
 
 main()

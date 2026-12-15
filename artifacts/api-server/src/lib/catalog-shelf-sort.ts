@@ -18,7 +18,7 @@ export const shelfTerms: Record<string, Terms> = {
     strong: ["logo", "logo design", "logo archive", "wordmark", "logotype", "logomark", "brand identity", "visual identity", "identity system"],
   },
   "Layout & Grids": {
-    strong: ["layout", "grid", "grid system", "layout system", "editorial layout"],
+    strong: ["layout", "grid", "grid system", "layout system", "editorial layout", "organizational system", "organizational systems"],
   },
   "Nature & Landscape": {
     strong: ["nature", "landscape", "forest", "foliage", "botanical", "plant life", "cloud archive"],

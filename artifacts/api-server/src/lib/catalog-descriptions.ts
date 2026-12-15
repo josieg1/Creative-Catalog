@@ -43,6 +43,16 @@ const fillerClause = /,\s*(making it|which makes it|so it is|so it's)\s+(a\s+|an
 const blockCountClause = /[,;]\s*(?:with|containing|holding)\s+(?:(?:about|around|approximately|over|nearly)\s+)?\d[\d,]*(?:\.\d+)?\s*(?:k|m|thousand|million)?\+?\s+blocks?(?=[.!?]?$)/i;
 const contributorClause = /[,;]\s*(?:curated|contributed|added|submitted|shared|found|saved|suggested)\s+by\b[^.!?]*(?=[.!?]?$)/i;
 const blockCountAnywhere = /\b\d[\d,]*(?:\.\d+)?\s*(?:k|m|thousand|million)?\+?\s+blocks?\b/i;
+const openingSamplePrefix = /^((its|the|this channel's|the channel's)\s+)?(opening|early|earliest|first|latest|recent|initial|sampled?)\s+(selections?|blocks?|items?|entries|posts?|picks|images|contents?|connections)\b/i;
+const sentenceVerbs = /\b(?:is|are|was|were|has|have|had|includes|include|features|feature|explores|explore|documents|document|creates|create|shows|show|offers|offer|collects|collect|focuses|focus|contains|contain|combines|combine|uses|use|presents|present|brings|bring|maps|map|records|record|follows|follow|draws|draw|captures|capture|looks|look|provides|provide|serves|serve|examines|examine|celebrates|celebrate|illustrates|illustrate|highlights|highlight|reveals|reveal|studies|study)\b/i;
+
+function hasSentenceLikeOpeningSampleTail(sentence: string): boolean {
+  if (!openingSamplePrefix.test(sentence)) return false;
+  const parts = sentence.split(";");
+  if (parts.length < 2) return false;
+  const tail = parts.at(-1)?.trim() ?? "";
+  return tail.length > 30 && /[.!?]$/.test(tail) && sentenceVerbs.test(tail);
+}
 
 export type TrimmedDescription = {
   /** The trimmed text, or null when nothing but filler was left. */
@@ -54,13 +64,13 @@ export type TrimmedDescription = {
 };
 
 function splitSentences(text: string): string[] {
-  // Split after . ! ? when the next sentence starts with a capital, digit or quote,
-  // so "e.g. posters" and "approx. 300" stay together.
-  return text
-    .replace(/\s+/g, ' ')
-    .trim()
+  // Protect common abbreviations before splitting, including "e.g.", "approx."
+  // and "c. 1800", where the next token can look like a new sentence.
+  const protectedDot = "\uE000";
+  return text.replace(/\s+/g, ' ').trim()
+    .replace(/\b(?:e\.g|i\.e|approx|c|etc)\.(?=\s)/gi, (abbreviation) => `${abbreviation.slice(0, -1)}${protectedDot}`)
     .split(/(?<=[.!?])\s+(?=["“‘(]?[A-Z0-9])/)
-    .map((sentence) => sentence.trim())
+    .map((sentence) => sentence.trim().replaceAll(protectedDot, "."))
     .filter(Boolean);
 }
 
@@ -73,6 +83,11 @@ export function trimDescriptionFiller(text: string | null | undefined): TrimmedD
   const reviewReasons: string[] = [];
   for (const part of splitSentences(original)) {
     let sentence = part;
+    if (hasSentenceLikeOpeningSampleTail(part)) {
+      reviewReasons.push('Ambiguous: an opening-item list ends with sentence-like text; left unchanged for manual review.');
+      kept.push(part);
+      continue;
+    }
     // Inline block counts can be part of a useful sentence. Keep those sentences
     // untouched and flag them instead of guessing how to rewrite their grammar.
     if (blockCountAnywhere.test(sentence) && !blockCountClause.test(sentence)) {

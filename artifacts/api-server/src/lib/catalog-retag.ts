@@ -80,6 +80,13 @@ function uniqueExact(values: string[]): string[] {
   return [...new Set(values.filter((value) => value.trim()))];
 }
 
+function safeDescriptionEvidence(description: string | null): string {
+  const cleaned = trimDescriptionFiller(description);
+  return cleaned.reviewReasons.some((reason) => reason.startsWith("Ambiguous:"))
+    ? ""
+    : cleaned.description ?? "";
+}
+
 function canonicalEra(raw: string): string[] {
   const value = raw.trim();
   const year = value.match(/^(?:c\.?\s*|circa\s+)?((?:18|19|20)\d)(\d)$/i);
@@ -194,13 +201,13 @@ export function planCatalogRetag(rows: CatalogRetagRow[]): CatalogRetagPlan {
     const next = { ...row };
     const originalTopicValues = unique([...row.topics, ...valuesFromTags(row, "topic")]);
     if (isArenaUrl(row.sourceUrl)) {
-      const cleanDescription = trimDescriptionFiller(row.description).description ?? "";
+      const cleanDescription = safeDescriptionEvidence(row.description);
       const evidence = [row.title, arenaAddressText(row.sourceUrl), cleanDescription].join(" ");
       next.topics = inferCatalogTopics(evidence);
     } else {
       next.topics = canonicalValues("topic", [
         ...originalTopicValues,
-        ...inferCatalogTopics([row.title, row.sourceUrl, trimDescriptionFiller(row.description).description ?? ""].join(" ")),
+        ...inferCatalogTopics([row.title, row.sourceUrl, safeDescriptionEvidence(row.description)].join(" ")),
       ]);
     }
     next.mediums = canonicalValues("medium", [...row.mediums, ...valuesFromTags(row, "medium")]);

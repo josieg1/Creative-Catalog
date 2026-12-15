@@ -45,6 +45,15 @@ test("keeps mixed block-count sentences unchanged and flags them for manual revi
   assert.match(result.reviewReasons[0] ?? "", /^Ambiguous:/);
 });
 
+test("keeps sentence-like text at the end of an opening-item list for manual review", () => {
+  const text =
+    "Opening selections include tumblr_oq7lv6za5g1t5dwujo1_500.gifv; Taken with Jake Dow-Smith's Soft Camera; Alice Isaac creates animated collages showcasing this year’s shortlisted artists.";
+  const result = trimDescriptionFiller(text);
+  assert.equal(result.description, text);
+  assert.equal(result.changed, false);
+  assert.ok(result.reviewReasons.some((reason) => reason.startsWith("Ambiguous:")));
+});
+
 test("flags descriptions emptied by filler removal and generic remnants", () => {
   const empty = trimDescriptionFiller("Curated by Josie. 2.3k blocks.");
   assert.equal(empty.description, null);
@@ -79,6 +88,14 @@ test("cuts Are.na channel samples, as sentences or trailing clauses", () => {
   assert.equal(trimDescriptionFiller("Risograph zines and flyers. The channel opens with a Tokyo gig poster. Early blocks include scans from Riso Club.").description, "Risograph zines and flyers.");
   assert.equal(trimDescriptionFiller("Mid-century airline ephemera, with opening selections including KLM menus and Pan Am stickers.").description, "Mid-century airline ephemera.");
   assert.equal(trimDescriptionFiller("Opening selections: a KLM menu, a Pan Am sticker.").description, null);
+});
+
+test("keeps a sample sentence with c. year notation together for safe removal", () => {
+  const result = trimDescriptionFiller(
+    "A channel of historical patterns. Opening selections include 165762_couv.jpg; Weaving Pattern Manuscript c. 1800; Muck Floral - Fonts In Use.",
+  );
+  assert.equal(result.description, "A channel of historical patterns.");
+  assert.deepEqual(result.reviewReasons, []);
 });
 
 test("checks what is left after a padding clause is trimmed", () => {

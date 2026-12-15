@@ -37,6 +37,7 @@ test("recognizes the approved subject shelves without broad substring matches", 
   assert.equal(planShelves(channel("ART DIRECTION", "art-direction-aa11bb"), shelves).main, "Art Direction");
   assert.equal(planShelves(channel("Three D Scans", "three-d-scans-aa11bb"), shelves).main, "3D Assets");
   assert.equal(planShelves(channel("Asset Library", "asset-library-aa11bb"), shelves).main, "Digital Assets");
+  assert.equal(planShelves(channel("grids + organizational systems", "grids-organizational-systems-aa11bb"), shelves).main, "Layout & Grids");
   assert.deepEqual(planShelves(channel("Interface references", "interface-references-aa11bb"), shelves).scores
     .filter(({ shelf }) => shelf === "Bodies & Faces" || shelf === "Nature & Landscape"), []);
 });

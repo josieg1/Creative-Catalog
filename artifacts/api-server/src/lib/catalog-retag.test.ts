@@ -82,6 +82,17 @@ test("Are.na topics come only from title, channel address, and description evide
   assert.ok(next.tags.includes("format:are-na-channel"));
 });
 
+test("does not infer Are.na topics from an ambiguous opening-item list", () => {
+  const item = row({
+    title: "A channel",
+    sourceUrl: "https://www.are.na/someone/channel-abc123",
+    description: "Opening selections include a poster; Logo archive creates rare wordmark pages.",
+  });
+  const plan = planCatalogRetag([item]);
+  const next = plan.updates[0]?.next ?? item;
+  assert.deepEqual(next.topics, []);
+});
+
 test("topic inference uses phrase boundaries and does not label generic design text", () => {
   assert.deepEqual(inferCatalogTopics("A channel about a grid system and nature studies"), ["Grid Systems", "Nature & Landscape"]);
   assert.deepEqual(inferCatalogTopics("A well-designed archive of ordinary objects"), []);

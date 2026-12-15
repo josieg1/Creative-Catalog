@@ -28,12 +28,13 @@ export function filterCatalogItems(
   const search = params.search?.trim().toLowerCase();
   const tags = params.tags ?? [];
   const matches = items.filter((item) => {
-    if (categories && !categories.includes(normalizeLabel(item.category))) return false;
+    if (categories && ![item.category, ...(item.extraCategories ?? [])].some((name) => categories.includes(normalizeLabel(name)))) return false;
     if (tags.length && !tags.every((tag) => item.tags.includes(tag))) return false;
     if (!search) return true;
     const haystack = [
       item.title,
       item.category,
+      ...(item.extraCategories ?? []),
       item.description ?? '',
       item.contributor ?? '',
       item.tags.join(' '),
@@ -105,7 +106,7 @@ function route(snapshot: Snapshot, method: string, url: URL): Response {
   if (path === '/catalog/categories') {
     if (snapshot.categories) return json(snapshot.categories);
     const counts = new Map<string, number>();
-    for (const item of items) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+    for (const item of items) for (const name of new Set([item.category, ...(item.extraCategories ?? [])])) counts.set(name, (counts.get(name) ?? 0) + 1);
     return json([...counts].map(([name, count]) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name, count, legacyNames: [], groupId: 'other', groupName: 'Other' })).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)));
   }
 

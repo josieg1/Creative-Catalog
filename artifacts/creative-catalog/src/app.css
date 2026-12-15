@@ -746,3 +746,12 @@ button.chip.selected { background: var(--md-on-surface); color: var(--md-surface
 
 /* Drawer title uses the category headline face (Redaction 20, bold) */
 .pane-header h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 32px; letter-spacing: 0; }
+
+/* Extra shelves: "Also on" picker and the item page's shelf line */
+.shelf-picker .chip-row { align-items: center; }
+.shelf-picker-options { display: grid; gap: 12px; margin-top: 4px; padding: 12px; background-image: var(--ascii-rule), var(--ascii-rule); background-size: 100% 1px; background-position: top left, bottom left; background-repeat: no-repeat; }
+.shelf-picker-group { display: grid; gap: 6px; }
+.shelf-picker-group-name { font: 500 11px/16px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--md-on-surface-variant); }
+.detail-shelf { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
+@media (hover: hover) { .detail-shelf:hover { background: var(--ink); color: var(--paper); border-bottom-color: transparent; } }
+.detail-also-on { text-transform: none; letter-spacing: 0; }

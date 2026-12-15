@@ -275,7 +275,7 @@ components:
         - status
     CatalogItem:
       type: object
-      required: [id, title, sourceUrl, category, tags, topics, mediums, formats, periods, dateStart, dateEnd, places, creators, sourceType, collectionType, createdAt]
+      required: [id, title, sourceUrl, category, extraCategories, tags, topics, mediums, formats, periods, dateStart, dateEnd, places, creators, sourceType, collectionType, createdAt]
       properties:
         id:
           type: integer
@@ -286,6 +286,11 @@ components:
           format: uri
         category:
           type: string
+        extraCategories:
+          description: Further shelves the item also appears on, besides its main shelf (category).
+          type: array
+          items:
+            type: string
         tags:
           type: array
           items:
@@ -351,6 +356,12 @@ components:
           type: string
           minLength: 1
           maxLength: 80
+        extraCategories:
+          description: Further shelves the item also appears on, besides its main shelf (category).
+          type: array
+          uniqueItems: true
+          maxItems: 6
+          items: { type: string, minLength: 1, maxLength: 80 }
         imageUrl:
           type: [string, "null"]
           format: uri
@@ -509,6 +520,12 @@ components:
           type: string
           minLength: 1
           maxLength: 80
+        extraCategories:
+          description: Further shelves the item also appears on, besides its main shelf (category).
+          type: array
+          uniqueItems: true
+          maxItems: 6
+          items: { type: string, minLength: 1, maxLength: 80 }
         imageUrl:
           type: [string, "null"]
           format: uri
@@ -594,6 +611,9 @@ components:
           pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         groupName:
           type: string
+        groupCount:
+          type: integer
+          description: Items in this shelf's group, each counted once even when it sits on several shelves of the group
     CatalogTag:
       type: object
       required: [tag, count]

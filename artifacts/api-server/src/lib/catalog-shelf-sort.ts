@@ -129,13 +129,21 @@ export function isArenaUrl(sourceUrl: string): boolean {
   }
 }
 
-export type ShelfSortInput = { title: string; sourceUrl: string; description: string | null; category: string; tags: string[] };
+export type ShelfSortInput = {
+  title: string;
+  sourceUrl: string;
+  description: string | null;
+  category: string;
+  extraCategories?: string[];
+  tags: string[];
+};
 export type ShelfScore = { shelf: string; score: number; matched: string[] };
-export type ShelfSuggestion = {
-  action: "move" | "keep" | "unsure" | "review";
-  to: string | null;
+export type ShelfPlan = {
+  /** New main shelf, when the entry sits on a general shelf; otherwise null. */
+  main: string | null;
+  /** Shelves to add as extra shelves. */
+  add: string[];
   scores: ShelfScore[];
-  reason: string;
 };
 
 export function scoreShelves(input: ShelfSortInput): ShelfScore[] {
@@ -153,9 +161,9 @@ export function scoreShelves(input: ShelfSortInput): ShelfScore[] {
       let score = 0;
       const matched = new Set<string>();
       for (const { term, needle, weight } of terms) {
-        // Skip a term that only appears inside a longer phrase already counted.
         for (const { text, factor } of fields) {
           if (!text.includes(needle)) continue;
+          // Skip a term that only appears inside a longer phrase already counted.
           if ([...matched].some((done) => tokens(done).includes(needle))) continue;
           score += weight * factor;
           matched.add(term);
@@ -167,26 +175,27 @@ export function scoreShelves(input: ShelfSortInput): ShelfScore[] {
     .sort((a, b) => b.score - a.score);
 }
 
-/** Minimum score to move: one strong word in the title, or several weaker signals. */
-const moveThreshold = 4;
+/** Minimum score for a shelf: one strong word in the title, or several weaker signals. */
+const shelfThreshold = 4;
+/** An entry joins at most this many shelves from the sorter. */
+const maxShelves = 3;
 
 /**
- * Entries on a general shelf move when a topical shelf clearly fits. Entries already on
- * a topical shelf are only flagged for review ("review"), unless fromAnyShelf is set,
- * because a curated choice like Packaging for "Vintage Travel Soaps" should stand.
+ * Entries can sit on several shelves, so every shelf that clearly fits is added.
+ * An entry on a general shelf (Compilations, Moodboards/Directories) gets the best fit
+ * as its new main shelf; with keepGeneral the general shelf stays on as an extra.
+ * An entry already on a topical shelf keeps it and gains the other fitting shelves.
  */
-export function suggestShelf(input: ShelfSortInput, availableShelves: Set<string>, fromAnyShelf = false): ShelfSuggestion {
+export function planShelves(input: ShelfSortInput, availableShelves: Set<string>, keepGeneral = false): ShelfPlan {
   const scores = scoreShelves(input).filter(({ shelf }) => availableShelves.has(shelf));
-  const [best, second] = scores;
-  const current = scores.find(({ shelf }) => shelf === input.category);
-  if (!best || best.score < moveThreshold) return { action: "keep", to: null, scores, reason: "no clear subject" };
-  if (best.shelf === input.category) return { action: "keep", to: null, scores, reason: "already on the best shelf" };
-  if (!generalShelves.has(input.category) && current && current.score >= 2) {
-    return { action: "keep", to: null, scores, reason: `its subject also fits ${input.category}` };
+  const fitting = scores.filter(({ score }) => score >= shelfThreshold).slice(0, maxShelves).map(({ shelf }) => shelf);
+  const current = new Set([input.category, ...(input.extraCategories ?? [])].map((name) => name.toLowerCase()));
+  if (!fitting.length) return { main: null, add: [], scores };
+
+  if (generalShelves.has(input.category)) {
+    const [main, ...rest] = fitting;
+    const add = [...rest, ...(keepGeneral ? [input.category] : [])].filter((name) => name !== main && !(current.has(name.toLowerCase()) && name !== input.category));
+    return { main, add, scores };
   }
-  if (second && second.score * 1.5 > best.score) {
-    return { action: "unsure", to: best.shelf, scores, reason: `${best.shelf} or ${second.shelf}` };
-  }
-  const action = generalShelves.has(input.category) || fromAnyShelf ? "move" : "review";
-  return { action, to: best.shelf, scores, reason: best.matched.join(", ") };
+  return { main: null, add: fitting.filter((name) => !current.has(name.toLowerCase())), scores };
 }

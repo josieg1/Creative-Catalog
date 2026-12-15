@@ -14,6 +14,8 @@ export interface CatalogItem {
   title: string;
   sourceUrl: string;
   category: string;
+  /** Further shelves the item also appears on, besides its main shelf (category). */
+  extraCategories: string[];
   tags: string[];
   topics: string[];
   mediums: string[];
@@ -58,6 +60,13 @@ export interface CatalogItemInput {
      * @maxLength 80
      */
   category: string;
+  /**
+     * Further shelves the item also appears on, besides its main shelf (category).
+     * @maxItems 6
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  extraCategories?: string[];
   /** @nullable */
   imageUrl?: string | null;
   /**
@@ -240,6 +249,13 @@ export interface CatalogItemUpdate {
      * @maxLength 80
      */
   category?: string;
+  /**
+     * Further shelves the item also appears on, besides its main shelf (category).
+     * @maxItems 6
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  extraCategories?: string[];
   /** @nullable */
   imageUrl?: string | null;
   /**
@@ -335,6 +351,8 @@ export interface CatalogCategory {
      */
   groupId: string;
   groupName: string;
+  /** Items in this shelf's group, each counted once even when it sits on several shelves of the group */
+  groupCount?: number;
 }
 
 export interface CatalogTag {

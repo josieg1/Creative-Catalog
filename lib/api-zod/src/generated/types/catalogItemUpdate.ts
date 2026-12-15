@@ -18,6 +18,13 @@ export interface CatalogItemUpdate {
      * @maxLength 80
      */
   category?: string;
+  /**
+     * Further shelves the item also appears on, besides its main shelf (category).
+     * @maxItems 6
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  extraCategories?: string[];
   /** @nullable */
   imageUrl?: string | null;
   /**

@@ -58,6 +58,7 @@ export const GetCatalogItemsResponseItem = zod.object({
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
+  "extraCategories": zod.array(zod.string()).describe('Further shelves the item also appears on, besides its main shelf (category).'),
   "tags": zod.array(zod.string()),
   "topics": zod.array(zod.string()),
   "mediums": zod.array(zod.string()),
@@ -83,6 +84,10 @@ export const GetCatalogItemsResponse = zod.array(GetCatalogItemsResponseItem)
 export const createCatalogItemBodyTitleMax = 180;
 
 export const createCatalogItemBodyCategoryMax = 80;
+
+export const createCatalogItemBodyExtraCategoriesItemMax = 80;
+
+export const createCatalogItemBodyExtraCategoriesMax = 6;
 
 export const createCatalogItemBodyDescriptionMax = 1000;
 
@@ -135,6 +140,7 @@ export const CreateCatalogItemBody = zod.object({
   "title": zod.string().min(1).max(createCatalogItemBodyTitleMax),
   "sourceUrl": zod.string().url(),
   "category": zod.string().min(1).max(createCatalogItemBodyCategoryMax),
+  "extraCategories": zod.array(zod.string().min(1).max(createCatalogItemBodyExtraCategoriesItemMax)).max(createCatalogItemBodyExtraCategoriesMax).optional().describe('Further shelves the item also appears on, besides its main shelf (category).'),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().max(createCatalogItemBodyDescriptionMax).nullish(),
   "contributor": zod.string().max(createCatalogItemBodyContributorMax).nullish(),
@@ -164,6 +170,7 @@ export const CreateCatalogItemResponse = zod.object({
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
+  "extraCategories": zod.array(zod.string()).describe('Further shelves the item also appears on, besides its main shelf (category).'),
   "tags": zod.array(zod.string()),
   "topics": zod.array(zod.string()),
   "mediums": zod.array(zod.string()),
@@ -282,6 +289,7 @@ export const GetCatalogItemResponse = zod.object({
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
+  "extraCategories": zod.array(zod.string()).describe('Further shelves the item also appears on, besides its main shelf (category).'),
   "tags": zod.array(zod.string()),
   "topics": zod.array(zod.string()),
   "mediums": zod.array(zod.string()),
@@ -310,6 +318,10 @@ export const UpdateCatalogItemParams = zod.object({
 export const updateCatalogItemBodyTitleMax = 180;
 
 export const updateCatalogItemBodyCategoryMax = 80;
+
+export const updateCatalogItemBodyExtraCategoriesItemMax = 80;
+
+export const updateCatalogItemBodyExtraCategoriesMax = 6;
 
 export const updateCatalogItemBodyDescriptionMax = 1000;
 
@@ -362,6 +374,7 @@ export const UpdateCatalogItemBody = zod.object({
   "title": zod.string().min(1).max(updateCatalogItemBodyTitleMax).optional(),
   "sourceUrl": zod.string().url().optional(),
   "category": zod.string().min(1).max(updateCatalogItemBodyCategoryMax).optional(),
+  "extraCategories": zod.array(zod.string().min(1).max(updateCatalogItemBodyExtraCategoriesItemMax)).max(updateCatalogItemBodyExtraCategoriesMax).optional().describe('Further shelves the item also appears on, besides its main shelf (category).'),
   "imageUrl": zod.string().url().nullish(),
   "description": zod.string().max(updateCatalogItemBodyDescriptionMax).nullish(),
   "contributor": zod.string().max(updateCatalogItemBodyContributorMax).nullish(),
@@ -391,6 +404,7 @@ export const UpdateCatalogItemResponse = zod.object({
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
+  "extraCategories": zod.array(zod.string()).describe('Further shelves the item also appears on, besides its main shelf (category).'),
   "tags": zod.array(zod.string()),
   "topics": zod.array(zod.string()),
   "mediums": zod.array(zod.string()),
@@ -508,7 +522,8 @@ export const GetCatalogCategoriesResponseItem = zod.object({
   "count": zod.number().int(),
   "legacyNames": zod.array(zod.string()).describe('Previous shelf labels accepted by legacy links'),
   "groupId": zod.string().regex(getCatalogCategoriesResponseGroupIdRegExp).describe('Identifier of the group this shelf is shown under; categories are ordered by group, then name'),
-  "groupName": zod.string()
+  "groupName": zod.string(),
+  "groupCount": zod.number().int().optional().describe('Items in this shelf\'s group, each counted once even when it sits on several shelves of the group')
 })
 export const GetCatalogCategoriesResponse = zod.array(GetCatalogCategoriesResponseItem)
 
@@ -542,6 +557,7 @@ export const GetCatalogSummaryResponse = zod.object({
   "title": zod.string(),
   "sourceUrl": zod.string().url(),
   "category": zod.string(),
+  "extraCategories": zod.array(zod.string()).describe('Further shelves the item also appears on, besides its main shelf (category).'),
   "tags": zod.array(zod.string()),
   "topics": zod.array(zod.string()),
   "mediums": zod.array(zod.string()),

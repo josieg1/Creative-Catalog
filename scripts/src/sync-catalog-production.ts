@@ -32,6 +32,7 @@ const itemColumns = [
   "title",
   "source_url",
   "category",
+  "extra_categories",
   "image_url",
   "description",
   "contributor",

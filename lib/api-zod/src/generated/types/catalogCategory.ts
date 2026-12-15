@@ -22,4 +22,6 @@ export interface CatalogCategory {
      */
   groupId: string;
   groupName: string;
+  /** Items in this shelf's group, each counted once even when it sits on several shelves of the group */
+  groupCount?: number;
 }

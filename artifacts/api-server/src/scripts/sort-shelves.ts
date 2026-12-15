@@ -1,26 +1,26 @@
 /**
- * Moves Are.na channels onto the topical shelf that fits them, e.g. animation and
- * motion channels into Motion Design. Channels on a general shelf (Compilations,
- * Moodboards/Directories) move whenever a topical shelf clearly fits. Channels on
- * another shelf that seems wrong for them are listed for review, not moved, unless
- * --from-any-shelf is given. Close calls are listed, not moved.
+ * Puts Are.na channels on every shelf their subject fits, e.g. animation and motion
+ * channels on Motion Design. Entries can sit on several shelves:
+ * - a channel on a general shelf (Compilations, Moodboards/Directories) gets its best
+ *   fit as its main shelf, and any other fitting shelves as extras;
+ * - a channel already on a topical shelf keeps it and gains the other fitting shelves.
  *
- *   pnpm run shelves:sort                          # preview, nothing is saved
- *   pnpm run shelves:sort -- --from-any-shelf      # also move off topical shelves
- *   pnpm run shelves:sort -- --all                 # consider every entry, not just Are.na
- *   pnpm run shelves:sort -- --apply               # save the moves
+ *   pnpm run shelves:sort                        # preview, nothing is saved
+ *   pnpm run shelves:sort -- --keep-general      # leave the general shelf on as an extra
+ *   pnpm run shelves:sort -- --all               # check every entry, not just Are.na
+ *   pnpm run shelves:sort -- --apply             # save
  *
  * Needs DATABASE_URL (run it on Replit).
  */
 import { eq } from "drizzle-orm";
 import { catalogItemsTable, db, pool } from "@workspace/db";
 import { catalogShelfDefinitions, catalogShelfGroupDefinitions } from "../lib/catalog-shelves";
-import { isArenaUrl, suggestShelf } from "../lib/catalog-shelf-sort";
+import { isArenaUrl, planShelves } from "../lib/catalog-shelf-sort";
 
 const args = new Set(process.argv.slice(2));
 const apply = args.has("--apply");
 const everyEntry = args.has("--all");
-const fromAnyShelf = args.has("--from-any-shelf");
+const keepGeneral = args.has("--keep-general");
 
 async function main(): Promise<void> {
   const rows = await db
@@ -30,6 +30,7 @@ async function main(): Promise<void> {
       sourceUrl: catalogItemsTable.sourceUrl,
       description: catalogItemsTable.description,
       category: catalogItemsTable.category,
+      extraCategories: catalogItemsTable.extraCategories,
       tags: catalogItemsTable.tags,
     })
     .from(catalogItemsTable)
@@ -38,34 +39,42 @@ async function main(): Promise<void> {
   const shelves = new Set([
     ...catalogShelfDefinitions.map(({ name }) => name),
     ...catalogShelfGroupDefinitions.flatMap(({ shelves: names }) => names),
-    ...rows.map(({ category }) => category),
+    ...rows.flatMap(({ category, extraCategories }) => [category, ...extraCategories]),
   ]);
   const candidates = everyEntry ? rows : rows.filter((row) => isArenaUrl(row.sourceUrl));
   console.log(`${candidates.length} ${everyEntry ? "entries" : "Are.na channels"} checked${apply ? "" : " — preview only, nothing is saved"}\n`);
 
-  const moves = new Map<string, Array<{ id: number; title: string; from: string; reason: string }>>();
-  const unsure: string[] = [];
-  const review: string[] = [];
+  const byShelf = new Map<string, string[]>();
+  let changed = 0;
+  let moved = 0;
+  let added = 0;
   for (const row of candidates) {
-    const result = suggestShelf(row, shelves, fromAnyShelf);
-    if (result.action === "review") review.push(`  #${row.id} ${row.title}: ${row.category} → ${result.to} (matched: ${result.reason})`);
-    if (result.action === "unsure") unsure.push(`  #${row.id} ${row.title} (${row.category}): ${result.reason}`);
-    if (result.action !== "move" || !result.to) continue;
-    (moves.get(result.to) ?? moves.set(result.to, []).get(result.to)!).push({ id: row.id, title: row.title, from: row.category, reason: result.reason });
-    if (apply) await db.update(catalogItemsTable).set({ category: result.to }).where(eq(catalogItemsTable.id, row.id));
+    const plan = planShelves(row, shelves, keepGeneral);
+    if (!plan.main && !plan.add.length) continue;
+    changed += 1;
+    const matched = (shelf: string) => plan.scores.find((score) => score.shelf === shelf)?.matched.join(", ") ?? "";
+    if (plan.main) {
+      moved += 1;
+      (byShelf.get(plan.main) ?? byShelf.set(plan.main, []).get(plan.main)!).push(`#${row.id} ${row.title}  · main shelf, was ${row.category} · matched: ${matched(plan.main)}`);
+    }
+    for (const shelf of plan.add) {
+      added += 1;
+      (byShelf.get(shelf) ?? byShelf.set(shelf, []).get(shelf)!).push(`#${row.id} ${row.title}  · also on, main shelf ${plan.main ?? row.category}${matched(shelf) ? ` · matched: ${matched(shelf)}` : ""}`);
+    }
+    if (apply) {
+      const main = plan.main ?? row.category;
+      const extras = [...new Set([...row.extraCategories, ...plan.add])].filter((name) => name !== main);
+      await db.update(catalogItemsTable).set({ category: main, extraCategories: extras }).where(eq(catalogItemsTable.id, row.id));
+    }
   }
 
-  let moved = 0;
-  for (const [shelf, items] of [...moves].sort((a, b) => b[1].length - a[1].length)) {
-    console.log(`→ ${shelf} (${items.length})`);
-    for (const item of items) console.log(`    #${item.id} ${item.title}  · from ${item.from} · matched: ${item.reason}`);
+  for (const [shelf, lines] of [...byShelf].sort((a, b) => b[1].length - a[1].length)) {
+    console.log(`${shelf} (+${lines.length})`);
+    for (const line of lines) console.log(`    ${line}`);
     console.log("");
-    moved += items.length;
   }
-  if (review.length) console.log(`On a topical shelf but may fit better elsewhere, not moved (${review.length}) — add --from-any-shelf to move these:\n${review.join("\n")}\n`);
-  if (unsure.length) console.log(`Close calls, not moved (${unsure.length}):\n${unsure.join("\n")}\n`);
-  console.log(`${moved} ${apply ? "moved" : "would move"} · ${unsure.length} close calls left for you.`);
-  if (!apply && moved) console.log("Run again with --apply to save these moves.");
+  console.log(`${changed} ${everyEntry ? "entries" : "channels"} ${apply ? "updated" : "would change"}: ${moved} new main shelves, ${added} extra shelves added.`);
+  if (!apply && changed) console.log("Run again with --apply to save.");
 }
 
 main()

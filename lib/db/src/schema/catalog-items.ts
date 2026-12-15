@@ -10,6 +10,8 @@ export const catalogItemsTable = pgTable(
     title: text("title").notNull(),
     sourceUrl: text("source_url").notNull(),
     category: text("category").notNull(),
+    /** Further shelves the item also appears on, besides its main shelf (category). */
+    extraCategories: text("extra_categories").array().notNull().default([]),
     imageUrl: text("image_url"),
     description: text("description"),
     contributor: text("contributor"),
@@ -28,6 +30,7 @@ export const catalogItemsTable = pgTable(
   },
   (table) => [
     index("catalog_items_category_idx").on(table.category),
+    index("catalog_items_extra_categories_idx").using("gin", table.extraCategories),
     index("catalog_items_created_at_idx").on(table.createdAt),
     index("catalog_items_source_type_idx").on(table.sourceType),
     index("catalog_items_collection_type_idx").on(table.collectionType),

@@ -15,6 +15,7 @@ import {
 } from '@workspace/api-client-react';
 import type { CatalogItemInput, CatalogLinkPreview } from '@workspace/api-client-react';
 import { TagPicker } from '@/components/catalog-tags';
+import { ShelfPicker } from '@/components/shelf-picker';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import {
   Dialog,
@@ -67,6 +68,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
   const [values, setValues] = useState<CaptureValues>(emptyValues);
   const [facets, setFacets] = useState<CatalogFacetFormValues>(emptyFacets);
   const [tags, setTags] = useState<string[]>([]);
+  const [extraShelves, setExtraShelves] = useState<string[]>([]);
   const [urlError, setUrlError] = useState('');
   const [saveError, setSaveError] = useState('');
 
@@ -76,6 +78,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
     setValues(emptyValues);
     setFacets(emptyFacets);
     setTags([]);
+    setExtraShelves([]);
     setUrlError('');
     setSaveError('');
     inspectMutation.reset();
@@ -139,6 +142,7 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
       sourceUrl: values.sourceUrl.trim(),
       title: values.title.trim(),
       category: values.category.trim(),
+      extraCategories: extraShelves.filter((name) => name.trim().toLowerCase() !== values.category.trim().toLowerCase()),
       description: values.description.trim() || null,
       imageUrl: values.imageUrl.trim() || null,
       tags,
@@ -245,6 +249,9 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                   {categoriesQuery.isLoading && <span className="field-hint" role="status" data-testid="status-categories-loading">Loading categories…</span>}
                   {categoriesQuery.isError && <span className="field-hint" role="status" data-testid="status-categories-error">Category suggestions are unavailable; you can still type one.</span>}
                 </div>
+                {(categoriesQuery.data ?? []).length > 0 && (
+                  <div className="span-2"><ShelfPicker mainShelf={values.category} value={extraShelves} onChange={setExtraShelves} shelves={categoriesQuery.data ?? []} idPrefix="capture" /></div>
+                )}
                 <div className="form-field span-2">
                   <label htmlFor="review-description">Description</label>
                   <textarea id="review-description" maxLength={1000} value={values.description} onChange={(event) => updateField('description', event.target.value)} data-testid="input-review-description" />

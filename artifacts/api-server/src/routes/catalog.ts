@@ -1,4 +1,4 @@
-import { and, arrayContains, asc, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, arrayContains, arrayOverlaps, asc, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   CreateCatalogItemBody,
@@ -24,10 +24,40 @@ import {
   findCatalogShelfByLegacyName,
   getCatalogGroupCategoryNames,
   getCatalogShelfCategoryNames,
+  getCatalogShelfGroup,
   groupCatalogCategories,
 } from "../lib/catalog-shelves";
 
 const router: IRouter = Router();
+
+/** Items whose main shelf or one of their extra shelves is in `names`. */
+function onShelves(names: string[]) {
+  return or(inArray(catalogItemsTable.category, names), arrayOverlaps(catalogItemsTable.extraCategories, names))!;
+}
+
+/** Every shelf name in use, as a main shelf or an extra one. */
+async function storedShelfNames(): Promise<string[]> {
+  const rows = await db.execute<{ name: string }>(sql`
+    select distinct name from (
+      select ${catalogItemsTable.category} as name from ${catalogItemsTable}
+      union
+      select unnest(${catalogItemsTable.extraCategories}) as name from ${catalogItemsTable}
+    ) shelves`);
+  return rows.rows.map(({ name }) => name);
+}
+
+/** Extra shelves: trimmed, unique, and never the main shelf itself. */
+function cleanExtraShelves(extra: string[] | undefined, mainShelf: string): string[] {
+  const seen = new Set([mainShelf.trim().toLowerCase()]);
+  const output: string[] = [];
+  for (const raw of extra ?? []) {
+    const name = raw.trim();
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    output.push(name);
+  }
+  return output;
+}
 const inspectionRateWindowMs = 60_000;
 const inspectionRateLimit = 8;
 const inspectionRateBuckets = new Map<string, { count: number; resetAt: number }>();
@@ -134,27 +164,15 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
   if (parsed.data.shelfId) {
     let shelfCategoryNames = getCatalogShelfCategoryNames(parsed.data.shelfId, []);
     if (!shelfCategoryNames) {
-      const storedCategories = await db
-        .selectDistinct({ name: catalogItemsTable.category })
-        .from(catalogItemsTable);
-      shelfCategoryNames = getCatalogShelfCategoryNames(
-        parsed.data.shelfId,
-        storedCategories.map(({ name }) => name),
-      );
+      shelfCategoryNames = getCatalogShelfCategoryNames(parsed.data.shelfId, await storedShelfNames());
     }
     if (!shelfCategoryNames) {
       res.status(400).json({ error: "The selected shelf is not available." });
       return;
     }
-    conditions.push(inArray(catalogItemsTable.category, shelfCategoryNames));
+    conditions.push(onShelves(shelfCategoryNames));
   } else if (parsed.data.groupId) {
-    const storedCategories = await db
-      .selectDistinct({ name: catalogItemsTable.category })
-      .from(catalogItemsTable);
-    const groupCategoryNames = getCatalogGroupCategoryNames(
-      parsed.data.groupId,
-      storedCategories.map(({ name }) => name),
-    );
+    const groupCategoryNames = getCatalogGroupCategoryNames(parsed.data.groupId, await storedShelfNames());
     if (!groupCategoryNames) {
       res.status(400).json({ error: "The selected group is not available." });
       return;
@@ -163,13 +181,10 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
       res.json(GetCatalogItemsResponse.parse([]));
       return;
     }
-    conditions.push(inArray(catalogItemsTable.category, groupCategoryNames));
+    conditions.push(onShelves(groupCategoryNames));
   } else if (parsed.data.category) {
     const shelf = findCatalogShelfByLegacyName(parsed.data.category);
-    conditions.push(inArray(
-      catalogItemsTable.category,
-      shelf ? [shelf.name, ...shelf.legacyNames] : [parsed.data.category],
-    ));
+    conditions.push(onShelves(shelf ? [shelf.name, ...shelf.legacyNames] : [parsed.data.category]));
   }
   if (parsed.data.tags?.length) {
     conditions.push(arrayContains(catalogItemsTable.tags, parsed.data.tags));
@@ -180,6 +195,7 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
       or(
         ilike(catalogItemsTable.title, pattern),
         ilike(catalogItemsTable.category, pattern),
+        sql`array_to_string(${catalogItemsTable.extraCategories}, ' ') ilike ${pattern}`,
         ilike(catalogItemsTable.description, pattern),
         ilike(catalogItemsTable.contributor, pattern),
         sql`array_to_string(${catalogItemsTable.tags}, ' ') ilike ${pattern}`,
@@ -243,6 +259,7 @@ router.post("/catalog/items", async (req, res): Promise<void> => {
       title: parsed.data.title,
       sourceUrl: parsed.data.sourceUrl,
       category: parsed.data.category,
+      extraCategories: cleanExtraShelves(parsed.data.extraCategories, parsed.data.category),
       imageUrl: parsed.data.imageUrl ?? null,
       description: parsed.data.description ?? null,
       contributor: parsed.data.contributor ?? null,
@@ -303,6 +320,12 @@ router.patch("/catalog/items/:id", async (req, res): Promise<void> => {
   }
 
   const update = { ...parsed.data };
+  if (parsed.data.extraCategories !== undefined || parsed.data.category !== undefined) {
+    update.extraCategories = cleanExtraShelves(
+      parsed.data.extraCategories ?? currentItem.extraCategories,
+      parsed.data.category ?? currentItem.category,
+    );
+  }
 
   const [item] = await db
     .update(catalogItemsTable)
@@ -334,15 +357,25 @@ router.delete("/catalog/items/:id", async (req, res): Promise<void> => {
 });
 
 router.get("/catalog/categories", async (_req, res): Promise<void> => {
-  const rows = await db
-    .select({
-      name: catalogItemsTable.category,
-      count: sql<number>`count(*)::int`,
-    })
-    .from(catalogItemsTable)
-    .groupBy(catalogItemsTable.category)
-    .orderBy(asc(catalogItemsTable.category));
-  const categories = groupCatalogCategories(rows);
+  const items = await db
+    .select({ id: catalogItemsTable.id, category: catalogItemsTable.category, extraCategories: catalogItemsTable.extraCategories })
+    .from(catalogItemsTable);
+  // Each item counts on its main shelf and on every extra shelf; group totals count
+  // an item once even when it sits on several shelves of the same group.
+  const shelfCounts = new Map<string, number>();
+  const groupCounts = new Map<string, number>();
+  for (const item of items) {
+    const names = [...new Set([item.category, ...item.extraCategories])];
+    for (const name of names) shelfCounts.set(name, (shelfCounts.get(name) ?? 0) + 1);
+    for (const groupId of new Set(names.map((name) => getCatalogShelfGroup(name).id))) {
+      groupCounts.set(groupId, (groupCounts.get(groupId) ?? 0) + 1);
+    }
+  }
+  const rows = [...shelfCounts].map(([name, total]) => ({ name, count: total })).sort((x, y) => x.name.localeCompare(y.name));
+  const categories = groupCatalogCategories(rows).map((category) => ({
+    ...category,
+    groupCount: groupCounts.get(category.groupId) ?? category.count,
+  }));
   res.json(GetCatalogCategoriesResponse.parse(categories));
 });
 
@@ -362,9 +395,7 @@ router.get("/catalog/tags", async (_req, res): Promise<void> => {
 
 router.get("/catalog/summary", async (_req, res): Promise<void> => {
   const [total] = await db.select({ total: count() }).from(catalogItemsTable);
-  const categories = await db
-    .selectDistinct({ name: catalogItemsTable.category })
-    .from(catalogItemsTable);
+  const categories = await storedShelfNames();
   const recentItems = await db
     .select()
     .from(catalogItemsTable)

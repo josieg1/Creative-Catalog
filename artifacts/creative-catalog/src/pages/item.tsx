@@ -11,6 +11,7 @@ import {
   useDeleteCatalogItem,
   useGetCatalogItem,
   useGetCatalogTags,
+  useGetCatalogCategories,
   useInspectCatalogItem,
   useUpdateCatalogItem,
 } from '@workspace/api-client-react';
@@ -18,6 +19,7 @@ import type { CatalogItemUpdate, CatalogLinkPreview } from '@workspace/api-clien
 import { TagList, TagPicker } from '@/components/catalog-tags';
 import { ItemThumbnail, isGifUrl, sourceHost } from '@/components/catalog-media';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
+import { ShelfPicker } from '@/components/shelf-picker';
 import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
 import { isStaticSite } from '@/lib/static-site';
 
@@ -90,6 +92,8 @@ export default function ItemPage() {
   const inspectMutation = useInspectCatalogItem();
   const deleteMutation = useDeleteCatalogItem();
   const tagsQuery = useGetCatalogTags();
+  const categoriesQuery = useGetCatalogCategories();
+  const [extraShelves, setExtraShelves] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
   const [tags, setTags] = useState<string[]>([]);
@@ -109,6 +113,7 @@ export default function ItemPage() {
       const item = itemQuery.data;
       setValues({ title: item.title, sourceUrl: item.sourceUrl, category: item.category, imageUrl: item.imageUrl ?? '', description: item.description ?? '', contributor: item.contributor ?? '' });
       setTags(item.tags ?? []);
+      setExtraShelves(item.extraCategories ?? []);
       setFacets({
         topics: item.topics ?? [],
         mediums: item.mediums ?? [],
@@ -125,6 +130,11 @@ export default function ItemPage() {
   }, [itemQuery.data]);
 
   const item = itemQuery.data;
+  /** Catalog link for a shelf, by its stable id when known. */
+  const shelfHref = (name: string) => {
+    const shelf = categoriesQuery.data?.find((category) => category.name === name || category.legacyNames.includes(name));
+    return shelf ? `/?shelf=${encodeURIComponent(shelf.id)}` : `/?category=${encodeURIComponent(name)}`;
+  };
   const facetRows = item ? displayFacets({
     topics: item.topics ?? [],
     mediums: item.mediums ?? [],
@@ -162,6 +172,7 @@ export default function ItemPage() {
       title: values.title.trim(),
       sourceUrl: values.sourceUrl.trim(),
       category: values.category.trim(),
+      extraCategories: extraShelves.filter((name) => name.trim().toLowerCase() !== values.category.trim().toLowerCase()),
       tags,
       imageUrl: values.imageUrl.trim() || null,
       description: values.description.trim() || null,
@@ -250,7 +261,15 @@ export default function ItemPage() {
           <ItemThumbnail item={item} alt={`Thumbnail for ${item.title}`} />
         </div>
         <div>
-          <p className="detail-overline t-label-l">{item.category}</p>
+          <p className="detail-overline t-label-l">
+            <Link href={shelfHref(item.category)} className="detail-shelf" data-testid="link-item-shelf">{item.category}</Link>
+            {(item.extraCategories ?? []).length > 0 && <>
+              <span className="detail-also-on"> · also on </span>
+              {(item.extraCategories ?? []).map((name, index) => (
+                <span key={name}>{index > 0 && ', '}<Link href={shelfHref(name)} className="detail-shelf" data-testid="link-item-extra-shelf">{name}</Link></span>
+              ))}
+            </>}
+          </p>
           <h1 className="detail-title" data-testid="text-item-title">{item.title}</h1>
           {item.description && <p className="detail-description t-body-l">{item.description}</p>}
           <div className="detail-actions">
@@ -268,6 +287,7 @@ export default function ItemPage() {
               <div className="form-field"><label htmlFor="edit-title">Title</label><input id="edit-title" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} maxLength={180} required data-testid="input-edit-title" /></div>
               <div className="form-field"><label htmlFor="edit-url">Archive link</label><input id="edit-url" type="url" value={values.sourceUrl} onChange={(e) => setValues({ ...values, sourceUrl: e.target.value })} required data-testid="input-edit-url" /></div>
               <div className="form-field"><label htmlFor="edit-category">Category</label><input id="edit-category" value={values.category} onChange={(e) => setValues({ ...values, category: e.target.value })} maxLength={80} required data-testid="input-edit-category" /></div>
+              <ShelfPicker mainShelf={values.category} value={extraShelves} onChange={setExtraShelves} shelves={categoriesQuery.data ?? []} idPrefix="edit" />
               <div className="form-field">
                 <span className="field-label">Tags</span>
                 <div className="tag-field"><TagPicker selected={tags} suggestions={tagsQuery.data ?? []} onChange={setTags} idPrefix="edit" /></div>

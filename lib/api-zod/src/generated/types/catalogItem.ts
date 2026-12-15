@@ -11,6 +11,8 @@ export interface CatalogItem {
   title: string;
   sourceUrl: string;
   category: string;
+  /** Further shelves the item also appears on, besides its main shelf (category). */
+  extraCategories: string[];
   tags: string[];
   topics: string[];
   mediums: string[];

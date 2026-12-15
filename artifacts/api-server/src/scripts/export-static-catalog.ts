@@ -25,7 +25,7 @@ type SeedItem = {
 
 type ArenaSeedItem = { title: string; sourceUrl: string; imageKey: string };
 
-type CatalogItem = Record<string, unknown> & { id: number; category: string };
+type CatalogItem = Record<string, unknown> & { id: number; category: string; extraCategories?: string[] };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../../..");
@@ -105,6 +105,7 @@ async function fromSeed(): Promise<CatalogItem[]> {
     title: item.title,
     sourceUrl: item.sourceUrl,
     category: item.category,
+    extraCategories: [],
     imageUrl: item.imageUrl ?? null,
     description: item.description ?? null,
     contributor: item.contributor ?? null,
@@ -126,7 +127,9 @@ async function fromSeed(): Promise<CatalogItem[]> {
 /** Shelves as GET /catalog/categories returns them, plus the category names behind each shelf. */
 function shelvesFor(items: CatalogItem[]) {
   const counts = new Map<string, number>();
-  for (const item of items) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+  for (const item of items) {
+    for (const name of new Set([item.category, ...(item.extraCategories ?? [])])) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
   const categories = groupCatalogCategories([...counts].map(([name, count]) => ({ name, count })));
   const shelfCategoryNames: Record<string, string[]> = {};
   for (const name of counts.keys()) (shelfCategoryNames[getCatalogShelfIdForName(name)] ??= []).push(name);

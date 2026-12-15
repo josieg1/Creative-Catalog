@@ -105,7 +105,8 @@ export default function CatalogPage() {
     if (!hasGroups) return [];
     for (const category of categories) {
       const group = byId.get(category.groupId) ?? { id: category.groupId, name: category.groupName, count: 0, shelves: [] };
-      group.count += category.count;
+      // Newer servers send a de-duplicated group total (entries can sit on several shelves).
+      group.count = category.groupCount ?? group.count + category.count;
       group.shelves.push(category);
       byId.set(category.groupId, group);
     }

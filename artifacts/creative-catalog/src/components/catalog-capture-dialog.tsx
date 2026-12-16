@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent, type RefObject } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, Link } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import { GroupBox, Sheet, SheetRow } from '@workspace/creative-catalog-design-system/components/ui/sheet';
+import { zoomRects } from '@workspace/creative-catalog-design-system/components/ui/gui';
 import {
   getGetCatalogCategoriesQueryKey,
   getGetCatalogItemQueryKey,
@@ -27,6 +28,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogClose,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -60,9 +62,14 @@ const emptyFacets: CatalogFacetFormValues = {
   collectionType: null,
 };
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void };
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** What opened the window (the Add button): the window zooms out of it. */
+  zoomFrom?: RefObject<HTMLElement | null>;
+};
 
-export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
+export default function CatalogCaptureDialog({ open, onOpenChange, zoomFrom }: Props) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const inspectMutation = useInspectCatalogLink();
@@ -82,6 +89,16 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
   const [contributor, setContributor] = useState('');
   const [receiptId, setReceiptId] = useState<number | null>(null);
   const owner = sessionQuery.data?.authenticated === true;
+
+  /** Zoom the window out of the Add button as it opens; it stays invisible (but focusable) until then. */
+  const zoomIn = useCallback((node: HTMLDivElement | null) => {
+    const source = zoomFrom?.current;
+    if (!node || !source) return;
+    node.dataset.zooming = 'true';
+    const from = source.getBoundingClientRect();
+    const to = node.getBoundingClientRect();
+    void zoomRects(from, to).then(() => { delete node.dataset.zooming; });
+  }, [zoomFrom]);
   const saving = createItemMutation.isPending || createSubmissionMutation.isPending;
 
   const reset = () => {
@@ -200,11 +217,26 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogContent className="capture-dialog" data-testid="dialog-catalog-capture">
+      <DialogContent
+        ref={zoomIn}
+        className="capture-dialog gui-window"
+        data-active="true"
+        data-testid="dialog-catalog-capture"
+        onCloseAutoFocus={(event) => {
+          // Return focus to what opened the window (the Add button).
+          if (zoomFrom?.current) { event.preventDefault(); zoomFrom.current.focus(); }
+        }}
+      >
+        <div className="gui-titlebar capture-titlebar">
+          <DialogClose className="gui-box gui-box--close" aria-label="Close" data-testid="button-close-capture" />
+          <div className="gui-title">
+            <PixelIcon name="bookmark" />
+            <DialogTitle className="capture-title">{receiptId !== null ? 'Suggestion sent' : preview ? 'Review details' : owner ? 'Add to the catalog' : 'Suggest a find'}</DialogTitle>
+          </div>
+          <span className="gui-titlebar-spacer" />
+        </div>
         <div className="capture-dialog-inner">
           <DialogHeader className="capture-heading">
-            <PixelIcon name="bookmark" className="capture-icon" />
-            <DialogTitle className="capture-title">{preview ? 'Review details' : owner ? 'Add to the catalog' : 'Suggest a find'}</DialogTitle>
             <DialogDescription className="capture-description">
               {preview
                 ? 'These suggestions come from the page’s metadata. Check each field before submitting.'
@@ -338,6 +370,9 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
             </form>
           )}
         </div>
+        <footer className="gui-window-footer capture-footer" data-testid="text-capture-step">
+          {receiptId !== null ? 'Sent · awaiting review' : preview ? 'Step 2 of 2 · Review details' : 'Step 1 of 2 · Paste a link'}
+        </footer>
       </DialogContent>
     </Dialog>
   );

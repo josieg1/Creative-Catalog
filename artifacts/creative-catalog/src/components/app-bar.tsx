@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { Link, useLocation } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import CatalogCaptureDialog from '@/components/catalog-capture-dialog';
@@ -35,6 +35,7 @@ export function AppBar({ search, onSearchChange, onOpenFilters, filtersOpen }: P
   const [, setLocation] = useLocation();
   const [draft, setDraft] = useState('');
   const [captureOpen, setCaptureOpen] = useState(false);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
   const controlled = search !== undefined && onSearchChange !== undefined;
   const value = controlled ? search : draft;
   const setValue = controlled ? onSearchChange : setDraft;
@@ -87,10 +88,19 @@ export function AppBar({ search, onSearchChange, onOpenFilters, filtersOpen }: P
       <div className="app-bar-actions">
         {!isStaticSite && (
           <>
-            <button type="button" className="btn app-bar-add" onClick={() => setCaptureOpen(true)} data-testid="button-add-to-shelves" aria-label="Add to the catalog">
+            <button
+              ref={addButtonRef}
+              type="button"
+              className="app-bar-add"
+              onClick={() => setCaptureOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={captureOpen}
+              data-testid="button-add-to-shelves"
+              aria-label="Add to the catalog"
+            >
               <PixelIcon name="plus" /><span className="app-bar-add-label">Add</span>
             </button>
-            <CatalogCaptureDialog open={captureOpen} onOpenChange={setCaptureOpen} />
+            <CatalogCaptureDialog open={captureOpen} onOpenChange={setCaptureOpen} zoomFrom={addButtonRef} />
           </>
         )}
       </div>

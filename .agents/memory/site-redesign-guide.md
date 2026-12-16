@@ -137,7 +137,14 @@ Use these from `layout.css` (already imported by the site):
 
 Reference implementations already exist in the design system: `ResourceCard`, `ResourceDetails`, `EditResourceForm`, `ContributionForm`, `MetadataFacets`, `CatalogSearchFilters`. Start from them; don't rebuild from scratch.
 
-**Don't bring onto the site:** the Desktop GUI layer (`gui.css`: windows, menu bar, desktop icons, alerts). It is a reference for appearance and behaviour, not page furniture.
+**Desktop GUI on the site: dialogs only.** Josie asked for the Add button and Add window to look like the Desktop GUI, so windows that pop up now use the GUI window chrome. `gui.css` is imported by the site.
+- **The reference:** `catalog-capture-dialog.tsx` and the `.app-bar-add` / `.capture-*` block at the end of `app.css`:
+  - title bar with a close box and the black title tab;
+  - paper body and status footer;
+  - see-through veil and zoom from the button;
+  - focus returned to the button on close.
+- **Other dialogs:** item edit confirmations, a delete alert and so on should follow the same pattern.
+- **Still off the site:** the menu bar, desktop icons, and windows around page content.
 
 ## Work plan
 
@@ -223,7 +230,7 @@ For every phase:
 
 - Changing what something does, removing a feature or changing copy beyond labels.
 - Adding a colour, a new font, a new breakpoint, or a shadow other than `--shadow-hard`.
-- Adding anything from the Desktop GUI layer to the site.
+- Adding Desktop GUI pieces to the site beyond dialogs (menu bar, desktop icons, windows around page content).
 - Running data scripts or production syncs (see `catalog-shelves-and-tags-plan.md`).
 
 ## Decisions
@@ -237,4 +244,5 @@ These are already made:
 - **Icons:**
   - category rows show their icon and drop the `> ` caret;
   - pixel icons are smoothed below 21px.
+- **Add button and Add window:** a GUI default button on the hard shadow, and a GUI window with a veil and the opening zoom. They are the pattern for every dialog.
 - **Retro feel:** it comes from the core controls and patterns. No System 7 pinstripes; front windows are marked by a black title tab.

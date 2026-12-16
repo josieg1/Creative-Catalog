@@ -4,4 +4,6 @@
 @import "@workspace/creative-catalog-design-system/styles.css";
 @import "@workspace/creative-catalog-design-system/layout.css";
 @import "@workspace/creative-catalog-design-system/controls.css";
+/* Desktop GUI pieces the site borrows: the Add window's title bar, close box, veil and zoom. */
+@import "@workspace/creative-catalog-design-system/gui.css";
 @source "./";

@@ -689,3 +689,11 @@ figure.cc-library-cell { cursor: default; }
 .cc-target-samples { display: flex; flex-wrap: wrap; align-items: center; gap: 32px; margin: 24px 0 16px; padding: 0 16px; }
 .cc-target-show::after { outline: 1px dashed var(--color-muted-foreground); }
 .cc-density-sample { margin-top: 16px; }
+
+/* Desktop GUI → Windows: opening a window with the zoom */
+.cc-gui-stage--zoom { position: relative; min-height: 256px; }
+.cc-gui-zoom-launch { position: absolute; top: 24px; left: 24px; }
+.cc-gui-zoom-veil { position: absolute; inset: 0; display: grid; place-items: center; }
+.cc-gui-zoom-window { width: min(400px, calc(100% - 32px)); }
+.cc-gui-zoom-body { display: grid; gap: 16px; padding: 16px; }
+.cc-gui-zoom-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--color-foreground); }

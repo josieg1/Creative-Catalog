@@ -297,12 +297,8 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .detail-description { margin: 0 0 var(--space-inset); max-width: 640px; color: var(--md-on-surface-variant); }
 .detail-actions { display: flex; flex-wrap: wrap; gap: var(--space-related); margin: 0 0 var(--space-section); }
 .detail-section { padding: var(--space-inset) 0 0; margin-top: var(--space-inset); border-top: 0; background: var(--ascii-rule) top left / 100% 1px no-repeat; }
-.detail-section:first-of-type { margin-top: 0; }
 .detail-section h2 { margin: 0 0 12px; }
 .detail-related { margin-top: var(--space-region); }
-.related-item .tile-media { margin-bottom: 0; }
-.related-item .tile-caption { align-items: flex-start; }
-.related-item .tile-title { font-size: 16px; line-height: var(--baseline); }
 .related-item-grid { margin-top: var(--space-group); }
 .info-list { margin: 0; }
 .info-row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--space-group); padding: 12px 0; }
@@ -506,7 +502,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 /* Pixel icon sizing (--icon-size steps, .pixel-icon, --sm/--lg/--xl) comes from the design system. */
 .chip, .tag-search, .tag-group-toggle, .text-link, .nav-expand, .capture-progress-label { --icon-size: var(--icon-size-sm); }
 /* Site footer: quiet mono small print under every page. Maker on the left, source credits on the right; stacks on phones. */
-.site-footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-related) var(--space-section); margin-top: 0; padding: var(--space-group) var(--window-margin) var(--space-inset); background: var(--ascii-rule) top left / 100% 1px no-repeat; color: var(--md-on-surface-variant); font: 11px/16px var(--font-mono); letter-spacing: 0; }
+.site-footer { position: static; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-related) var(--space-section); margin-top: 0; padding: var(--space-group) var(--window-margin) var(--space-inset); background: var(--ascii-rule) top left / 100% 1px no-repeat; color: var(--md-on-surface-variant); font: 11px/16px var(--font-mono); letter-spacing: 0; }
 .site-footer p { margin: 0; }
 .site-footer-credits { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-tight) var(--space-related); }
 .site-footer a { color: var(--md-on-surface); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }

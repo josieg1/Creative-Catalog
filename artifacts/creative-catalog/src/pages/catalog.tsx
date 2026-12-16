@@ -11,9 +11,10 @@ import {
   useGetCatalogSummary,
   useGetCatalogTags,
 } from '@workspace/api-client-react';
-import type { CatalogCategory, CatalogItem } from '@workspace/api-client-react';
+import type { CatalogItem } from '@workspace/api-client-react';
 import { AppBar, openFiltersFlag } from '@/components/app-bar';
-import { ItemThumbnail, isGifUrl, sourceHost } from '@/components/catalog-media';
+import { ItemThumbnail, isGifUrl } from '@/components/catalog-media';
+import { CatalogListingMeta } from '@/components/catalog-listing-meta';
 import { TagList, TagPicker, prettyTag } from '@/components/catalog-tags';
 import { getCatalogBrowseStateForReturn, rememberCatalogItemOrigin, saveCatalogBrowseState } from '@/lib/catalog-browse-history';
 import {
@@ -63,15 +64,6 @@ function writeCatalogUrl(state: CatalogUrlState, mode: 'push' | 'replace') {
   if (nextUrl === currentUrl) return;
   if (mode === 'push') window.history.pushState(window.history.state, '', nextUrl);
   else window.history.replaceState(window.history.state, '', nextUrl);
-}
-
-/** Context under a listing: the shelf as a pill, then era and source site. */
-function ListingMeta({ item, categories }: { item: CatalogItem; categories: CatalogCategory[] }) {
-  const era = item.periods?.[0]
-    ?? (item.dateStart != null && item.dateEnd != null && item.dateStart !== item.dateEnd ? `${item.dateStart}–${item.dateEnd}` : item.dateStart ?? item.dateEnd ?? null);
-  const rest = [era, sourceHost(item.sourceUrl)].filter(Boolean).join(' · ');
-  const shelf = categories.find((category) => category.name === item.category || category.legacyNames.includes(item.category));
-  return <><span className="meta-pill"><CategoryIcon shelf={item.category} groupId={shelf?.groupId} iconId={shelf?.iconId} className="pixel-icon--sm" /><span className="meta-pill-label">{item.category}</span></span><span className="meta-rest">{rest}</span></>;
 }
 
 function readViewMode(): ViewMode {
@@ -551,7 +543,7 @@ export default function CatalogPage() {
                       <span className="tile-media">
                         {item.imageUrl ? <ItemThumbnail item={item} /> : <span className="tile-fallback">{item.title}</span>}
                       </span>
-                      <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}><ListingMeta item={item} categories={categories} /></span>
+                      <span className="tile-meta" data-testid={`text-item-meta-${item.id}`}><CatalogListingMeta item={item} categories={categories} /></span>
                       <span className="tile-caption">
                         <span className="tile-title"><span className="title-ink">{item.title}</span></span>
                         {item.imageUrl && isGifUrl(item.imageUrl) && <span className="tile-badge">GIF</span>}
@@ -584,7 +576,7 @@ export default function CatalogPage() {
                     </Link>
                     <Link href={`/items/${item.id}`} className="list-text" onClick={() => rememberItemReturn(item.id)} data-testid={`link-item-title-${item.id}`}>
                       <span className="list-headline"><span className="title-ink">{item.title}</span></span>
-                      <span className="list-supporting"><ListingMeta item={item} categories={categories} /></span>
+                      <span className="list-supporting"><CatalogListingMeta item={item} categories={categories} /></span>
                     </Link>
                     <div className="list-trailing">
                       <div className="list-tags"><TagList tags={item.tags ?? []} testId={`card-tags-${item.id}`} limit={2} getTagHref={getCatalogTagFilterHref} /></div>

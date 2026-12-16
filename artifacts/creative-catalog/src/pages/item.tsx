@@ -21,6 +21,7 @@ import {
 } from '@workspace/api-client-react';
 import type { CatalogItemUpdate, CatalogLinkPreview } from '@workspace/api-client-react';
 import { TagList, TagPicker } from '@/components/catalog-tags';
+import { CatalogListingMeta } from '@/components/catalog-listing-meta';
 import { ItemThumbnail, isGifUrl, sourceHost } from '@/components/catalog-media';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import { ShelfPicker } from '@/components/shelf-picker';
@@ -497,7 +498,7 @@ export default function ItemPage() {
                 <Link
                   key={relatedItem.id}
                   href={`/items/${relatedItem.id}`}
-                  className="tile related-item"
+                  className="tile-link related-item"
                   title={relatedItem.title}
                   data-testid={`related-item-${relatedItem.id}`}
                 >
@@ -505,10 +506,10 @@ export default function ItemPage() {
                     <ItemThumbnail item={relatedItem} alt={`Thumbnail for ${relatedItem.title}`} />
                   </span>
                   <span className="tile-meta">
-                    <span className="meta-pill"><CategoryIcon shelf={relatedItem.category} groupId={shelfGroupId(relatedItem.category)} iconId={shelfIconId(relatedItem.category)} className="pixel-icon--sm" />{relatedItem.category}</span>
+                    <CatalogListingMeta item={relatedItem} categories={categoriesQuery.data ?? []} />
                   </span>
                   <span className="tile-caption">
-                    <span className="tile-title">{relatedItem.title}</span>
+                    <span className="tile-title"><span className="title-ink">{relatedItem.title}</span></span>
                   </span>
                 </Link>
               ))}

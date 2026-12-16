@@ -697,7 +697,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 
 /* Results heading ends at the dotted rule; the count and controls sit below it. */
 .results-heading { display: grid; justify-items: start; gap: 0; width: 100%; min-width: 0; }
-.results-crumb { display: flex; margin-bottom: var(--space-related); }
+.results-crumb { display: flex; margin-bottom: var(--space-group); }
 .results-controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-related) var(--space-group); width: 100%; min-width: 0; margin: 0 0 var(--space-group); }
 .results-crumb .crumb { position: static; display: inline-flex; align-items: center; gap: var(--space-tight); padding: 2px var(--space-related); border: 1px solid var(--md-on-surface); background: var(--md-surface); color: var(--md-on-surface); clip-path: none; font: 500 11px/16px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .results-crumb .crumb::before, .results-crumb .crumb::after { content: none; }

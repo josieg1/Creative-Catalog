@@ -3,8 +3,36 @@ import { request as httpRequest, type IncomingHttpHeaders, type RequestOptions }
 import { isIP } from "node:net";
 import { request as httpsRequest } from "node:https";
 import { brotliDecompressSync, gunzipSync, inflateSync } from "node:zlib";
-import { InspectCatalogLinkResponse } from "@workspace/api-zod";
 import {
+  InspectCatalogLinkResponse,
+  inspectCatalogLinkResponseCategoryMax,
+  inspectCatalogLinkResponseCollectionTypeMax,
+  inspectCatalogLinkResponseCreatorsItemMax,
+  inspectCatalogLinkResponseCreatorsMax,
+  inspectCatalogLinkResponseDateEndMax,
+  inspectCatalogLinkResponseDateEndMin,
+  inspectCatalogLinkResponseDateStartMax,
+  inspectCatalogLinkResponseDateStartMin,
+  inspectCatalogLinkResponseDescriptionMax,
+  inspectCatalogLinkResponseFormatsItemMax,
+  inspectCatalogLinkResponseFormatsMax,
+  inspectCatalogLinkResponseMediumsItemMax,
+  inspectCatalogLinkResponseMediumsMax,
+  inspectCatalogLinkResponsePeriodsItemMax,
+  inspectCatalogLinkResponsePeriodsMax,
+  inspectCatalogLinkResponsePlacesItemMax,
+  inspectCatalogLinkResponsePlacesMax,
+  inspectCatalogLinkResponseSourceTypeMax,
+  inspectCatalogLinkResponseTagsItemMax,
+  inspectCatalogLinkResponseTagsItemMin,
+  inspectCatalogLinkResponseTagsItemRegExp,
+  inspectCatalogLinkResponseTagsMax,
+  inspectCatalogLinkResponseTitleMax,
+  inspectCatalogLinkResponseTopicsItemMax,
+  inspectCatalogLinkResponseTopicsMax,
+} from "@workspace/api-zod";
+import {
+  type CatalogFacetValues,
   inferCatalogCategory,
   inferCatalogFacets,
   tagsFromCatalogFacets,
@@ -442,6 +470,65 @@ export async function inspectCatalogImage(urlInput: string): Promise<string | nu
   return pickPublicImage(html, fetchedUrl);
 }
 
+function boundFacetList(values: string[], maxItems: number, maxLength: number): string[] {
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of values) {
+    const cleaned = raw.trim().slice(0, maxLength).trim();
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(cleaned);
+    if (result.length >= maxItems) break;
+  }
+  return result;
+}
+
+function boundYear(value: number | null, min: number, max: number): number | null {
+  if (value == null || !Number.isInteger(value) || value < min || value > max) return null;
+  return value;
+}
+
+export function boundInspectFacets(facets: CatalogFacetValues): CatalogFacetValues {
+  let dateStart = boundYear(facets.dateStart, inspectCatalogLinkResponseDateStartMin, inspectCatalogLinkResponseDateStartMax);
+  let dateEnd = boundYear(facets.dateEnd, inspectCatalogLinkResponseDateEndMin, inspectCatalogLinkResponseDateEndMax);
+  if (dateStart != null && dateEnd != null && dateStart > dateEnd) {
+    [dateStart, dateEnd] = [dateEnd, dateStart];
+  }
+  return {
+    topics: boundFacetList(facets.topics, inspectCatalogLinkResponseTopicsMax, inspectCatalogLinkResponseTopicsItemMax),
+    mediums: boundFacetList(facets.mediums, inspectCatalogLinkResponseMediumsMax, inspectCatalogLinkResponseMediumsItemMax),
+    formats: boundFacetList(facets.formats, inspectCatalogLinkResponseFormatsMax, inspectCatalogLinkResponseFormatsItemMax),
+    periods: boundFacetList(facets.periods, inspectCatalogLinkResponsePeriodsMax, inspectCatalogLinkResponsePeriodsItemMax),
+    dateStart,
+    dateEnd,
+    places: boundFacetList(facets.places, inspectCatalogLinkResponsePlacesMax, inspectCatalogLinkResponsePlacesItemMax),
+    creators: boundFacetList(facets.creators, inspectCatalogLinkResponseCreatorsMax, inspectCatalogLinkResponseCreatorsItemMax),
+    sourceType: facets.sourceType?.trim().slice(0, inspectCatalogLinkResponseSourceTypeMax).trim() || null,
+    collectionType: facets.collectionType?.trim().slice(0, inspectCatalogLinkResponseCollectionTypeMax).trim() || null,
+  };
+}
+
+export function boundInspectTags(tags: string[]): string[] {
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const tag of tags) {
+    if (
+      tag.length < inspectCatalogLinkResponseTagsItemMin ||
+      tag.length > inspectCatalogLinkResponseTagsItemMax ||
+      !inspectCatalogLinkResponseTagsItemRegExp.test(tag) ||
+      seen.has(tag)
+    ) {
+      continue;
+    }
+    seen.add(tag);
+    result.push(tag);
+    if (result.length >= inspectCatalogLinkResponseTagsMax) break;
+  }
+  return result;
+}
+
 export async function inspectCatalogLink(urlInput: string, categories: string[]): Promise<unknown> {
   const sourceUrl = normalizePublicUrl(urlInput);
   const { fetchedUrl, html } = await fetchPublicHtml(sourceUrl);
@@ -463,7 +550,7 @@ export async function inspectCatalogLink(urlInput: string, categories: string[])
   const signals = {
     sourceUrl: sourceUrl.toString(),
     title: title.slice(0, 300),
-    description: description?.slice(0, 1000) ?? null,
+    description: description?.slice(0, inspectCatalogLinkResponseDescriptionMax) ?? null,
     pageText: extractPageText(html),
     keywords: [...splitKeywords(metaKeywords ?? ""), ...structured.keywords],
     creators: [...(metaAuthor ? [metaAuthor] : []), ...structured.creators],
@@ -475,16 +562,16 @@ export async function inspectCatalogLink(urlInput: string, categories: string[])
     throw new CatalogInspectError("There are no catalog shelves available yet.", 502);
   }
 
-  const category = inferCatalogCategory(signals, allowedCategories);
-  const facets = inferCatalogFacets(signals, category);
+  const category = inferCatalogCategory(signals, allowedCategories).slice(0, inspectCatalogLinkResponseCategoryMax);
+  const facets = boundInspectFacets(inferCatalogFacets(signals, category));
   const preview = {
     sourceUrl: sourceUrl.toString(),
-    title: title.slice(0, 180) || fetchedUrl.hostname,
-    description: description?.slice(0, 1000) ?? null,
+    title: title.slice(0, inspectCatalogLinkResponseTitleMax).trim() || fetchedUrl.hostname,
+    description: description?.slice(0, inspectCatalogLinkResponseDescriptionMax) ?? null,
     imageUrl,
     category,
     ...facets,
-    tags: tagsFromCatalogFacets(facets, category, sourceUrl.toString()),
+    tags: boundInspectTags(tagsFromCatalogFacets(facets, category, sourceUrl.toString())),
   };
 
   return InspectCatalogLinkResponse.parse(preview);

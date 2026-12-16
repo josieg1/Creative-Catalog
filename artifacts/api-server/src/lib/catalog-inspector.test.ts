@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { brotliCompressSync, deflateSync, gzipSync } from "node:zlib";
-import { CatalogInspectError, decodeHtmlResponseBody } from "./catalog-inspector";
+import {
+  CatalogInspectError,
+  boundInspectFacets,
+  boundInspectTags,
+  decodeHtmlResponseBody,
+} from "./catalog-inspector";
 
 const html = Buffer.from("<!doctype html><title>Archive</title>");
 
@@ -37,4 +42,29 @@ test("reports oversized decompressed pages as too large", () => {
     () => decodeHtmlResponseBody(oversizedPage, "br"),
     (error: unknown) => error instanceof CatalogInspectError && error.message === "That page is too large to preview.",
   );
+});
+
+test("caps inferred facets and tags to the link preview schema limits", () => {
+  const manyTopics = Array.from({ length: 20 }, (_, i) => `Topic ${i + 1}`);
+  const facets = boundInspectFacets({
+    topics: manyTopics,
+    mediums: Array.from({ length: 15 }, (_, i) => `Medium ${i + 1}`),
+    formats: ["Archive"],
+    periods: [],
+    dateStart: 2020,
+    dateEnd: 1990,
+    places: [],
+    creators: [],
+    sourceType: "Independent website",
+    collectionType: "Reference index",
+  });
+  assert.equal(facets.topics.length, 12);
+  assert.equal(facets.mediums.length, 12);
+  assert.equal(facets.dateStart, 1990);
+  assert.equal(facets.dateEnd, 2020);
+
+  const manyTags = Array.from({ length: 20 }, (_, i) => `topic:item-${i + 1}`);
+  const tags = boundInspectTags(["invalid tag", ...manyTags]);
+  assert.equal(tags.length, 12);
+  assert.equal(tags[0], "topic:item-1");
 });

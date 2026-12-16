@@ -316,6 +316,12 @@ Rules:
 - **Shadows:** the 2px hard offset shadow (`--gui-shadow`) is the only shadow in the system, for windows, menus and alerts.
 - **Round shapes:** radio buttons are the only round control.
 - **Sizes and icons:** keep control heights on `--gui-control-height` (24px). Icons come from the pixel library.
+- **Opening a window:**
+  - **Zoom:** a window zooms out of what opened it. Call `zoomRects(from, to)` from `components/ui/gui` with the window at `opacity: 0` (still focusable) until it resolves. It draws six stepped dotted outlines; with reduced motion it draws none.
+  - **Veil:** a modal window sits on `.gui-veil` (`--pattern-veil`, a see-through dither), never a dark tint.
+  - **Close box:** empty at rest; it shows its × on hover, focus and touch screens, and has a 48px touch target.
+  - **Focus:** closing returns focus to what opened the window.
+- **On the site:** windows that pop up (dialogs) use the GUI window chrome. `gui.css` is imported by the site, and the Add window is the reference: a `.gui-window` with a `.gui-titlebar` (close box, black title tab), a paper body holding the core-control sheet, and a `.gui-window-footer` status line. Menu bars, desktop icons and windows around page content stay off the site.
 - **Two grammars for now:** the site still uses the ASCII grammar above (hover inverts), and the GUI layer uses the classic one (press inverts). When a part of the site moves to GUI components, it takes the classic grammar with them, so don't mix the two inside one control group.
 
 ## Editing and maintaining the design system

@@ -95,6 +95,47 @@ export function GuiWindow({
   );
 }
 
+/* ---------------------------------------------------------------- Zoom rectangles */
+
+type RectLike = { left: number; top: number; width: number; height: number };
+
+/**
+ * The classic window "zoom": dotted outlines step from where something was opened (a button, an
+ * icon) to where its window appears, a few at a time, then vanish. Six steps of 24ms, no easing.
+ * Resolves at once when the user prefers reduced motion. Call it as the window opens, with the
+ * window hidden (opacity 0) until it resolves.
+ */
+export function zoomRects(from: RectLike, to: RectLike, { steps = 6, stepMs = 24, trail = 3 } = {}): Promise<void> {
+  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+  const frames = Array.from({ length: steps }, (_, index) => {
+    const t = (index + 1) / steps;
+    const lerp = (a: number, b: number) => Math.round(a + (b - a) * t);
+    return { left: lerp(from.left, to.left), top: lerp(from.top, to.top), width: lerp(from.width, to.width), height: lerp(from.height, to.height) };
+  });
+  const drawn: HTMLElement[] = [];
+  return new Promise((resolve) => {
+    let index = 0;
+    const tick = () => {
+      if (index < frames.length) {
+        const frame = frames[index];
+        const rect = document.createElement('div');
+        rect.className = 'gui-zoom-rect';
+        rect.setAttribute('aria-hidden', 'true');
+        Object.assign(rect.style, { left: `${frame.left}px`, top: `${frame.top}px`, width: `${frame.width}px`, height: `${frame.height}px` });
+        document.body.appendChild(rect);
+        drawn.push(rect);
+        if (drawn.length > trail) drawn.shift()?.remove();
+        index += 1;
+        window.setTimeout(tick, stepMs);
+        return;
+      }
+      drawn.forEach((rect) => rect.remove());
+      resolve();
+    };
+    tick();
+  });
+}
+
 /* ---------------------------------------------------------------- Menus */
 
 export type GuiMenuItem =

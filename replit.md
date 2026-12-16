@@ -80,7 +80,7 @@ They're styled by `controls.css`, and the patterns and `--shadow-hard` are token
 - components in `components/ui/gui`: windows, menus, property sheets with choice buttons and tabs, alerts, desktop icons and lists;
 - classic reactions: press inverts, selections fill black, dotted focus, a chosen menu row blinks.
 
-The site is meant to move toward it one area at a time. See `AGENTS.md` → "Desktop GUI layer" and the style guide's Desktop GUI pages. When moving an area, use those components rather than restyling the old ones.
+Dialogs on the site already use it: the Add button and Add window are the reference (GUI window chrome, close box, black title tab, status footer, see-through veil, the opening zoom). The rest of the site is meant to move toward it one area at a time. See `AGENTS.md` → "Desktop GUI layer" and the style guide's Desktop GUI pages. When moving an area, use those components rather than restyling the old ones.
 
 **The style guide is part of the site.** The site's build also builds it into `dist/public/design-system`, so it's published at `/design-system/` and linked from the sidebar credit line.
 
@@ -137,10 +137,11 @@ Fix what it reports. Only add a `design-check-ignore` comment with a stated reas
 
 ## Product
 
+- **Name:** the site is **ccatalog.fun** (wordmark, page title and share titles). The repo, packages and folders keep the old `creative-catalog` names; don't rename them.
 - **Browse:** an image wall, grid or list, 48 per page. Shelves are in six selectable groups, with tag filters and search.
 - **Entries:** each entry page shows its main shelf, its "also on" shelves and its details, and can be edited (including thumbnail refresh).
 - **Adding:** guests can paste a link or use the manual form to suggest an entry; every guest suggestion waits for owner review. The signed-in owner can create entries directly.
-- **Owner review:** only the configured owner can access the `/admin` review inbox or create, edit, and delete published entries. The only visible sign-in link is the small site footnote; the sign-in page itself is public. Owner credentials come from `CATALOG_OWNER_EMAIL` and `CATALOG_OWNER_PASSWORD`; `SESSION_SECRET` signs the short-lived browser session. The static build stays read-only.
+- **Owner review:** only the configured owner can access the `/admin` review inbox or create, edit, and delete published entries. The only visible sign-in link is in the site footer; the sign-in page itself is public. Owner credentials come from `CATALOG_OWNER_EMAIL` and `CATALOG_OWNER_PASSWORD`; `SESSION_SECRET` signs the short-lived browser session. The static build stays read-only.
 
 ## User preferences
 

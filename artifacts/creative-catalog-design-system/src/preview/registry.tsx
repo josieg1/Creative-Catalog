@@ -54,7 +54,7 @@ export type NavGroup = {
 };
 
 export const DESIGN_SYSTEM = {
-  title: 'Creative Catalog Design System',
+  title: 'ccatalog.fun Design System',
   description: 'Minimal grayscale foundations and source-backed patterns for browsing and sharing visual archives.',
 } as const;
 
@@ -71,7 +71,7 @@ export const NAV_GROUPS: NavGroup[] = [
     entries: [{
       id: 'brand-wordmark',
       name: 'Wordmark',
-      description: 'The Creative Catalog header wordmark; no standalone logo asset was supplied.',
+      description: 'The ccatalog.fun header wordmark; no standalone logo asset was supplied.',
       Page: BrandPage,
     }],
   },

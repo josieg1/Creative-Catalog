@@ -431,11 +431,6 @@ export default function CatalogPage() {
               </div>
             </GroupBox>
           </div>
-          <p className="pane-credit">
-            Icons by <a href="https://www.streamlinehq.com/icons/pixel" target="_blank" rel="noreferrer">Streamline</a>,{' '}
-            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
-            {' · '}<a href={`${import.meta.env.BASE_URL}design-system/`} data-testid="link-design-system">Design system</a>
-          </p>
           <div
             className="pane-resizer"
             role="separator"
@@ -472,7 +467,9 @@ export default function CatalogPage() {
                 <div className="results-crumb results-crumb--placeholder" aria-hidden="true" />
               )}
               <h1 className="results-title t-headline-s">
-                {(selectedShelfName || selectedGroup) && <CategoryIcon shelf={selectedShelfName || null} groupId={selectedShelf?.groupId ?? selectedGroup?.id} iconId={selectedShelf?.iconId} className="results-title-icon" />}
+                {(selectedShelfName || selectedGroup)
+                  ? <CategoryIcon shelf={selectedShelfName || null} groupId={selectedShelf?.groupId ?? selectedGroup?.id} iconId={selectedShelf?.iconId} className="results-title-icon" />
+                  : <PixelIcon name="book" className="results-title-icon" />}
                 {selectedShelfName || selectedGroup?.name || 'All items'}
               </h1>
             </div>

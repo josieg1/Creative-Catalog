@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  GuiAlert, GuiButton, GuiCheckbox, GuiChoices, GuiInput, GuiMenu, GuiMenuBar, GuiMultiChoices, GuiPopupButton, GuiRadio, GuiRow, GuiTabs, GuiWindow,
+  zoomRects, GuiAlert, GuiButton, GuiCheckbox, GuiChoices, GuiInput, GuiMenu, GuiMenuBar, GuiMultiChoices, GuiPopupButton, GuiRadio, GuiRow, GuiTabs, GuiWindow,
   type GuiMenuItem,
 } from '../../components/ui/gui';
 import { categoryIcon } from '../../components/ui/category-icon';
@@ -37,6 +37,45 @@ export function GuiWindowsDemo() {
         )}
         {(!open.a || !open.b) && <div className="cc-gui-reopen"><GuiButton onClick={() => setOpen({ a: true, b: true })}>Reopen windows</GuiButton></div>}
       </div>
+      <Intro eyebrow="Opening a window · zoom, veil, close box">
+        A window zooms out of what opened it: dotted outlines step from the button to the window (zoomRects, six 24ms steps, none
+        with reduced motion). A modal window sits on a see-through dither veil (.gui-veil), not a dark tint. Its close box shows
+        its × on hover, focus and touch screens, and has a 48px touch target. Closing returns focus to the button. The site's Add
+        window is built this way.
+      </Intro>
+      <ZoomDemo />
+    </div>
+  );
+}
+
+function ZoomDemo() {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const win = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = win.current;
+    if (!open || !node || !button.current) return;
+    node.style.opacity = '0';
+    void zoomRects(button.current.getBoundingClientRect(), node.getBoundingClientRect()).then(() => { node.style.opacity = ''; node.querySelector<HTMLElement>('.gui-input')?.focus(); });
+  }, [open]);
+  const close = () => { setOpen(false); button.current?.focus(); };
+  return (
+    <div className="gui gui-desktop cc-gui-stage cc-gui-stage--zoom">
+      <div className="cc-gui-zoom-launch">
+        <button ref={button} type="button" className="gui-button gui-button--default" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>Add…</button>
+      </div>
+      {open && (
+        <div className="gui-veil cc-gui-zoom-veil" onPointerDown={(event) => { if (event.target === event.currentTarget) close(); }} onKeyDown={(event) => { if (event.key === 'Escape') close(); }}>
+          <div ref={win} role="dialog" aria-modal="true" aria-label="Add to the catalog" className="cc-gui-zoom-window">
+            <GuiWindow title="Add to the catalog" icon={pxContentFilesNote} onClose={close} footer={<span>Step 1 of 2 · Paste a link</span>}>
+              <div className="cc-gui-zoom-body">
+                <div className="gui-sheet"><GuiRow label="Link" htmlFor="zoom-link"><GuiInput id="zoom-link" placeholder="https://…" /></GuiRow></div>
+                <div className="cc-gui-zoom-actions"><GuiButton onClick={close}>Cancel</GuiButton><GuiButton isDefault onClick={close}>Continue</GuiButton></div>
+              </div>
+            </GuiWindow>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

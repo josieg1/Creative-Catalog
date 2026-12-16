@@ -97,7 +97,6 @@ a { color: inherit; text-decoration: none; }
 .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; flex: none; background: transparent; color: var(--md-on-surface); --icon-size: 28px; }
 .brand-name { font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
 .app-bar-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-tight); }
-.app-bar-add { height: 40px; padding: 0 var(--space-group) 0 12px; }
 .app-bar-filter { display: none; }
 
 .search-bar { display: flex; align-items: center; gap: var(--space-tight); width: 100%; max-width: 720px; height: 40px; padding: 0 var(--space-tight) 0 12px; background: var(--md-surface); box-shadow: inset 0 0 0 1px var(--md-outline); color: var(--md-on-surface-variant); }
@@ -257,7 +256,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .inline-error button { border: 0; background: none; padding: 0 0 0 var(--space-tight); color: var(--md-primary); font-weight: 500; text-decoration: underline; }
 
 .pagination { display: flex; align-items: center; justify-content: center; gap: var(--space-group); margin-top: var(--space-section); }
-.pagination-label { color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; }
+.pagination-label { color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pagination-label::before { content: '[ '; }
 .pagination-label::after { content: ' ]'; }
 
@@ -358,10 +357,8 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 
 /* ---------- Dialog ---------- */
 .capture-dialog { width: min(720px, calc(100vw - 32px)); max-width: 720px; max-height: min(90dvh, 900px); padding: 0; gap: 0; overflow: auto; border: 1px solid var(--md-on-surface); border-radius: 0; background: var(--md-surface-container-high); color: var(--md-on-surface); box-shadow: var(--shadow-hard); }
-.capture-dialog > button[class*='absolute'] { top: 20px; right: 20px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 0; opacity: 1; color: var(--md-on-surface-variant); }
 .capture-dialog-inner { padding: var(--space-inset); }
 .capture-heading { padding: 0 var(--space-12) var(--space-group) 0; text-align: left; }
-.capture-icon { width: 24px; height: 24px; margin-bottom: var(--space-group); color: var(--md-primary); }
 .capture-title { margin: 0 0 var(--space-group); font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: 0; }
 .capture-description { margin: 0; color: var(--md-on-surface-variant); font-size: 14px; line-height: 20px; letter-spacing: 0.25px; }
 .capture-dialog .form-field input, .capture-dialog .form-field textarea, .capture-dialog .tag-field, .capture-dialog .facet-editor { background: var(--md-surface-container-lowest); }
@@ -497,19 +494,25 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .detail-overline { text-transform: uppercase; letter-spacing: 0.04em; }
 
 @media (max-width: 839px) {
-  .results-title { font-size: 32px; line-height: 40px; }
-  .detail-title { font-size: 48px; line-height: 48px; }
+  /* Same proportion to the item titles as on desktop (34 : 15 → 32 : 14). */
+  .results-title { font-size: 32px; line-height: 36px; }
+  .detail-title { font-size: 34px; line-height: 40px; }
+  .tile-title { font-size: 14px; line-height: 20px; }
   .form-intro h1, .capture-title { font-size: 32px; line-height: 48px; }
-  .tile-title { font-size: 16px; line-height: var(--baseline); }
   .tile-meta { font-size: 11px; }
 }
 
 /* ---------- Pixel icons ---------- */
 /* Pixel icon sizing (--icon-size steps, .pixel-icon, --sm/--lg/--xl) comes from the design system. */
 .chip, .tag-search, .tag-group-toggle, .text-link, .nav-expand, .capture-progress-label { --icon-size: var(--icon-size-sm); }
-.pane-credit { margin: var(--space-group) 0 0; padding-top: var(--space-group); background: var(--ascii-rule) top left / 100% 1px no-repeat; color: var(--md-on-surface-variant); font-family: var(--font-mono); font-size: 11px; line-height: 16px; letter-spacing: 0; }
-.pane-credit a { text-decoration: underline; text-underline-offset: 2px; }
-.site-footnote { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-tight); margin: 0; padding: var(--space-group) var(--window-margin); color: var(--md-on-surface-variant); font: 9px var(--font-mono); letter-spacing: .06em; }
+/* Site footer: quiet mono small print under every page. Maker on the left, source credits on the right; stacks on phones. */
+.site-footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-related) var(--space-section); margin-top: 0; padding: var(--space-group) var(--window-margin) var(--space-inset); background: var(--ascii-rule) top left / 100% 1px no-repeat; color: var(--md-on-surface-variant); font: 11px/16px var(--font-mono); letter-spacing: 0; }
+.site-footer p { margin: 0; }
+.site-footer-credits { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-tight) var(--space-related); }
+.site-footer a { color: var(--md-on-surface); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.site-footer a:hover { background: var(--md-on-surface); color: var(--md-surface); text-decoration: none; }
+.site-footer a:focus-visible { outline: 1px dashed var(--md-on-surface); outline-offset: 2px; }
+@media (max-width: 599px) { .site-footer { flex-direction: column; } }
 
 /* ---------- Pixel geometry and ASCII details ---------- */
 /* Notched square corners on controls and containers. Overlays (.capture-dialog, mobile drawer, toasts)
@@ -757,4 +760,63 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
   .admin-heading > .btn { align-self: flex-end; }
   .review-details .info-row { grid-template-columns: 1fr; gap: 2px; }
   .review-card-actions { width: 100%; }
+}
+
+/* ==========================================================================
+   Add button and Add window: the Desktop GUI look (design system → Desktop GUI)
+   ========================================================================== */
+
+/* The Add button is a GUI default button (an inner frame) standing on the hard shadow. It inverts
+   on hover like the site's other boxed controls; pressed, it lies flat (shadow gone) with a heavier
+   inner frame, without moving, and stays that way while its window is open. */
+.app-bar-add {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-related);
+  height: 40px; padding: 0 var(--space-group) 0 12px;
+  border: 1px solid var(--md-on-surface); background: var(--md-surface); color: var(--md-on-surface);
+  box-shadow: inset 0 0 0 1px var(--md-surface), inset 0 0 0 2px var(--md-on-surface), var(--shadow-hard);
+  font: 600 14px/1 var(--font-ui); white-space: nowrap; cursor: pointer;
+}
+.app-bar-add:hover {
+  background: var(--md-on-surface); color: var(--md-surface);
+  box-shadow: inset 0 0 0 1px var(--md-on-surface), inset 0 0 0 2px var(--md-surface), var(--shadow-hard);
+}
+.app-bar-add:active, .app-bar-add[aria-expanded='true'] {
+  /* Stationary press: inverts in place with a heavier inner frame and lies flat (no shadow). */
+  background: var(--md-on-surface); color: var(--md-surface);
+  box-shadow: inset 0 0 0 1px var(--md-on-surface), inset 0 0 0 3px var(--md-surface);
+}
+.app-bar-add:focus-visible { outline: 1px dashed var(--md-on-surface); outline-offset: 4px; }
+
+/* The window: title bar with a close box and the black title tab, a paper body that scrolls on its
+   own, a mono status footer, the hard shadow, and a see-through dither veil behind it. */
+.capture-dialog.gui-window {
+  position: fixed; /* .gui-window is position: relative; the dialog is pinned to the viewport */
+  display: flex; flex-direction: column;
+  width: min(640px, calc(100vw - 2 * var(--window-margin))); max-width: none; max-height: min(88dvh, 880px);
+  padding: 0; gap: 0; overflow: hidden;
+  border: 1px solid var(--md-on-surface); border-radius: 0; background: var(--md-surface); color: var(--md-on-surface);
+  box-shadow: var(--shadow-hard); animation: none;
+}
+.capture-dialog[data-zooming='true'] { opacity: 0; }
+/* The scaffold's own × is replaced by the close box in the title bar. */
+.capture-dialog > button[class*='absolute'] { display: none; }
+div:has(+ .capture-dialog) { background: var(--pattern-veil); animation: none; }
+
+.capture-titlebar { flex: none; gap: 12px; min-height: 48px; padding: 4px 8px 4px 12px; }
+.capture-dialog .gui-title { max-width: calc(100% - 56px); gap: 8px; padding: 4px 12px; font: 600 18px/28px var(--font-ui); --icon-size: 20px; }
+/* The close box sits on the right, larger, with its × always drawn. */
+.capture-dialog .gui-box--close { width: 24px; height: 24px; padding: 4px; background-image: var(--gui-cross); }
+@media (max-width: 599px) { .capture-dialog .gui-title { font-size: 16px; line-height: 24px; } }
+.capture-dialog .capture-title { margin: 0; overflow: hidden; text-overflow: ellipsis; font: inherit; letter-spacing: 0; }
+.capture-dialog-inner { flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--space-inset); }
+.capture-dialog .capture-heading { margin: 0 0 var(--space-group); padding: 0; }
+.capture-dialog .capture-description { color: var(--md-on-surface-variant); font-size: 14px; line-height: 20px; }
+.capture-dialog .capture-source { background: var(--md-surface); box-shadow: inset 0 0 0 1px var(--md-on-surface); }
+.capture-dialog .capture-image-preview { box-shadow: inset 0 0 0 1px var(--md-on-surface); }
+.capture-dialog .form-actions { margin-top: var(--space-group); padding-top: var(--space-group); border-top: 1px solid var(--md-on-surface); }
+.capture-footer { flex: none; min-height: 24px; }
+
+@media (max-width: 599px) {
+  .capture-dialog.gui-window { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+  .capture-dialog-inner { padding: var(--space-group); }
 }

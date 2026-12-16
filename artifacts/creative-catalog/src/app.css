@@ -255,7 +255,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .inline-error button { border: 0; background: none; padding: 0 0 0 var(--space-tight); color: var(--md-primary); font-weight: 500; text-decoration: underline; }
 
 .pagination { display: flex; align-items: center; justify-content: center; gap: var(--space-group); margin-top: var(--space-section); }
-.pagination-label { color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; }
+.pagination-label { color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pagination-label::before { content: '[ '; }
 .pagination-label::after { content: ' ]'; }
 
@@ -493,9 +493,14 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 /* ---------- Pixel icons ---------- */
 /* Pixel icon sizing (--icon-size steps, .pixel-icon, --sm/--lg/--xl) comes from the design system. */
 .chip, .tag-search, .tag-group-toggle, .text-link, .nav-expand, .capture-progress-label { --icon-size: var(--icon-size-sm); }
-.pane-credit { margin: var(--space-group) 0 0; padding-top: var(--space-group); background: var(--ascii-rule) top left / 100% 1px no-repeat; color: var(--md-on-surface-variant); font-family: var(--font-mono); font-size: 11px; line-height: 16px; letter-spacing: 0; }
-.pane-credit a { text-decoration: underline; text-underline-offset: 2px; }
-.site-footnote { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-tight); margin: 0; padding: var(--space-group) var(--window-margin); color: var(--md-on-surface-variant); font: 9px var(--font-mono); letter-spacing: .06em; }
+/* Site footer: quiet mono small print under every page. Maker on the left, source credits on the right; stacks on phones. */
+.site-footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-related) var(--space-section); margin-top: 0; padding: var(--space-group) var(--window-margin) var(--space-inset); background: var(--ascii-rule) top left / 100% 1px no-repeat; color: var(--md-on-surface-variant); font: 11px/16px var(--font-mono); letter-spacing: 0; }
+.site-footer p { margin: 0; }
+.site-footer-credits { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-tight) var(--space-related); }
+.site-footer a { color: var(--md-on-surface); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.site-footer a:hover { background: var(--md-on-surface); color: var(--md-surface); text-decoration: none; }
+.site-footer a:focus-visible { outline: 1px dashed var(--md-on-surface); outline-offset: 2px; }
+@media (max-width: 599px) { .site-footer { flex-direction: column; } }
 
 /* ---------- Pixel geometry and ASCII details ---------- */
 /* Notched square corners on controls and containers. Overlays (.capture-dialog, mobile drawer, toasts)

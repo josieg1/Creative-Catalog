@@ -244,5 +244,6 @@ These are already made:
 - **Icons:**
   - category rows show their icon and drop the `> ` caret;
   - pixel icons are smoothed below 21px.
+- **Site footer** (`components/site-footer.tsx`, `.site-footer`): quiet mono small print on every page, under a dashed rule. "Site by Josie Glassman" (links to josieglassman.design) on the left; Streamline icon credit, CC BY 4.0, Design system and Owner sign-in on the right. Credits live here, not in the filter sidebar.
 - **Add button and Add window:** a GUI default button on the hard shadow, and a GUI window with a veil and the opening zoom. They are the pattern for every dialog.
 - **Retro feel:** it comes from the core controls and patterns. No System 7 pinstripes; front windows are marked by a black title tab.

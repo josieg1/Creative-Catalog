@@ -40,7 +40,8 @@ type EditValues = {
   contributor: string;
 };
 
-const relatedItemsPerTag = 12;
+const relatedItemsPerTag = 96;
+const relatedItemsPerShelfGroup = 96;
 const relatedItemsLimit = 6;
 
 const emptyFacets: CatalogFacetFormValues = {
@@ -148,9 +149,15 @@ export default function ItemPage() {
   const item = itemQuery.data;
   const itemTags = [...new Set(item?.tags ?? [])];
   const relatedTagBatches = chunkRelatedTags(itemTags);
+  const relatedGroupId = categoriesQuery.data?.find((category) =>
+    category.name === item?.category || category.legacyNames.includes(item?.category ?? ''),
+  )?.groupId;
+  const relatedQueryParams = [
+    ...relatedTagBatches.map((tags) => ({ anyTags: tags, limit: relatedItemsPerTag })),
+    ...(relatedGroupId ? [{ groupId: relatedGroupId, limit: relatedItemsPerShelfGroup }] : []),
+  ];
   const relatedQueries = useQueries({
-    queries: relatedTagBatches.map((tags) => {
-      const params = { anyTags: tags, limit: relatedItemsPerTag };
+    queries: relatedQueryParams.map((params) => {
       return getGetCatalogItemsQueryOptions(params, {
         query: {
           queryKey: getGetCatalogItemsQueryKey(params),
@@ -160,12 +167,12 @@ export default function ItemPage() {
     }),
   });
   const relatedItems = selectRelatedCatalogItems(
-    item ?? { id, tags: [] },
+    item ?? null,
     relatedQueries.flatMap((query) => query.data ?? []),
     relatedItemsLimit,
   );
-  const relatedItemsLoading = relatedQueries.some((query) => query.isLoading);
-  const relatedItemsFailed = relatedQueries.some((query) => query.isError);
+  const relatedItemsLoading = categoriesQuery.isLoading || relatedQueries.some((query) => query.isLoading);
+  const relatedItemsFailed = categoriesQuery.isError || relatedQueries.some((query) => query.isError);
   const isOwner = !isStaticSite && !sessionQuery.isError && !sessionQuery.isFetching && sessionQuery.data?.authenticated === true;
   /** Catalog link for a shelf, by its stable id when known. */
   const shelfHref = (name: string) => {
@@ -470,9 +477,7 @@ export default function ItemPage() {
       </div>
       <section className="detail-section detail-related" aria-labelledby="heading-related-items" data-testid="related-items">
         <h2 id="heading-related-items" className="t-title-l">Related entries</h2>
-        {itemTags.length === 0 ? (
-          <p className="field-hint">This entry has no tags to match yet.</p>
-        ) : relatedItemsLoading && relatedItems.length === 0 ? (
+        {relatedItemsLoading && relatedItems.length === 0 ? (
           <p className="field-hint" role="status">Looking for entries with shared tags…</p>
         ) : relatedItems.length > 0 ? (
           <>
@@ -502,10 +507,10 @@ export default function ItemPage() {
         ) : relatedItemsFailed ? (
           <div className="inline-error" role="status">
             Related entries are unavailable right now.
-            <button type="button" onClick={() => { void Promise.all(relatedQueries.map((query) => query.refetch())); }} data-testid="button-retry-related-items">Retry</button>
+            <button type="button" onClick={() => { void Promise.all([categoriesQuery.refetch(), ...relatedQueries.map((query) => query.refetch())]); }} data-testid="button-retry-related-items">Retry</button>
           </div>
         ) : (
-          <p className="field-hint">No other entries share tags with this entry yet.</p>
+          <p className="field-hint">No related entries match this entry’s tags, shelf, or details yet.</p>
         )}
       </section>
     </main>

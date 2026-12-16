@@ -695,18 +695,17 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .shelf-icon-option:active { box-shadow: inset 0 0 0 2px currentColor; }
 .shelf-selected-icon { display: inline-flex; align-items: center; gap: var(--space-tight); }
 
-/* Results heading: standardized 8pt vertical rhythm — parent group pill (8px above headline),
-   headline horizontally aligned with the Filters + Grid/List controls, then item count (16px below). */
+/* Results heading: parent group pill, title header, then count aligned with Filters + Grid/List. */
 .results-heading { display: grid; justify-items: start; gap: 0; width: 100%; min-width: 0; }
 .results-crumb { display: flex; margin-bottom: var(--space-related); }
-.results-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-related) var(--space-group); width: 100%; min-width: 0; }
+.results-controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-related) var(--space-group); width: 100%; min-width: 0; margin-top: var(--space-group); }
 .results-crumb .crumb { position: static; display: inline-flex; align-items: center; gap: var(--space-tight); padding: 2px var(--space-related); border: 1px solid var(--md-on-surface); background: var(--md-surface); color: var(--md-on-surface); clip-path: none; font: 500 11px/16px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .results-crumb .crumb::before, .results-crumb .crumb::after { content: none; }
 @media (hover: hover) { .results-crumb .crumb:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); } }
 .results-crumb .crumb:active { box-shadow: inset 0 0 0 2px currentColor; }
 .results-crumb .crumb:focus-visible { outline: var(--dash); outline-offset: 2px; clip-path: none; }
 .results-crumb .crumb .category-icon { --icon-size: calc(var(--icon-size-sm) * 0.75); margin: -1px 0 0; }
-.results-heading .results-meta { margin: var(--space-related) 0 0; }
+.results-heading .results-meta { margin: 0; white-space: nowrap; }
 
 /* ---------- Owner review and contribution surfaces ---------- */
 .admin-login { width: min(760px, 100%); margin: 0 auto; }

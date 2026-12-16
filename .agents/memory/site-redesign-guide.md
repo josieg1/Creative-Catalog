@@ -141,7 +141,7 @@ Reference implementations already exist in the design system: `ResourceCard`, `R
 - **The reference:** `catalog-capture-dialog.tsx` and the `.app-bar-add` / `.capture-*` block at the end of `app.css`:
   - title bar with a close box and the black title tab;
   - paper body and status footer;
-  - see-through veil and zoom from the button;
+  - see-through veil;
   - focus returned to the button on close.
 - **Other dialogs:** item edit confirmations, a delete alert and so on should follow the same pattern.
 - **Still off the site:** the menu bar, desktop icons, and windows around page content.
@@ -248,5 +248,5 @@ These are already made:
 - **Name:** the site is ccatalog.fun; code names stay `creative-catalog`.
 - **Headline icon:** every results headline has an icon from baseline to ascender line; All items uses the catalog's book icon.
 - **Phone headline:** 32px, the same proportion to item titles as desktop's 34px.
-- **Add button and Add window:** a GUI default button on the hard shadow labelled "Add to catalog" (the + alone on phones and tablets), and a GUI window with a veil and the opening zoom. The window's title bar is 48px with an 18px title tab and the close box on the right, its × always drawn. They are the pattern for every dialog.
+- **Add button and Add window:** a GUI default button on the hard shadow labelled "Add to catalog" (the + alone on phones and tablets), and a GUI window with a veil that opens without animation. The window's title bar is 48px with a 24px title tab (14px text, 16px icon) and the 24px close box on the right, its × always drawn. They are the pattern for every dialog.
 - **Retro feel:** it comes from the core controls and patterns. No System 7 pinstripes; front windows are marked by a black title tab.

@@ -80,7 +80,7 @@ They're styled by `controls.css`, and the patterns and `--shadow-hard` are token
 - components in `components/ui/gui`: windows, menus, property sheets with choice buttons and tabs, alerts, desktop icons and lists;
 - classic reactions: press inverts, selections fill black, dotted focus, a chosen menu row blinks.
 
-Dialogs on the site already use it: the Add button and Add window are the reference (GUI window chrome, close box, black title tab, status footer, see-through veil, the opening zoom). The rest of the site is meant to move toward it one area at a time. See `AGENTS.md` → "Desktop GUI layer" and the style guide's Desktop GUI pages. When moving an area, use those components rather than restyling the old ones.
+Dialogs on the site already use it: the Add button and Add window are the reference (GUI window chrome, close box, black title tab, status footer and see-through veil). The window opens without an animation. The rest of the site is meant to move toward it one area at a time. See `AGENTS.md` → "Desktop GUI layer" and the style guide's Desktop GUI pages. When moving an area, use those components rather than restyling the old ones.
 
 **The style guide is part of the site.** The site's build also builds it into `dist/public/design-system`, so it's published at `/design-system/` and linked from the sidebar credit line.
 

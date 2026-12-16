@@ -1,9 +1,8 @@
-import { useCallback, useState, type FormEvent, type RefObject } from 'react';
+import { useState, type FormEvent, type RefObject } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import { GroupBox, Sheet, SheetRow } from '@workspace/creative-catalog-design-system/components/ui/sheet';
-import { zoomRects } from '@workspace/creative-catalog-design-system/components/ui/gui';
 import {
   getGetCatalogCategoriesQueryKey,
   getGetCatalogItemQueryKey,
@@ -66,11 +65,11 @@ const emptyFacets: CatalogFacetFormValues = {
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** What opened the window (the Add button): the window zooms out of it. */
-  zoomFrom?: RefObject<HTMLElement | null>;
+  /** Return keyboard focus to the control that opened the window. */
+  returnFocusTo?: RefObject<HTMLElement | null>;
 };
 
-export default function CatalogCaptureDialog({ open, onOpenChange, zoomFrom }: Props) {
+export default function CatalogCaptureDialog({ open, onOpenChange, returnFocusTo }: Props) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const inspectMutation = useInspectCatalogLink();
@@ -92,15 +91,6 @@ export default function CatalogCaptureDialog({ open, onOpenChange, zoomFrom }: P
   const [receiptId, setReceiptId] = useState<number | null>(null);
   const owner = sessionQuery.data?.authenticated === true;
 
-  /** Zoom the window out of the Add button as it opens; it stays invisible (but focusable) until then. */
-  const zoomIn = useCallback((node: HTMLDivElement | null) => {
-    const source = zoomFrom?.current;
-    if (!node || !source) return;
-    node.dataset.zooming = 'true';
-    const from = source.getBoundingClientRect();
-    const to = node.getBoundingClientRect();
-    void zoomRects(from, to).then(() => { delete node.dataset.zooming; });
-  }, [zoomFrom]);
   const saving = createItemMutation.isPending || createSubmissionMutation.isPending;
 
   const reset = () => {
@@ -234,13 +224,12 @@ export default function CatalogCaptureDialog({ open, onOpenChange, zoomFrom }: P
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent
-        ref={zoomIn}
         className="capture-dialog gui-window"
         data-active="true"
         data-testid="dialog-catalog-capture"
         onCloseAutoFocus={(event) => {
           // Return focus to what opened the window (the Add button).
-          if (zoomFrom?.current) { event.preventDefault(); zoomFrom.current.focus(); }
+          if (returnFocusTo?.current) { event.preventDefault(); returnFocusTo.current.focus(); }
         }}
       >
         <div className="gui-titlebar capture-titlebar">

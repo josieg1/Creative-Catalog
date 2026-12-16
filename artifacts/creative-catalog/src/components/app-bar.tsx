@@ -100,7 +100,7 @@ export function AppBar({ search, onSearchChange, onOpenFilters, filtersOpen }: P
             >
               <PixelIcon name="plus" /><span className="app-bar-add-label">Add to catalog</span>
             </button>
-            <CatalogCaptureDialog open={captureOpen} onOpenChange={setCaptureOpen} zoomFrom={addButtonRef} />
+            <CatalogCaptureDialog open={captureOpen} onOpenChange={setCaptureOpen} returnFocusTo={addButtonRef} />
           </>
         )}
       </div>

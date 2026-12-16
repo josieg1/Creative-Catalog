@@ -797,7 +797,6 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
   border: 1px solid var(--md-on-surface); border-radius: 0; background: var(--md-surface); color: var(--md-on-surface);
   box-shadow: var(--shadow-hard); animation: none;
 }
-.capture-dialog[data-zooming='true'] { opacity: 0; }
 /* The scaffold's own × is replaced by the close box in the title bar. */
 .capture-dialog > button[class*='absolute'] { display: none; }
 div:has(+ .capture-dialog) { background: var(--pattern-veil); animation: none; }

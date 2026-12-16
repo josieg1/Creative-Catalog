@@ -123,7 +123,7 @@ Use these from `layout.css` (already imported by the site):
 | Site today | Replace with | Notes |
 |---|---|---|
 | `.segmented` view switch (Images / Grid / List), `pages/catalog.tsx` | `ChoiceGroup` | Keep icons and the `button-view-*` test ids (pass them through) |
-| Tag filter chips and "Clear all" | `MultiChoice` (separate, `size="sm"`) or `TagList`/`TagPicker` from `catalog-tags` | Removing a selected tag stays one click |
+| Applied filter chips | Individually removable chips; inline with Grid/List on desktop and in a strip beneath controls on mobile | No Clear all control; remove filters one at a time |
 | Hand-built forms: item edit (`pages/item.tsx`), `catalog-facet-editor.tsx`, contribute page | `Sheet`, `SheetRow`, `GroupBox`, `SheetActions` | Labels left, controls right, stacking under 600px. Group Topics, Formats, Places and so on in `GroupBox`es |
 | Save / Cancel / Reset rows | `SheetActions`: quiet actions first, `<Button framed>` default last | The framed button is the one Return submits |
 | Values the system sets (created date, source type, catalog id) | `<Input unavailable>` | Dithered, not just faded |

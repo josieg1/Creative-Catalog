@@ -476,6 +476,25 @@ export default function CatalogPage() {
             </div>
           </div>
           <div className="results-controls-row">
+            {hasFilters && (
+              <div className="active-filters" aria-label="Active filters">
+                {search.trim() && (
+                  <button type="button" className="chip chip-input state cc-target" onClick={() => applyFilters({ search: '' })} aria-label={`Remove search ${search.trim()}`} data-testid="chip-search">
+                    <span>“{search.trim()}”</span><PixelIcon name="close" />
+                  </button>
+                )}
+                {hasShelf && (
+                  <button type="button" className="chip chip-input state cc-target" onClick={() => applyFilters({ selectedShelfId: '', legacyCategory: '', selectedGroupId: '' })} aria-label={`Remove ${selectedShelfName || selectedGroup?.name}`} data-testid="chip-category">
+                    <span>{selectedShelfName || selectedGroup?.name}</span><PixelIcon name="close" />
+                  </button>
+                )}
+                {selectedTags.map((tag) => (
+                  <button type="button" key={tag} className="chip chip-input state cc-target" onClick={() => applyFilters({ selectedTags: selectedTags.filter((item) => item !== tag) })} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`filter-remove-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>
+                    <span>{prettyTag(tag)}</span><PixelIcon name="close" />
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="results-actions">
               <button type="button" className="btn btn-outlined filters-toggle" onClick={() => setPaneOpen(true)} aria-controls="filter-pane" aria-expanded={paneOpen} data-testid="button-open-filters">
                 <PixelIcon name="sliders" /> Filters {filterCount > 0 && <span className="badge">{filterCount}</span>}
@@ -491,27 +510,6 @@ export default function CatalogPage() {
               />
             </div>
           </div>
-
-          {hasFilters && (
-            <div className="active-filters" aria-label="Active filters">
-              {search.trim() && (
-                <button type="button" className="chip chip-input state cc-target" onClick={() => applyFilters({ search: '' })} aria-label={`Remove search ${search.trim()}`} data-testid="chip-search">
-                  <span>“{search.trim()}”</span><PixelIcon name="close" />
-                </button>
-              )}
-              {hasShelf && (
-                <button type="button" className="chip chip-input state cc-target" onClick={() => applyFilters({ selectedShelfId: '', legacyCategory: '', selectedGroupId: '' })} aria-label={`Remove ${selectedShelfName || selectedGroup?.name}`} data-testid="chip-category">
-                  <span>{selectedShelfName || selectedGroup?.name}</span><PixelIcon name="close" />
-                </button>
-              )}
-              {selectedTags.map((tag) => (
-                <button type="button" key={tag} className="chip chip-input state cc-target" onClick={() => applyFilters({ selectedTags: selectedTags.filter((item) => item !== tag) })} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`filter-remove-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>
-                  <span>{prettyTag(tag)}</span><PixelIcon name="close" />
-                </button>
-              ))}
-              <button type="button" className="btn btn-outlined active-filters-clear" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedGroupId: '', selectedTags: [] })} data-testid="filter-clear-tags">Clear all</button>
-            </div>
-          )}
 
           <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">
             {resultMeta}

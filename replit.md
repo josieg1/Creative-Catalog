@@ -50,7 +50,7 @@ The hard rules, in short:
   - Filter directories use square reverse-video rows and dotted horizontal dividers; expanded lists have no vertical left rule.
   - Shelf/tag labels (including the category above an item title) use paper with 1px ink borders and uppercase mono, not gray fills; tag prefixes have dotted cell dividers.
   - Secondary navigation and dialog escape actions (`Back to catalog`, `Enter manually`) use outlined buttons in sentence-case UI font (`--font-ui`), not bare text links or uppercase mono; back buttons use the compact 32px size so they don't crowd the listing title or image.
-  - Applied filters have removable chips and a compact outlined Clear all button, with no visible ACTIVE label; top-bar Add button matches the 40px search bar height on desktop and mobile, and mobile header/controls align flush to both window margins.
+  - Applied filters use individually removable chips with no visible ACTIVE label or Clear all button. On desktop, chips share the Grid/List control row; on mobile they remain in a separate strip beneath the controls. The top-bar Add button matches the 40px search bar height on desktop and mobile, and mobile header/controls align flush to both window margins.
   - Images lead: thumbnails, with titles below them, never over them. Under each listing is a category pill and a quiet metadata line.
   - The Add button sits at the right of the top bar.
   - On phones, the site icon opens the filters drawer.

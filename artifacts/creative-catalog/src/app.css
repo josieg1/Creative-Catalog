@@ -388,12 +388,12 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 @media (min-width: 840px) {
   :root { --window-margin: var(--space-section); }
   .catalog-shell { --pane-spacer: var(--space-section); }
-  .browse-main { padding-top: var(--space-section); }
+  .browse-main { padding-top: var(--space-group); }
 }
 @media (min-width: 1200px) {
   :root { --window-margin: var(--space-12); }
   .catalog-shell { --pane-spacer: var(--space-12); }
-  .browse-main { padding-top: var(--space-12); }
+  .browse-main { padding-top: var(--space-group); }
   .list-tags { display: flex; }
 }
 @media (min-width: 1600px) {

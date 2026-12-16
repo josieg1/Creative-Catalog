@@ -357,12 +357,15 @@ export default function CatalogPage() {
       <div className="browse cc-panes">
         <aside className={`filter-pane${paneOpen ? ' open' : ''}${resizingPane ? ' resizing' : ''}`} aria-label="Filter collection" id="filter-pane">
           <div className="pane-header">
-            <h2 className="t-title-l">Filters</h2>
+            <h2 className="pane-brand-wordmark">
+              <span className="brand-mark"><PixelIcon name="book" /></span>
+              <span>Creative Catalog</span>
+            </h2>
             <button type="button" className="icon-btn state" onClick={() => setPaneOpen(false)} aria-label="Close filters"><PixelIcon name="close" /></button>
           </div>
           <div className="pane-toolbar">
             <span className="pane-toolbar-label">
-              <PixelIcon name="sliders" className="pixel-icon--sm" />
+              <PixelIcon name="sliders" />
               <span>Filters</span>
               {filterCount > 0 && <span className="pane-toolbar-count">[{filterCount}]</span>}
             </span>

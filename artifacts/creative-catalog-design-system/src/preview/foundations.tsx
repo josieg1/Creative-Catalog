@@ -103,13 +103,13 @@ export function BrandPage() {
     <div className="cc-foundation-stack">
       <section className="cc-brand-preview">
         <span className="cc-brand-mark"><PixelIcon name="book" /></span>
-        <span className="cc-brand-wordmark">Creative Catalog</span>
-        <span className="cc-brand-context">Creative Catalog</span>
+        <span className="cc-brand-wordmark">ccatalog.fun</span>
+        <span className="cc-brand-context">ccatalog.fun</span>
       </section>
       <section className="cc-foundation-panel">
         <p className="cc-eyebrow">Source note</p>
         <h2 className="cc-editorial-heading">Existing header treatment</h2>
-        <p className="cc-body-copy">The catalog uses the “Creative Catalog” wordmark with a small pixel book icon. There is no dedicated logo file in the source, so this preview reuses that existing treatment and does not invent a separate mark.</p>
+        <p className="cc-body-copy">The catalog uses the “ccatalog.fun” wordmark with a small pixel book icon. There is no dedicated logo file in the source, so this preview reuses that existing treatment and does not invent a separate mark.</p>
       </section>
     </div>
   );
@@ -161,7 +161,7 @@ export function FontsPage() {
       </section>
       <section className="cc-font-sample cc-font-sample--accent">
         <p className="cc-eyebrow">Redaction 70 · wordmark</p>
-        <p className="cc-font-accent">Creative Catalog</p>
+        <p className="cc-font-accent">ccatalog.fun</p>
         <span>The wordmark only</span>
       </section>
       <section className="cc-font-sample cc-font-sample--sans">

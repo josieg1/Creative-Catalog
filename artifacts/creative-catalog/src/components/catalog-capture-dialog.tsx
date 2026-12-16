@@ -228,12 +228,12 @@ export default function CatalogCaptureDialog({ open, onOpenChange, zoomFrom }: P
         }}
       >
         <div className="gui-titlebar capture-titlebar">
-          <DialogClose className="gui-box gui-box--close" aria-label="Close" data-testid="button-close-capture" />
           <div className="gui-title">
             <PixelIcon name="bookmark" />
             <DialogTitle className="capture-title">{receiptId !== null ? 'Suggestion sent' : preview ? 'Review details' : owner ? 'Add to the catalog' : 'Suggest a find'}</DialogTitle>
           </div>
           <span className="gui-titlebar-spacer" />
+          <DialogClose className="gui-box gui-box--close" aria-label="Close" data-testid="button-close-capture" />
         </div>
         <div className="capture-dialog-inner">
           <DialogHeader className="capture-heading">

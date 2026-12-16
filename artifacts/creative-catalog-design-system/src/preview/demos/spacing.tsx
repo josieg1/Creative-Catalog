@@ -267,8 +267,8 @@ export function BaselineGridDemo() {
   const [show8pt, setShow8pt] = useState(false);
 
   const scale = [
-    { role: 'Display', font: 'Redaction 20', size: '48px', line: '48px (2×)', token: '--baseline-2' },
-    { role: 'Heading 1', font: 'Redaction 20', size: '40px', line: '48px (2×)', token: '--baseline-2' },
+    { role: 'Display', font: 'Redaction 20', size: '72px', line: '72px (3×)', token: '--baseline-3' },
+    { role: 'Heading 1', font: 'Redaction 20', size: '48px', line: '48px (2×)', token: '--baseline-2' },
     { role: 'Heading 2', font: 'Red Hat Display', size: '24px', line: '24px (1×)', token: '--baseline' },
     { role: 'Body', font: 'Red Hat Text', size: '16px', line: '24px (1×)', token: '--baseline' },
     { role: 'Metadata', font: 'Red Hat Mono', size: '12px', line: '24px (1×)', token: '--baseline' },

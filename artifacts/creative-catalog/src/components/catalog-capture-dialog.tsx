@@ -21,6 +21,7 @@ import {
 import type { CatalogItemInput, CatalogLinkPreview, CatalogSubmissionInput } from '@workspace/api-client-react';
 import { TagPicker } from '@/components/catalog-tags';
 import { ShelfPicker } from '@/components/shelf-picker';
+import { ShelfSelector } from '@/components/shelf-selector';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import { isStaticSite } from '@/lib/static-site';
 import {
@@ -157,6 +158,10 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
     event.preventDefault();
     if (!values.title.trim() || !values.category.trim() || !/^https?:\/\/\S+$/i.test(values.sourceUrl.trim())) {
       setSaveError('Check the title, category, and source link before adding this find.');
+      return;
+    }
+    if (!categoriesQuery.data?.some((category) => category.name === values.category)) {
+      setSaveError('Choose an existing shelf from the list before saving this find.');
       return;
     }
     if (!owner && !contributor.trim()) {
@@ -299,13 +304,8 @@ export default function CatalogCaptureDialog({ open, onOpenChange }: Props) {
                 <SheetRow label="Title *" htmlFor="review-title">
                   <input id="review-title" className="cc-input" required maxLength={180} value={values.title} onChange={(event) => updateField('title', event.target.value)} data-testid="input-review-title" />
                 </SheetRow>
-                <SheetRow
-                  label="Category *"
-                  htmlFor="review-category"
-                  hint={categoriesQuery.isLoading ? 'Loading categories…' : categoriesQuery.isError ? 'Category suggestions are unavailable; you can still type one.' : undefined}
-                >
-                  <input id="review-category" className="cc-input" list="capture-category-options" required maxLength={80} value={values.category} onChange={(event) => updateField('category', event.target.value)} data-testid="input-review-category" />
-                  <datalist id="capture-category-options">{(categoriesQuery.data ?? []).map((category) => <option value={category.name} key={category.name} />)}</datalist>
+                <SheetRow label="Category *" htmlFor="capture-main-shelf-select">
+                  <ShelfSelector idPrefix="capture" value={values.category} onChange={(category) => updateField('category', category)} categories={categoriesQuery.data ?? []} isLoading={categoriesQuery.isLoading} isError={categoriesQuery.isError} onRetry={() => { void categoriesQuery.refetch(); }} owner={owner} />
                 </SheetRow>
                 <SheetRow label="Thumbnail URL" htmlFor="review-image-url">
                   <input id="review-image-url" className="cc-input" type="url" value={values.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="Optional" data-testid="input-review-image-url" />

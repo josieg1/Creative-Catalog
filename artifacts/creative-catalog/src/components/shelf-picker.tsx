@@ -53,7 +53,7 @@ export function ShelfPicker({ mainShelf, value, onChange, shelves, idPrefix }: P
                   const on = selected.some((name) => same(name, shelf.name));
                   return (
                     <button type="button" key={shelf.id} className={`chip${on ? ' selected' : ''}`} aria-pressed={on} onClick={() => toggle(shelf.name)} data-testid={`${idPrefix}-also-on-option`}>
-                      <CategoryIcon shelf={shelf.name} groupId={shelf.groupId} className="pixel-icon--sm" />{shelf.name}
+                      <CategoryIcon shelf={shelf.name} groupId={shelf.groupId} iconId={shelf.iconId} className="pixel-icon--sm" />{shelf.name}
                     </button>
                   );
                 })}

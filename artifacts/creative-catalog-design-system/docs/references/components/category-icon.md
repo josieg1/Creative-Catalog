@@ -8,7 +8,7 @@ Every catalog shelf and shelf group is paired with one Streamline Pixel library 
 - `shelfIcons`: shelf name → icon.
 - `groupIcons`: group id → icon, with `other` as the last resort.
 - `categoryIcon(shelf, groupId)` returns the shelf's icon, else its group's, else `other`.
-- `<CategoryIcon shelf groupId className title />` renders it through `PixelIcon`. It is decorative unless given a `title`.
+- `<CategoryIcon shelf groupId iconId className title />` renders it through `PixelIcon`. `iconId` selects a full-library icon for a custom shelf. It is decorative unless given a `title`.
 
 **Where the site shows it:**
 - sidebar group and shelf rows;

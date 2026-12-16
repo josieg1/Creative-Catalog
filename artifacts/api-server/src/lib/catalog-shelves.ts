@@ -3,6 +3,7 @@ export type CatalogShelfDefinition = {
   name: string;
   legacyNames: string[];
   legacyIds?: string[];
+  iconId?: string | null;
 };
 
 // Keep IDs unchanged when a shelf label changes. Add the previous label to
@@ -151,7 +152,7 @@ export function groupCatalogCategories(
   rows: Array<{ name: string; count: number }>,
   shelves: readonly CatalogShelfDefinition[] = catalogShelfDefinitions,
 ) {
-  const grouped = new Map<string, { id: string; name: string; count: number; legacyNames: string[]; groupId: string; groupName: string; groupOrder: number }>();
+  const grouped = new Map<string, { id: string; name: string; count: number; legacyNames: string[]; groupId: string; groupName: string; groupOrder: number; iconId: string | null }>();
 
   for (const row of rows) {
     const shelf = findCatalogShelfByLegacyName(row.name, shelves);
@@ -170,6 +171,7 @@ export function groupCatalogCategories(
         groupId: group.id,
         groupName: group.name,
         groupOrder: group.order,
+        iconId: shelf?.iconId ?? null,
       });
     }
   }
@@ -178,4 +180,13 @@ export function groupCatalogCategories(
   return [...grouped.values()]
     .sort((a, b) => a.groupOrder - b.groupOrder || a.name.localeCompare(b.name))
     .map(({ groupOrder: _groupOrder, ...category }) => category);
+}
+
+/** Normalize display names consistently for duplicate checks and database uniqueness. */
+export function normalizeCatalogShelfName(value: string): string {
+  return value.trim().replace(/\s+/g, " ");
+}
+
+export function normalizeCatalogShelfNameKey(value: string): string {
+  return normalizeCatalogShelfName(value).toLocaleLowerCase("en");
 }

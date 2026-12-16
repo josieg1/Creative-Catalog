@@ -22,6 +22,7 @@ import type {
 import type {
   AdminCatalogSubmission,
   CatalogCategory,
+  CatalogCategoryInput,
   CatalogItem,
   CatalogItemInput,
   CatalogItemUpdate,
@@ -1368,6 +1369,94 @@ export function useGetCatalogCategories<TData = Awaited<ReturnType<typeof getCat
 
 
 
+
+export const getCreateCatalogCategoryUrl = () => {
+
+
+
+
+  return `/api/catalog/categories`
+}
+
+/**
+ * @summary Create a shelf as the owner
+ */
+export const createCatalogCategory = async (catalogCategoryInput: CatalogCategoryInput, options?: Parameters<typeof customFetch>[1]): Promise<CatalogCategory> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CatalogCategory>(getCreateCatalogCategoryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(catalogCategoryInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCatalogCategoryMutationKey = () => ['createCatalogCategory'] as const;
+
+export const getCreateCatalogCategoryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCatalogCategory>>, TError,CreateCatalogCategoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCatalogCategory>>, TError,CreateCatalogCategoryMutationVariables, TContext> => {
+
+const mutationKey = getCreateCatalogCategoryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCatalogCategory>>, CreateCatalogCategoryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCatalogCategory(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCatalogCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof createCatalogCategory>>>
+    export type CreateCatalogCategoryMutationBody = BodyType<CatalogCategoryInput>
+    export type CreateCatalogCategoryMutationError = ErrorType<void>
+    export type CreateCatalogCategoryMutationVariables = {data: BodyType<CatalogCategoryInput>}
+
+    /**
+ * @summary Create a shelf as the owner
+ */
+export const useCreateCatalogCategory = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCatalogCategory>>, TError,CreateCatalogCategoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCatalogCategory>>,
+        TError,
+        CreateCatalogCategoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCatalogCategoryMutationOptions(options));
+    }
 
 export const getGetCatalogTagsUrl = () => {
 

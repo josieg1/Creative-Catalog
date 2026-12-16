@@ -17,8 +17,10 @@ describe("owner-reviewed catalog contributions", { skip: !canRunDatabaseTests },
   let db!: typeof import("@workspace/db").db;
   let pool!: typeof import("@workspace/db").pool;
   let catalogItemsTable!: typeof import("@workspace/db").catalogItemsTable;
+  let catalogShelvesTable!: typeof import("@workspace/db").catalogShelvesTable;
   let catalogSubmissionsTable!: typeof import("@workspace/db").catalogSubmissionsTable;
   let itemIds: number[] = [];
+  let shelfIds: string[] = [];
   let submissionIds: number[] = [];
   let ownerCookie = "";
 
@@ -36,6 +38,7 @@ describe("owner-reviewed catalog contributions", { skip: !canRunDatabaseTests },
     db = database.db;
     pool = database.pool;
     catalogItemsTable = database.catalogItemsTable;
+    catalogShelvesTable = database.catalogShelvesTable;
     catalogSubmissionsTable = database.catalogSubmissionsTable;
     const { default: app } = await import("../app");
 
@@ -53,6 +56,10 @@ describe("owner-reviewed catalog contributions", { skip: !canRunDatabaseTests },
     if (itemIds.length) {
       const { inArray } = await import("drizzle-orm");
       await db.delete(catalogItemsTable).where(inArray(catalogItemsTable.id, itemIds));
+    }
+    if (shelfIds.length) {
+      const { inArray } = await import("drizzle-orm");
+      await db.delete(catalogShelvesTable).where(inArray(catalogShelvesTable.id, shelfIds));
     }
     if (submissionIds.length) {
       const { inArray } = await import("drizzle-orm");
@@ -100,6 +107,11 @@ describe("owner-reviewed catalog contributions", { skip: !canRunDatabaseTests },
       body: JSON.stringify({ title: marker, sourceUrl: submissionUrl, category: "Compilations" }),
     });
     assert.equal(unauthenticatedCreate.status, 401);
+    assert.equal((await request("/catalog/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: `${marker} shelf`, iconId: "interface-essential-find-text" }),
+    })).status, 401);
 
     assert.equal((await request("/catalog/items/1", {
       method: "PATCH",
@@ -171,6 +183,67 @@ describe("owner-reviewed catalog contributions", { skip: !canRunDatabaseTests },
       }),
     });
     assert.equal(crossOriginWrite.status, 403);
+    const crossOriginShelfWrite = await fetch(`${baseUrl}/api/catalog/categories`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://untrusted.example.test",
+        Cookie: ownerCookie,
+      },
+      body: JSON.stringify({ name: `${marker} shelf`, iconId: "interface-essential-find-text" }),
+    });
+    assert.equal(crossOriginShelfWrite.status, 403);
+
+    const invalidShelf = await request("/catalog/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "   ", iconId: "invalid icon id" }),
+    });
+    assert.equal(invalidShelf.status, 400);
+
+    const createShelf = await request("/catalog/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: `  ${marker}   Shelf `, iconId: "interface-essential-find-text" }),
+    });
+    assert.equal(createShelf.status, 201);
+    const createdShelf = await createShelf.json() as { id: string; name: string; count: number; groupId: string; iconId: string };
+    shelfIds.push(createdShelf.id);
+    assert.equal(createdShelf.name, `${marker} Shelf`);
+    assert.equal(createdShelf.count, 0);
+    assert.equal(createdShelf.groupId, "other");
+    assert.equal(createdShelf.iconId, "interface-essential-find-text");
+
+    const duplicateShelf = await request("/catalog/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: `${marker.toUpperCase()} shelf`, iconId: "interface-essential-find-text" }),
+    });
+    assert.equal(duplicateShelf.status, 400);
+    const categoriesWithShelf = await (await request("/catalog/categories")).json() as Array<{ id: string; name: string; iconId: string | null }>;
+    assert.equal(categoriesWithShelf.filter((category) => category.id === createdShelf.id).length, 1);
+    assert.equal(categoriesWithShelf.find((category) => category.id === createdShelf.id)?.iconId, "interface-essential-find-text");
+    const emptyShelfBrowse = await request(`/catalog/items?shelfId=${encodeURIComponent(createdShelf.id)}`);
+    assert.equal(emptyShelfBrowse.status, 200);
+    assert.deepEqual(await emptyShelfBrowse.json(), []);
+
+    const itemOnNewShelf = await request("/catalog/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: `${marker}-custom-shelf`,
+        sourceUrl: `https://owner-review.example.test/${marker}-custom-shelf`,
+        category: createdShelf.name,
+      }),
+    });
+    assert.equal(itemOnNewShelf.status, 201);
+    const shelfItem = await itemOnNewShelf.json() as { id: number };
+    itemIds.push(shelfItem.id);
+    const shelfFilteredItems = await request(`/catalog/items?shelfId=${encodeURIComponent(createdShelf.id)}`);
+    assert.equal(shelfFilteredItems.status, 200);
+    assert.equal((await shelfFilteredItems.json() as Array<{ id: number }>).some((item) => item.id === shelfItem.id), true);
+    await request(`/catalog/items/${shelfItem.id}`, { method: "DELETE" });
+    itemIds = itemIds.filter((itemId) => itemId !== shelfItem.id);
 
     const inbox = await (await request("/admin/submissions")).json() as Array<{ id: number; title: string; contributor: string }>;
     assert.equal(inbox.some(({ id, title, contributor }) => {

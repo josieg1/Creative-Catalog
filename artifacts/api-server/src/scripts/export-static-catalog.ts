@@ -25,6 +25,16 @@ type SeedItem = {
 
 type ArenaSeedItem = { title: string; sourceUrl: string; imageKey: string };
 
+type CatalogCategory = {
+  id: string;
+  name: string;
+  count: number;
+  legacyNames: string[];
+  groupId: string;
+  groupName: string;
+  groupCount?: number;
+  iconId: string | null;
+};
 type CatalogItem = Record<string, unknown> & { id: number; category: string; extraCategories?: string[] };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -72,6 +82,13 @@ async function fromLiveApi(baseUrl: string): Promise<CatalogItem[]> {
     if (page.length < pageSize) break;
   }
   return items;
+}
+
+async function categoriesFromLiveApi(baseUrl: string): Promise<CatalogCategory[]> {
+  const url = `${baseUrl.replace(/\/+$/, "")}/api/catalog/categories`;
+  const res = await fetch(url, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`GET ${url} failed with ${res.status}`);
+  return await res.json() as CatalogCategory[];
 }
 
 async function fromSeed(): Promise<CatalogItem[]> {
@@ -125,14 +142,20 @@ async function fromSeed(): Promise<CatalogItem[]> {
 }
 
 /** Shelves as GET /catalog/categories returns them, plus the category names behind each shelf. */
-function shelvesFor(items: CatalogItem[]) {
+function shelvesFor(items: CatalogItem[], currentCategories?: CatalogCategory[]) {
   const counts = new Map<string, number>();
   for (const item of items) {
     for (const name of new Set([item.category, ...(item.extraCategories ?? [])])) counts.set(name, (counts.get(name) ?? 0) + 1);
   }
-  const categories = groupCatalogCategories([...counts].map(([name, count]) => ({ name, count })));
+  const categories = currentCategories ?? groupCatalogCategories([...counts].map(([name, count]) => ({ name, count })));
   const shelfCategoryNames: Record<string, string[]> = {};
-  for (const name of counts.keys()) (shelfCategoryNames[getCatalogShelfIdForName(name)] ??= []).push(name);
+  for (const name of counts.keys()) {
+    const category = categories.find((shelf) => shelf.name === name || shelf.legacyNames.includes(name));
+    (shelfCategoryNames[category?.id ?? getCatalogShelfIdForName(name)] ??= []).push(name);
+  }
+  for (const category of categories) {
+    shelfCategoryNames[category.id] ??= [category.name, ...category.legacyNames];
+  }
   return { categories, shelfCategoryNames };
 }
 
@@ -141,12 +164,13 @@ async function main(): Promise<void> {
   const apiUrl = process.env.CATALOG_API_URL?.trim();
   const source = apiUrl ? "live-api" : "seed";
   const items = apiUrl ? await fromLiveApi(apiUrl) : await fromSeed();
+  const categories = apiUrl ? await categoriesFromLiveApi(apiUrl) : undefined;
   if (items.length === 0) throw new Error("The catalog snapshot came back empty.");
 
   await mkdir(path.dirname(outFile), { recursive: true });
   await writeFile(
     outFile,
-    JSON.stringify({ exportedAt: new Date().toISOString(), source, items, ...shelvesFor(items) }),
+    JSON.stringify({ exportedAt: new Date().toISOString(), source, items, ...shelvesFor(items, categories) }),
   );
   console.log(`Wrote ${items.length} items from ${source} to ${path.relative(repoRoot, outFile)}`);
 }

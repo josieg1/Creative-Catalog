@@ -9,6 +9,7 @@
 export * from './adminCatalogSubmission';
 export * from './adminCatalogSubmissionStatus';
 export * from './catalogCategory';
+export * from './catalogCategoryInput';
 export * from './catalogItem';
 export * from './catalogItemInput';
 export * from './catalogItemUpdate';

@@ -20,7 +20,7 @@ export function CategoryIconsDemo() {
         <p className="cc-body-copy">
           Every shelf and shelf group is paired with one pixel icon, in <code>components/ui/category-icon</code>. The catalog shows
           them in the sidebar, the results heading, the pill under each listing and the item page. A shelf without a pairing
-          uses its group&rsquo;s icon; an unknown group uses <em>Other</em>.
+          uses its group&rsquo;s icon; an unknown group uses <em>Other</em>. Owner-created shelves can use any icon from the full library.
         </p>
         <div className="cc-category-sample">
           <span className="cc-category-pill"><CategoryIcon shelf="Music" className="pixel-icon--sm" />Music</span>

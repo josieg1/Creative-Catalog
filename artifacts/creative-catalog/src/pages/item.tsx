@@ -24,6 +24,7 @@ import { TagList, TagPicker } from '@/components/catalog-tags';
 import { ItemThumbnail, isGifUrl, sourceHost } from '@/components/catalog-media';
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import { ShelfPicker } from '@/components/shelf-picker';
+import { ShelfSelector } from '@/components/shelf-selector';
 import { CategoryIcon } from '@workspace/creative-catalog-design-system/components/ui/category-icon';
 import { wasOpenedFromCatalog } from '@/lib/catalog-browse-history';
 import { getCatalogTagFilterHref } from '@/lib/catalog-pagination';
@@ -179,6 +180,12 @@ export default function ItemPage() {
     const shelf = categoriesQuery.data?.find((category) => category.name === name || category.legacyNames.includes(name));
     return shelf ? `/?shelf=${encodeURIComponent(shelf.id)}` : `/?category=${encodeURIComponent(name)}`;
   };
+  const shelfIconId = (name: string) => categoriesQuery.data?.find((category) =>
+    category.name === name || category.legacyNames.includes(name),
+  )?.iconId;
+  const shelfGroupId = (name: string) => categoriesQuery.data?.find((category) =>
+    category.name === name || category.legacyNames.includes(name),
+  )?.groupId;
   const facetRows = item ? displayFacets({
     topics: item.topics ?? [],
     mediums: item.mediums ?? [],
@@ -215,6 +222,10 @@ export default function ItemPage() {
     if (!isOwner || isStaticSite) return;
     if (!values.title.trim() || !values.category.trim() || !/^https?:\/\//i.test(values.sourceUrl.trim())) {
       setError('Add a title, category, and a valid http(s) archive link.');
+      return;
+    }
+    if (!categoriesQuery.data?.some((category) => category.name === values.category)) {
+      setError('Choose a shelf from the catalog before saving this entry.');
       return;
     }
     if (facets.dateStart != null && facets.dateEnd != null && facets.dateStart > facets.dateEnd) {
@@ -336,11 +347,11 @@ export default function ItemPage() {
         <div className="cc-stack" data-space="inset">
           <div className="cc-stack" data-space="related">
             <p className="detail-overline t-label-l">
-              <Link href={shelfHref(item.category)} className="detail-shelf" data-testid="link-item-shelf"><CategoryIcon shelf={item.category} className="pixel-icon--sm" />{item.category}</Link>
+              <Link href={shelfHref(item.category)} className="detail-shelf" data-testid="link-item-shelf"><CategoryIcon shelf={item.category} groupId={shelfGroupId(item.category)} iconId={shelfIconId(item.category)} className="pixel-icon--sm" />{item.category}</Link>
               {(item.extraCategories ?? []).length > 0 && <>
                 <span className="detail-also-on"> · also on </span>
                 {(item.extraCategories ?? []).map((name, index) => (
-                  <span key={name}>{index > 0 && ', '}<Link href={shelfHref(name)} className="detail-shelf" data-testid="link-item-extra-shelf"><CategoryIcon shelf={name} className="pixel-icon--sm" />{name}</Link></span>
+                  <span key={name}>{index > 0 && ', '}<Link href={shelfHref(name)} className="detail-shelf" data-testid="link-item-extra-shelf"><CategoryIcon shelf={name} groupId={shelfGroupId(name)} iconId={shelfIconId(name)} className="pixel-icon--sm" />{name}</Link></span>
                 ))}
               </>}
             </p>
@@ -377,8 +388,8 @@ export default function ItemPage() {
                 <SheetRow label="Archive link" htmlFor="edit-url">
                   <input id="edit-url" className="cc-input" type="url" value={values.sourceUrl} onChange={(e) => setValues({ ...values, sourceUrl: e.target.value })} required data-testid="input-edit-url" />
                 </SheetRow>
-                <SheetRow label="Category" htmlFor="edit-category">
-                  <input id="edit-category" className="cc-input" value={values.category} onChange={(e) => setValues({ ...values, category: e.target.value })} maxLength={80} required data-testid="input-edit-category" />
+                <SheetRow label="Category" htmlFor="edit-main-shelf-select">
+                  <ShelfSelector idPrefix="edit" value={values.category} onChange={(category) => setValues((current) => ({ ...current, category }))} categories={categoriesQuery.data ?? []} isLoading={categoriesQuery.isLoading} isError={categoriesQuery.isError} onRetry={() => { void categoriesQuery.refetch(); }} owner={isOwner && !isStaticSite} />
                 </SheetRow>
                 <SheetRow label="Thumbnail URL" htmlFor="edit-image">
                   <input id="edit-image" className="cc-input" type="url" value={values.imageUrl} onChange={(e) => setValues({ ...values, imageUrl: e.target.value })} data-testid="input-edit-image" />
@@ -494,7 +505,7 @@ export default function ItemPage() {
                     <ItemThumbnail item={relatedItem} alt={`Thumbnail for ${relatedItem.title}`} />
                   </span>
                   <span className="tile-meta">
-                    <span className="meta-pill"><CategoryIcon shelf={relatedItem.category} className="pixel-icon--sm" />{relatedItem.category}</span>
+                    <span className="meta-pill"><CategoryIcon shelf={relatedItem.category} groupId={shelfGroupId(relatedItem.category)} iconId={shelfIconId(relatedItem.category)} className="pixel-icon--sm" />{relatedItem.category}</span>
                   </span>
                   <span className="tile-caption">
                     <span className="tile-title">{relatedItem.title}</span>

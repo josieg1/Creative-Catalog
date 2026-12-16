@@ -29,6 +29,7 @@ import type {
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import { TagPicker } from '@/components/catalog-tags';
 import { ShelfPicker } from '@/components/shelf-picker';
+import { ShelfSelector } from '@/components/shelf-selector';
 
 type SubmissionDraft = {
   title: string;
@@ -79,6 +80,9 @@ function apiErrorMessage(error: unknown, fallback: string) {
 function SubmissionCard({
   item,
   categories,
+  categoriesLoading,
+  categoriesError,
+  onRetryCategories,
   tagSuggestions,
   tagsError,
   onApprove,
@@ -87,6 +91,9 @@ function SubmissionCard({
 }: {
   item: AdminCatalogSubmission;
   categories: CatalogCategory[];
+  categoriesLoading: boolean;
+  categoriesError: boolean;
+  onRetryCategories: () => void;
   tagSuggestions: CatalogTag[];
   tagsError: boolean;
   onApprove: (id: number, edits?: CatalogItemUpdate) => void;
@@ -131,6 +138,10 @@ function SubmissionCard({
 
     if (!title || !category || !/^https?:\/\/\S+$/i.test(sourceUrl)) {
       setEditError('Add a title, shelf, and a valid http(s) source link before approving.');
+      return;
+    }
+    if (!categories.some((shelf) => shelf.name === category)) {
+      setEditError('Choose an existing catalog shelf before approving this submission.');
       return;
     }
     if (imageUrl && !/^https?:\/\/\S+$/i.test(imageUrl)) {
@@ -230,20 +241,8 @@ function SubmissionCard({
                 data-testid={`input-submission-title-${item.id}`}
               />
             </SheetRow>
-            <SheetRow label="Shelf" htmlFor={`submission-category-${item.id}`}>
-              <input
-                id={`submission-category-${item.id}`}
-                className="cc-input"
-                list={`submission-categories-${item.id}`}
-                value={draft.category}
-                onChange={(event) => updateDraft('category', event.target.value)}
-                maxLength={80}
-                required
-                data-testid={`input-submission-category-${item.id}`}
-              />
-              <datalist id={`submission-categories-${item.id}`}>
-                {categories.map((category) => <option value={category.name} key={category.name} />)}
-              </datalist>
+            <SheetRow label="Shelf" htmlFor={`submission-${item.id}-main-shelf-select`}>
+              <ShelfSelector idPrefix={`submission-${item.id}`} value={draft.category} onChange={(category) => updateDraft('category', category)} categories={categories} isLoading={categoriesLoading} isError={categoriesError} onRetry={onRetryCategories} owner />
             </SheetRow>
             <SheetRow label="Thumbnail URL" htmlFor={`submission-image-${item.id}`} hint="Optional">
               <input
@@ -520,6 +519,9 @@ export default function AdminPage() {
                   key={item.id}
                   item={item}
                   categories={categoriesQuery.data ?? []}
+        categoriesLoading={categoriesQuery.isLoading}
+        categoriesError={categoriesQuery.isError}
+        onRetryCategories={() => { void categoriesQuery.refetch(); }}
                   tagSuggestions={tagsQuery.data ?? []}
                   tagsError={tagsQuery.isError}
                   onApprove={approve}

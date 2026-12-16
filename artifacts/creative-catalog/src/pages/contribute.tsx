@@ -19,6 +19,7 @@ import type { CatalogItemInput, CatalogSubmissionInput } from '@workspace/api-cl
 import CatalogFacetEditor, { type CatalogFacetFormValues } from '@/components/catalog-facet-editor';
 import { TagPicker } from '@/components/catalog-tags';
 import { ShelfPicker } from '@/components/shelf-picker';
+import { ShelfSelector } from '@/components/shelf-selector';
 import { PixelIcon } from '@workspace/creative-catalog-design-system/components/ui/pixel-icon';
 import { GroupBox, Sheet, SheetActions, SheetRow } from '@workspace/creative-catalog-design-system/components/ui/sheet';
 
@@ -60,6 +61,10 @@ export default function ContributePage() {
     const contributor = values.contributor.trim();
     if (!values.title.trim() || !values.category.trim() || !/^https?:\/\/\S+$/i.test(values.sourceUrl.trim())) {
       setError('Add a title, a category, and a valid http or https source link.');
+      return;
+    }
+    if (!categoriesQuery.data?.some((category) => category.name === values.category)) {
+      setError('Choose an existing shelf from the list before submitting.');
       return;
     }
     if (!owner && !contributor) {
@@ -162,13 +167,8 @@ export default function ContributePage() {
             <SheetRow label="Source URL *" htmlFor="source-url" hint="A direct link to the collection or source page.">
               <input id="source-url" className="cc-input" type="url" value={values.sourceUrl} onChange={(event) => updateField('sourceUrl', event.target.value)} required placeholder="https://" data-testid="input-source-url" />
             </SheetRow>
-            <SheetRow
-              label="Category *"
-              htmlFor="category"
-              hint={categoriesQuery.isLoading ? 'Loading category suggestions…' : categoriesQuery.isError ? 'Category suggestions are unavailable; you can still type one.' : undefined}
-            >
-              <input id="category" className="cc-input" list="category-options" value={values.category} onChange={(event) => updateField('category', event.target.value)} required maxLength={80} placeholder="Choose or name a category" data-testid="input-category" />
-              <datalist id="category-options">{(categoriesQuery.data ?? []).map((category) => <option value={category.name} key={category.name} />)}</datalist>
+            <SheetRow label="Category *" htmlFor="contribute-main-shelf-select">
+              <ShelfSelector idPrefix="contribute" value={values.category} onChange={(category) => updateField('category', category)} categories={categoriesQuery.data ?? []} isLoading={categoriesQuery.isLoading} isError={categoriesQuery.isError} onRetry={() => { void categoriesQuery.refetch(); }} owner={owner} />
             </SheetRow>
             <SheetRow label="Thumbnail URL" htmlFor="image-url" hint="Optional">
               <input id="image-url" className="cc-input" type="url" value={values.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="https://" data-testid="input-image-url" />

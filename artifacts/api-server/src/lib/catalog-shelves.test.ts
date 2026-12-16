@@ -6,6 +6,8 @@ import {
   getCatalogShelfCategoryNames,
   getCatalogShelfGroup,
   groupCatalogCategories,
+  normalizeCatalogShelfName,
+  normalizeCatalogShelfNameKey,
 } from "./catalog-shelves";
 
 describe("catalog shelf identifiers", () => {
@@ -35,6 +37,7 @@ describe("catalog shelf identifiers", () => {
         legacyNames: ["Creative Tools"],
         groupId: "tools-directories",
         groupName: "Tools & Directories",
+        iconId: null,
       }],
     );
   });
@@ -52,6 +55,17 @@ describe("catalog shelf identifiers", () => {
       assert.ok(findCatalogShelfByLegacyName(name), `${name} should have a stable shelf`);
       assert.notEqual(getCatalogShelfGroup(name).id, "other", `${name} should belong to a group`);
     }
+  });
+
+  test("carries an owner-selected icon through category grouping", () => {
+    const categories = groupCatalogCategories(
+      [{ name: "Reference Shelf", count: 0 }],
+      [{ id: "custom-reference-shelf", name: "Reference Shelf", legacyNames: [], iconId: "content-files-folder-open" }],
+    );
+    assert.equal(categories[0].groupId, "other");
+    assert.equal(categories[0].iconId, "content-files-folder-open");
+    assert.equal(normalizeCatalogShelfName("  Reference   Shelf  "), "Reference Shelf");
+    assert.equal(normalizeCatalogShelfNameKey("  REFERENCE   Shelf  "), "reference shelf");
   });
 
   test("keeps a legacy shelf name connected to its ID after the display name changes", () => {
@@ -82,6 +96,7 @@ describe("catalog shelf identifiers", () => {
         legacyNames: ["Creative Tools"],
         groupId: "tools-directories",
         groupName: "Tools & Directories",
+        iconId: null,
       }],
     );
   });

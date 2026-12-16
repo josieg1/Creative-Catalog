@@ -429,6 +429,31 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/CatalogCategory"
+    post:
+      operationId: createCatalogCategory
+      tags: [catalog]
+      summary: Create a shelf as the owner
+      security:
+        - OwnerCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatalogCategoryInput"
+      responses:
+        "201":
+          description: Shelf created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogCategory"
+        "400":
+          description: Shelf name or icon is invalid, or the name already exists
+        "401":
+          description: Owner authentication required
+        "403":
+          description: Request origin is not allowed
   /catalog/tags:
     get:
       operationId: getCatalogTags
@@ -844,7 +869,7 @@ components:
           maxLength: 1024
     CatalogCategory:
       type: object
-      required: [id, name, count, legacyNames, groupId, groupName]
+      required: [id, name, count, legacyNames, groupId, groupName, iconId]
       properties:
         id:
           type: string
@@ -868,6 +893,22 @@ components:
         groupCount:
           type: integer
           description: Items in this shelf's group, each counted once even when it sits on several shelves of the group
+        iconId:
+          type: ["string", "null"]
+          description: Pixel icon library identifier selected for a custom shelf
+    CatalogCategoryInput:
+      type: object
+      required: [name, iconId]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        iconId:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     CatalogTag:
       type: object
       required: [tag, count]

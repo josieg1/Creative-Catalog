@@ -18,4 +18,5 @@
 //   export type Post = typeof postsTable.$inferSelect;
 
 export * from "./catalog-items";
+export * from "./catalog-shelves";
 export * from "./catalog-submissions";

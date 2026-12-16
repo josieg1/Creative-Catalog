@@ -822,9 +822,42 @@ export const GetCatalogCategoriesResponseItem = zod.object({
   "legacyNames": zod.array(zod.string()).describe('Previous shelf labels accepted by legacy links'),
   "groupId": zod.string().regex(getCatalogCategoriesResponseGroupIdRegExp).describe('Identifier of the group this shelf is shown under; categories are ordered by group, then name'),
   "groupName": zod.string(),
-  "groupCount": zod.number().int().optional().describe('Items in this shelf\'s group, each counted once even when it sits on several shelves of the group')
+  "groupCount": zod.number().int().optional().describe('Items in this shelf\'s group, each counted once even when it sits on several shelves of the group'),
+  "iconId": zod.string().nullable().describe('Pixel icon library identifier selected for a custom shelf')
 })
 export const GetCatalogCategoriesResponse = zod.array(GetCatalogCategoriesResponseItem)
+
+
+/**
+ * @summary Create a shelf as the owner
+ */
+export const createCatalogCategoryBodyNameMax = 80;
+
+export const createCatalogCategoryBodyIconIdMax = 100;
+
+
+export const createCatalogCategoryBodyIconIdRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+
+
+export const CreateCatalogCategoryBody = zod.object({
+  "name": zod.string().min(1).max(createCatalogCategoryBodyNameMax),
+  "iconId": zod.string().min(1).max(createCatalogCategoryBodyIconIdMax).regex(createCatalogCategoryBodyIconIdRegExp)
+})
+
+export const createCatalogCategoryResponseIdRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const createCatalogCategoryResponseGroupIdRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+
+
+export const CreateCatalogCategoryResponse = zod.object({
+  "id": zod.string().regex(createCatalogCategoryResponseIdRegExp).describe('Stable identifier; keep this value unchanged when the shelf name changes'),
+  "name": zod.string(),
+  "count": zod.number().int(),
+  "legacyNames": zod.array(zod.string()).describe('Previous shelf labels accepted by legacy links'),
+  "groupId": zod.string().regex(createCatalogCategoryResponseGroupIdRegExp).describe('Identifier of the group this shelf is shown under; categories are ordered by group, then name'),
+  "groupName": zod.string(),
+  "groupCount": zod.number().int().optional().describe('Items in this shelf\'s group, each counted once even when it sits on several shelves of the group'),
+  "iconId": zod.string().nullable().describe('Pixel icon library identifier selected for a custom shelf')
+})
 
 
 /**

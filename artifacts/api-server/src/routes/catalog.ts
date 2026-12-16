@@ -3,6 +3,8 @@ import { Router, type IRouter } from "express";
 import {
   CreateCatalogItemBody,
   CreateCatalogItemResponse,
+  CreateCatalogCategoryBody,
+  CreateCatalogCategoryResponse,
   CreateCatalogSubmissionBody,
   CreateCatalogSubmissionResponse,
   DeleteCatalogItemParams,
@@ -19,7 +21,7 @@ import {
   UpdateCatalogItemParams,
   UpdateCatalogItemResponse,
 } from "@workspace/api-zod";
-import { catalogItemsTable, catalogSubmissionsTable, db } from "@workspace/db";
+import { catalogItemsTable, catalogShelvesTable, catalogSubmissionsTable, db } from "@workspace/db";
 import { mergeCatalogFacets, tagsFromCatalogFacets } from "../lib/catalog-facets";
 import { CatalogInspectError, inspectCatalogLink } from "../lib/catalog-inspector";
 import { requireOwner, requireSameOrigin } from "../lib/owner-auth";
@@ -27,8 +29,12 @@ import {
   findCatalogShelfByLegacyName,
   getCatalogGroupCategoryNames,
   getCatalogShelfCategoryNames,
+  getCatalogShelfIdForName,
   getCatalogShelfGroup,
   groupCatalogCategories,
+  normalizeCatalogShelfName,
+  normalizeCatalogShelfNameKey,
+  catalogShelfDefinitions,
 } from "../lib/catalog-shelves";
 
 const router: IRouter = Router();
@@ -67,6 +73,17 @@ const inspectionRateBuckets = new Map<string, { count: number; resetAt: number }
 const submissionRateWindowMs = 60 * 60 * 1000;
 const submissionRateLimit = 12;
 const submissionRateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function isUniqueViolation(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as { code?: unknown; cause?: unknown };
+  if (candidate.code === "23505") return true;
+  return Boolean(
+    candidate.cause &&
+    typeof candidate.cause === "object" &&
+    (candidate.cause as { code?: unknown }).code === "23505",
+  );
+}
 
 function allowLinkInspection(clientIp: string): boolean {
   const now = Date.now();
@@ -186,6 +203,14 @@ router.get("/catalog/items", async (req, res): Promise<void> => {
   const conditions = [];
   if (parsed.data.shelfId) {
     let shelfCategoryNames = getCatalogShelfCategoryNames(parsed.data.shelfId, []);
+    if (!shelfCategoryNames) {
+      const [registeredShelf] = await db
+        .select({ name: catalogShelvesTable.name })
+        .from(catalogShelvesTable)
+        .where(eq(catalogShelvesTable.id, parsed.data.shelfId))
+        .limit(1);
+      if (registeredShelf) shelfCategoryNames = [registeredShelf.name];
+    }
     if (!shelfCategoryNames) {
       shelfCategoryNames = getCatalogShelfCategoryNames(parsed.data.shelfId, await storedShelfNames());
     }
@@ -451,7 +476,68 @@ router.delete("/catalog/items/:id", requireOwner, requireSameOrigin, async (req,
   res.sendStatus(204);
 });
 
+router.post("/catalog/categories", requireOwner, requireSameOrigin, async (req, res): Promise<void> => {
+  const parsed = CreateCatalogCategoryBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Enter a shelf name and choose a valid pixel icon." });
+    return;
+  }
+  const name = normalizeCatalogShelfName(parsed.data.name);
+  const normalizedName = normalizeCatalogShelfNameKey(name);
+  if (
+    !name ||
+    name.length > 80 ||
+    /[\u0000-\u001f\u007f-\u009f]/u.test(name) ||
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(parsed.data.iconId)
+  ) {
+    res.status(400).json({ error: "Enter a valid shelf name and pixel icon." });
+    return;
+  }
+  if (catalogShelfDefinitions.some((shelf) => (
+    normalizeCatalogShelfNameKey(shelf.name) === normalizedName ||
+    shelf.legacyNames.some((legacyName) => normalizeCatalogShelfNameKey(legacyName) === normalizedName)
+  ))) {
+    res.status(400).json({ error: "A shelf with that name already exists." });
+    return;
+  }
+  const id = getCatalogShelfIdForName(name);
+  try {
+    const [shelf] = await db.insert(catalogShelvesTable).values({
+      id,
+      name,
+      normalizedName,
+      iconId: parsed.data.iconId,
+    }).returning();
+    res.status(201).json(CreateCatalogCategoryResponse.parse({
+      id: shelf.id,
+      name: shelf.name,
+      count: 0,
+      legacyNames: [],
+      groupId: "other",
+      groupName: "Other",
+      groupCount: 0,
+      iconId: shelf.iconId,
+    }));
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      res.status(400).json({ error: "A shelf with that name already exists." });
+      return;
+    }
+    throw error;
+  }
+});
+
 router.get("/catalog/categories", async (_req, res): Promise<void> => {
+  const customShelves = await db.select().from(catalogShelvesTable);
+  const shelfDefinitions = [
+    ...catalogShelfDefinitions,
+    ...customShelves.map((shelf) => ({
+      id: shelf.id,
+      name: shelf.name,
+      legacyNames: [],
+      iconId: shelf.iconId,
+    })),
+  ];
   const items = await db
     .select({ id: catalogItemsTable.id, category: catalogItemsTable.category, extraCategories: catalogItemsTable.extraCategories })
     .from(catalogItemsTable);
@@ -466,8 +552,14 @@ router.get("/catalog/categories", async (_req, res): Promise<void> => {
       groupCounts.set(groupId, (groupCounts.get(groupId) ?? 0) + 1);
     }
   }
-  const rows = [...shelfCounts].map(([name, total]) => ({ name, count: total })).sort((x, y) => x.name.localeCompare(y.name));
-  const categories = groupCatalogCategories(rows).map((category) => ({
+  const rows = [...shelfCounts].map(([name, total]) => ({ name, count: total }));
+  const usedNames = new Set(rows.map(({ name }) => normalizeCatalogShelfNameKey(name)));
+  for (const shelf of customShelves) {
+    if (!usedNames.has(normalizeCatalogShelfNameKey(shelf.name))) {
+      rows.push({ name: shelf.name, count: 0 });
+    }
+  }
+  const categories = groupCatalogCategories(rows, shelfDefinitions).map((category) => ({
     ...category,
     groupCount: groupCounts.get(category.groupId) ?? category.count,
   }));

@@ -411,6 +411,25 @@ export interface CatalogCategory {
   groupName: string;
   /** Items in this shelf's group, each counted once even when it sits on several shelves of the group */
   groupCount?: number;
+  /**
+     * Pixel icon library identifier selected for a custom shelf
+     * @nullable
+     */
+  iconId: string | null;
+}
+
+export interface CatalogCategoryInput {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  iconId: string;
 }
 
 export interface CatalogTag {

@@ -3,12 +3,12 @@
  * Streamline Pixel library. This is the single source for those pairings; the app's sidebar,
  * headings, listing pills and item pages all read it, and the style guide shows it.
  *
- * A shelf with no pairing of its own (a new or custom shelf) shows its group's icon; an unknown
- * group shows the "other" icon. To pair a new shelf, add it to `shelfIcons` with any export of
- * ./pixel-icons (browse them on the style guide's "Pixel icon library" page).
+ * Built-in shelves use the pairings below. Owner-created shelves pass their stored `iconId`, which
+ * resolves against the full pixel library; shelves without either pairing use their group's icon.
  */
-import type { SVGProps } from 'react';
+import { useEffect, useState, type SVGProps } from 'react';
 import { PixelIcon } from './pixel-icon';
+import { loadPixelIconLibrary } from './pixel-icon-library';
 import {
   pxBusinessProdectDiamond, pxComputersDevicesElectronicsVintageMac, pxContentFilesArchiveBooks1,
   pxContentFilesFolderOpen, pxContentFilesNewspaper, pxContentFilesPencilBrush, pxContentFilesStickyNotepad1,
@@ -92,11 +92,29 @@ type CategoryIconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'dangerously
   groupId?: string | null;
   size?: number | string;
   title?: string;
+  /** Pixel library identifier for an owner-created shelf. */
+  iconId?: string | null;
 };
 
 /** A shelf's or group's pixel icon. Decorative unless given a title. */
-export function CategoryIcon({ shelf, groupId, className, ...rest }: CategoryIconProps) {
-  return <PixelIcon icon={categoryIcon(shelf, groupId)} className={['category-icon', className].filter(Boolean).join(' ')} {...rest} />;
+export function CategoryIcon({ shelf, groupId, iconId, className, ...rest }: CategoryIconProps) {
+  const [customIcon, setCustomIcon] = useState<string>();
+  useEffect(() => {
+    let active = true;
+    if (!iconId) {
+      setCustomIcon(undefined);
+      return () => { active = false; };
+    }
+    void loadPixelIconLibrary()
+      .then((icons) => {
+        if (active) setCustomIcon(icons.find((icon) => icon.id === iconId)?.body);
+      })
+      .catch(() => {
+        if (active) setCustomIcon(undefined);
+      });
+    return () => { active = false; };
+  }, [iconId]);
+  return <PixelIcon icon={customIcon ?? categoryIcon(shelf, groupId)} className={['category-icon', className].filter(Boolean).join(' ')} {...rest} />;
 }
 
 export default CategoryIcon;

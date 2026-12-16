@@ -468,7 +468,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .brand-name { font-family: var(--font-accent); font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: 0; }
 .results-title, .detail-title, .form-intro h1, .capture-title, .state-panel h1, .state-panel h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; }
 .results-title { font-size: 48px; line-height: 48px; }
-.detail-title { font-size: 72px; line-height: 72px; }
+.detail-title { font-size: 48px; line-height: 48px; }
 .form-intro h1 { font-size: 48px; line-height: 48px; }
 .capture-title { font-size: 48px; line-height: 48px; }
 .state-panel h1, .state-panel h2 { font-size: 32px; line-height: 48px; }

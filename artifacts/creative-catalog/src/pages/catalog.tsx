@@ -460,8 +460,8 @@ export default function CatalogPage() {
               )}
               <h1 className="results-title t-headline-s">
                 {(selectedShelfName || selectedGroup)
-                  ? <CategoryIcon shelf={selectedShelfName || null} groupId={selectedShelf?.groupId ?? selectedGroup?.id} iconId={selectedShelf?.iconId} className="results-title-icon" />
-                  : <PixelIcon name="book" className="results-title-icon" />}
+                  ? <span className="results-title-icon-slot"><CategoryIcon shelf={selectedShelfName || null} groupId={selectedShelf?.groupId ?? selectedGroup?.id} iconId={selectedShelf?.iconId} className="results-title-icon pixel-icon--crisp" /></span>
+                  : <span className="results-title-icon-slot"><PixelIcon name="book" className="results-title-icon pixel-icon--crisp" /></span>}
                 {selectedShelfName || selectedGroup?.name || 'All items'}
               </h1>
             </div>

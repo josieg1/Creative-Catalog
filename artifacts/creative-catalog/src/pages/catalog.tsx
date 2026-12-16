@@ -462,12 +462,14 @@ export default function CatalogPage() {
         <main className="browse-main cc-page">
           <div className="results-header">
             <div className="results-heading">
-              {selectedShelf?.groupId && hasGroups && (
+              {selectedShelf?.groupId && hasGroups ? (
                 <nav className="results-crumb" aria-label="Breadcrumb">
                   <button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)} data-testid="button-crumb-group">
                     <CategoryIcon groupId={selectedShelf.groupId} className="pixel-icon--sm" />{selectedShelf.groupName}
                   </button>
                 </nav>
+              ) : (
+                <div className="results-crumb results-crumb--placeholder" aria-hidden="true" />
               )}
               <h1 className="results-title t-headline-s">
                 {(selectedShelfName || selectedGroup) && <CategoryIcon shelf={selectedShelfName || null} groupId={selectedShelf?.groupId ?? selectedGroup?.id} iconId={selectedShelf?.iconId} className="results-title-icon" />}

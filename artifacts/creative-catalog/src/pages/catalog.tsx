@@ -464,7 +464,7 @@ export default function CatalogPage() {
             <div className="results-heading">
               {selectedShelf?.groupId && hasGroups ? (
                 <nav className="results-crumb" aria-label="Breadcrumb">
-                  <button type="button" className="crumb" onClick={() => chooseGroup(selectedShelf.groupId)} data-testid="button-crumb-group">
+                  <button type="button" className="crumb meta-pill" onClick={() => chooseGroup(selectedShelf.groupId)} data-testid="button-crumb-group">
                     <CategoryIcon groupId={selectedShelf.groupId} className="pixel-icon--sm" />{selectedShelf.groupName}
                   </button>
                 </nav>

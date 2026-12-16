@@ -24,7 +24,7 @@ The hard rules, in short:
   | Body | Red Hat Text |
   | Small info (counts, labels, metadata) | Red Hat Mono |
 
-  Redaction 20 headline sizes use a clear 32px / 48px / 72px hierarchy; compact headlines scale down to 32px on narrow screens.
+  Redaction 20 headline sizes use a clear 32px / 40px / 48px / 72px hierarchy; browse headlines scale from 40px on desktop to 32px on narrow screens.
   Always use the font variables (`--font-display`, `--font-ui`, `--font-mono` …). Never use the small Redaction cuts.
 - **Geometry:** square corners with the 2px pixel notch (`--notch`), dashed ASCII rules, `>` markers and `[ ]` brackets. No rounded corners and no drop shadows.
 - **Spacing & three cooperating grids:**

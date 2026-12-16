@@ -473,9 +473,6 @@ export default function CatalogPage() {
             </div>
           </div>
           <div className="results-controls-row">
-            <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">
-              {resultMeta}
-            </p>
             <div className="results-actions">
               <button type="button" className="btn btn-outlined filters-toggle" onClick={() => setPaneOpen(true)} aria-controls="filter-pane" aria-expanded={paneOpen} data-testid="button-open-filters">
                 <PixelIcon name="sliders" /> Filters {filterCount > 0 && <span className="badge">{filterCount}</span>}
@@ -512,6 +509,10 @@ export default function CatalogPage() {
               <button type="button" className="btn btn-outlined active-filters-clear" onClick={() => applyFilters({ search: '', selectedShelfId: '', legacyCategory: '', selectedGroupId: '', selectedTags: [] })} data-testid="filter-clear-tags">Clear all</button>
             </div>
           )}
+
+          <p className="results-meta t-body-m" data-testid="text-result-count" aria-live="polite">
+            {resultMeta}
+          </p>
 
           <p
             className={copyFeedback && !copyFeedback.copied ? 'inline-error copy-feedback' : copyFeedback ? 'field-hint copy-feedback' : 'sr-only'}

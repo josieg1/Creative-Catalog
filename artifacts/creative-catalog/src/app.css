@@ -681,8 +681,8 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
    system's components/ui/category-icon). Sizes derive from the responsive --icon-size steps. */
 .nav-item .category-icon { margin: -2px var(--space-related) 0 0; --icon-size: var(--icon-size-sm); }
 .nav-subitem .category-icon { opacity: 0.85; }
-.results-title { display: flex; align-items: flex-start; gap: var(--space-related); }
-.results-title-icon { --icon-size: 1em; align-self: flex-start; flex: none; }
+.results-title { display: flex; align-items: flex-start; gap: var(--space-group); }
+.results-title-icon { --icon-size: 0.75em; align-self: flex-start; flex: none; margin-top: var(--space-tight); }
 .meta-pill .category-icon, .detail-shelf .category-icon { --icon-size: calc(var(--icon-size-sm) * 0.75); margin: -2px var(--space-tight) 0 0; }
 .shelf-picker .category-icon { margin: -2px var(--space-related) 0 0; }
 .shelf-selector { min-width: 0; }

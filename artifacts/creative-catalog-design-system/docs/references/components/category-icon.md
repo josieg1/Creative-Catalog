@@ -12,7 +12,7 @@ Every catalog shelf and shelf group is paired with one Streamline Pixel library 
 
 **Where the site shows it:**
 - sidebar group and shelf rows;
-- the results heading (`.results-title-icon`, sized to the headline with `1em` and aligned to its first line);
+- the results heading (`.results-title-icon`, sized to `0.75em`, set 4px below the line box, with a 16px gap before the headline);
 - the shelf pill under each listing and the item page's shelf line (¾ of `--icon-size-sm`);
 - the "Also on" shelf picker.
 

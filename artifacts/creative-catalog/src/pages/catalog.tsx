@@ -379,12 +379,12 @@ export default function CatalogPage() {
           <div className="pane-sections cc-stack" data-space="group">
             <GroupBox legend="Categories" className="pane-box">
               <nav className="nav-list" data-testid="category-shelf-strip" aria-label="Categories">
-                <button type="button" className={`nav-item state${!hasShelf ? ' active' : ''}`} aria-current={!hasShelf ? 'true' : undefined} onClick={() => chooseShelf('')} data-testid="filter-category-all">
+                <button type="button" className={`nav-item state cc-target${!hasShelf ? ' active' : ''}`} aria-current={!hasShelf ? 'true' : undefined} onClick={() => chooseShelf('')} data-testid="filter-category-all">
                   <span>All items</span><span className="nav-count">{totalCount ?? ''}</span>
                 </button>
                 {categoriesQuery.isLoading && Array.from({ length: 6 }, (_, index) => <div key={index} className="skeleton skeleton-nav" data-testid="skeleton-categories" />)}
                 {!hasGroups && categories.map((category) => (
-                  <button type="button" key={category.id ?? category.name} className={`nav-item state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
+                  <button type="button" key={category.id ?? category.name} className={`nav-item state cc-target${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
                     onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
                     <span><CategoryIcon shelf={category.name} groupId={category.groupId} iconId={category.iconId} />{category.name}</span><span className="nav-count">{category.count}</span>
                   </button>
@@ -395,7 +395,7 @@ export default function CatalogPage() {
                   return (
                     <div className="nav-group" key={group.id}>
                       <div className="nav-group-row">
-                        <button type="button" className={`nav-item state${groupSelected ? ' active' : ''}${activeGroupId === group.id && !groupSelected ? ' contains-active' : ''}`} aria-current={groupSelected ? 'true' : undefined} onClick={() => chooseGroup(group.id)} data-testid={`filter-group-${group.id}`}>
+                        <button type="button" className={`nav-item state cc-target${groupSelected ? ' active' : ''}${activeGroupId === group.id && !groupSelected ? ' contains-active' : ''}`} aria-current={groupSelected ? 'true' : undefined} onClick={() => chooseGroup(group.id)} data-testid={`filter-group-${group.id}`}>
                           <span><CategoryIcon groupId={group.id} />{group.name}</span><span className="nav-count">{group.count}</span>
                         </button>
                         <button type="button" className="icon-btn state nav-expand cc-target" aria-expanded={expanded} aria-controls={`group-${group.id}`} aria-label={`${expanded ? 'Hide' : 'Show'} shelves in ${group.name}`} onClick={() => toggleGroup(group.id)} data-testid={`toggle-group-${group.id}`}>
@@ -405,7 +405,7 @@ export default function CatalogPage() {
                       {expanded && (
                         <div className="nav-sublist" id={`group-${group.id}`} role="group" aria-label={group.name}>
                           {group.shelves.map((category) => (
-                            <button type="button" key={category.id} className={`nav-item nav-subitem state${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
+                            <button type="button" key={category.id} className={`nav-item nav-subitem state cc-target${selectedShelf?.id === category.id ? ' active' : ''}`} aria-current={selectedShelf?.id === category.id ? 'true' : undefined}
                               onClick={() => chooseShelf(category.id)} data-testid={`filter-category-${category.id}`}>
                               <span><CategoryIcon shelf={category.name} groupId={category.groupId} iconId={category.iconId} />{category.name}</span><span className="nav-count">{category.count}</span>
                             </button>
@@ -492,17 +492,17 @@ export default function CatalogPage() {
           {hasFilters && (
             <div className="active-filters" aria-label="Active filters">
               {search.trim() && (
-                <button type="button" className="chip chip-input state" onClick={() => applyFilters({ search: '' })} aria-label={`Remove search ${search.trim()}`} data-testid="chip-search">
+                <button type="button" className="chip chip-input state cc-target" onClick={() => applyFilters({ search: '' })} aria-label={`Remove search ${search.trim()}`} data-testid="chip-search">
                   <span>“{search.trim()}”</span><PixelIcon name="close" />
                 </button>
               )}
               {hasShelf && (
-                <button type="button" className="chip chip-input state" onClick={() => applyFilters({ selectedShelfId: '', legacyCategory: '', selectedGroupId: '' })} aria-label={`Remove ${selectedShelfName || selectedGroup?.name}`} data-testid="chip-category">
+                <button type="button" className="chip chip-input state cc-target" onClick={() => applyFilters({ selectedShelfId: '', legacyCategory: '', selectedGroupId: '' })} aria-label={`Remove ${selectedShelfName || selectedGroup?.name}`} data-testid="chip-category">
                   <span>{selectedShelfName || selectedGroup?.name}</span><PixelIcon name="close" />
                 </button>
               )}
               {selectedTags.map((tag) => (
-                <button type="button" key={tag} className="chip chip-input state" onClick={() => applyFilters({ selectedTags: selectedTags.filter((item) => item !== tag) })} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`filter-remove-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>
+                <button type="button" key={tag} className="chip chip-input state cc-target" onClick={() => applyFilters({ selectedTags: selectedTags.filter((item) => item !== tag) })} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`filter-remove-${tag.replace(/[^a-z0-9]+/gi, '-')}`}>
                   <span>{prettyTag(tag)}</span><PixelIcon name="close" />
                 </button>
               ))}

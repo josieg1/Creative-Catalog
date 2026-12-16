@@ -35,7 +35,7 @@ export function ShelfPicker({ mainShelf, value, onChange, shelves, idPrefix }: P
       <span className="field-label" id={`${idPrefix}-also-on-label`}>Also on <span className="label-optional">Optional</span></span>
       <div className="chip-row" aria-labelledby={`${idPrefix}-also-on-label`}>
         {selected.map((name) => (
-          <button type="button" key={name} className="chip chip-input selected" onClick={() => toggle(name)} aria-label={`Remove ${name}`} data-testid={`${idPrefix}-also-on-selected`}>
+          <button type="button" key={name} className="chip chip-input selected cc-target" onClick={() => toggle(name)} aria-label={`Remove ${name}`} data-testid={`${idPrefix}-also-on-selected`}>
             {name} <span aria-hidden>×</span>
           </button>
         ))}
@@ -52,7 +52,7 @@ export function ShelfPicker({ mainShelf, value, onChange, shelves, idPrefix }: P
                 {group.shelves.map((shelf) => {
                   const on = selected.some((name) => same(name, shelf.name));
                   return (
-                    <button type="button" key={shelf.id} className={`chip${on ? ' selected' : ''}`} aria-pressed={on} onClick={() => toggle(shelf.name)} data-testid={`${idPrefix}-also-on-option`}>
+                    <button type="button" key={shelf.id} className={`chip cc-target${on ? ' selected' : ''}`} aria-pressed={on} onClick={() => toggle(shelf.name)} data-testid={`${idPrefix}-also-on-option`}>
                       <CategoryIcon shelf={shelf.name} groupId={shelf.groupId} iconId={shelf.iconId} className="pixel-icon--sm" />{shelf.name}
                     </button>
                   );

@@ -48,7 +48,7 @@ export function TagList({
       {shown.map((tag) => (
         getTagHref ? (
           <Link
-            className="chip chip-assist state"
+            className="chip chip-assist state cc-target"
             href={getTagHref(tag)}
             key={tag}
             onClick={(event) => event.stopPropagation()}
@@ -117,7 +117,7 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
       {!isFilter && selected.length > 0 && (
         <div className="tag-selected" aria-label="Selected tags" data-testid={`${idPrefix}-selected-tags`}>
           {selected.map((tag) => (
-            <button key={tag} type="button" className="chip chip-input selected state" onClick={() => toggle(tag)} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`${idPrefix}-remove-${testIdFor(tag)}`}>
+            <button key={tag} type="button" className="chip chip-input selected state cc-target" onClick={() => toggle(tag)} aria-label={`Remove ${prettyTag(tag)}`} data-testid={`${idPrefix}-remove-${testIdFor(tag)}`}>
               <span>{prettyTag(tag)}</span><PixelIcon name="close" />
             </button>
           ))}
@@ -147,7 +147,7 @@ export function TagPicker({ selected, suggestions, onChange, idPrefix, mode = 'e
                   {visibleTags.map(({ tag, count }) => {
                     const active = selected.includes(tag);
                     return (
-                      <button type="button" key={tag} className={`chip state${active ? ' selected' : ''}`} aria-pressed={active} onClick={() => toggle(tag)} data-testid={`${idPrefix}-option-${testIdFor(tag)}`}>
+                      <button type="button" key={tag} className={`chip state cc-target${active ? ' selected' : ''}`} aria-pressed={active} onClick={() => toggle(tag)} data-testid={`${idPrefix}-option-${testIdFor(tag)}`}>
                         {active && <PixelIcon name="check" />}
                         <span>{tagValue(tag)}</span>
                         {isFilter && <span className="chip-meta">{count}</span>}
